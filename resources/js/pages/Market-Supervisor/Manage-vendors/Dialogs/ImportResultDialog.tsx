@@ -461,12 +461,12 @@ function SuccessfulTable({ records }: { records: SuccessfulRecord[] }) {
         <table className="w-full border-collapse text-left text-xs">
             <thead className="sticky top-0 z-10 bg-slate-100/95 backdrop-blur-xs dark:bg-slate-800/95">
                 <tr className="border-b border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:border-slate-800">
-                    <th className="w-14 px-4 py-3 text-center">Row</th>
-                    <th className="w-60 px-4 py-3">Vendor Name</th>
-                    <th className="w-40 px-4 py-3">Contact</th>
-                    <th className="w-64 px-4 py-3">System Identifier</th>
-                    <th className="w-36 px-4 py-3">Stall Allocation</th>
-                    <th className="w-44 px-4 py-3">LOI Status</th>
+                    <th scope="col" className="w-14 px-4 py-3 text-center">Row</th>
+                    <th scope="col" className="w-60 px-4 py-3">Vendor Name</th>
+                    <th scope="col" className="w-40 px-4 py-3">Contact</th>
+                    <th scope="col" className="w-64 px-4 py-3">System Identifier</th>
+                    <th scope="col" className="w-36 px-4 py-3">Stall Allocation</th>
+                    <th scope="col" className="w-44 px-4 py-3">LOI Status</th>
                 </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/80">
@@ -555,10 +555,10 @@ function FailedTable({ records }: { records: FailedRecord[] }) {
         <table className="w-full border-collapse text-left text-xs">
             <thead className="sticky top-0 z-10 bg-slate-100/95 backdrop-blur-xs dark:bg-slate-800/95">
                 <tr className="border-b border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:border-slate-800">
-                    <th className="w-14 px-4 py-3 text-center">Row</th>
-                    <th className="w-64 px-4 py-3">Vendor Details</th>
-                    <th className="w-36 px-4 py-3">Target Stall</th>
-                    <th className="px-4 py-3">Validation Failure Diagnosis</th>
+                    <th scope="col" className="w-14 px-4 py-3 text-center">Row</th>
+                    <th scope="col" className="w-64 px-4 py-3">Vendor Details</th>
+                    <th scope="col" className="w-36 px-4 py-3">Target Stall</th>
+                    <th scope="col" className="px-4 py-3">Validation Failure Diagnosis</th>
                 </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/80">

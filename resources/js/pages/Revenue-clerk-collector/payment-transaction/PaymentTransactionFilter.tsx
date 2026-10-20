@@ -13,6 +13,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState, useRef } from 'react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -179,9 +180,14 @@ export default function PaymentTransactionFilter({
             <div className="flex items-center gap-2 sm:gap-3">
                 {/* Search Bar with clear button */}
                 <div className="relative flex-1 min-w-0">
+                    <label htmlFor="payment-search-input" className="sr-only">
+                        Search payment transactions
+                    </label>
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
                     <input
+                        id="payment-search-input"
                         type="text"
+                        aria-label="Search payment transactions"
                         placeholder="Search vendor, stall #, section, or OR #…"
                         value={filters.search}
                         onChange={(e) =>
@@ -192,6 +198,7 @@ export default function PaymentTransactionFilter({
                     {filters.search && (
                         <button
                             type="button"
+                            aria-label="Clear search"
                             onClick={() => onFilterChange('search', '')}
                             className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors cursor-pointer"
                         >
@@ -293,22 +300,24 @@ export default function PaymentTransactionFilter({
                                     className="rounded-xl"
                                 >
                                     <DropdownMenuItem
-                                        onClick={() =>
-                                            console.log('Export CSV')
-                                        }
+                                        onClick={() => {
+                                            toast.info(
+                                                'Payment transaction export feature is available via the Reports terminal.',
+                                            );
+                                        }}
                                         className="text-xs cursor-pointer"
                                     >
                                         <FileSpreadsheet className="w-4 h-4 mr-2 text-emerald-600" />
                                         Export as CSV
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
-                                        onClick={() =>
-                                            console.log('Export PDF')
-                                        }
+                                        onClick={() => {
+                                            window.print();
+                                        }}
                                         className="text-xs cursor-pointer"
                                     >
                                         <FileDown className="w-4 h-4 mr-2 text-rose-600" />
-                                        Export as PDF
+                                        Print / Save as PDF
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
@@ -331,13 +340,15 @@ export default function PaymentTransactionFilter({
                     WebkitOverflowScrolling: 'touch',
                 }}
             >
-                <div className="flex items-center gap-1.5 w-max pr-2">
+                <div role="tablist" aria-label="Payment Status Filter" className="flex items-center gap-1.5 w-max pr-2">
                     {statusChips.map((chip) => {
                         const isActive = filters.paymentStatus === chip.value;
                         return (
                             <button
                                 key={chip.value}
                                 type="button"
+                                role="tab"
+                                aria-selected={isActive}
                                 onClick={() => {
                                     if (isDraggingRef.current) return;
                                     onFilterChange(

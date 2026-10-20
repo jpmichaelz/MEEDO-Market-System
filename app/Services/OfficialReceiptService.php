@@ -24,11 +24,10 @@ class OfficialReceiptService
             return self::incrementOrString($customBase);
         }
 
-        // Find the highest existing standard Accountable Form 51 OR number
+        // Find the highest existing standard Accountable Form 51 OR number (including voided to prevent reuse)
         $payments = RentalPayment::query()
             ->whereNotNull('or_number')
             ->where('or_number', '!=', '')
-            ->where('status', '!=', 'voided')
             ->get();
 
         $maxNum = 0;
@@ -36,16 +35,19 @@ class OfficialReceiptService
 
         foreach ($payments as $payment) {
             $trimmed = trim((string) $payment->or_number);
-            // Skip void markers and test prefixes like OR-DEP- or DEP-
-            if (str_contains($trimmed, 'VOID') || str_starts_with($trimmed, 'OR-DEP-') || str_starts_with($trimmed, 'DEP-') || str_starts_with($trimmed, 'RNT-')) {
+            // Strip -VOID suffix to determine the original sequence number
+            $baseOr = preg_replace('/-VOID.*$/i', '', $trimmed);
+
+            // Skip test prefixes like OR-DEP- or DEP- or RNT-
+            if (str_starts_with($baseOr, 'OR-DEP-') || str_starts_with($baseOr, 'DEP-') || str_starts_with($baseOr, 'RNT-')) {
                 continue;
             }
 
-            if (preg_match('/^(\d+)(\s*[A-Za-z]+)?$/', $trimmed, $matches)) {
+            if (preg_match('/^(\d+)(\s*[A-Za-z]+)?$/', $baseOr, $matches)) {
                 $num = (int) $matches[1];
                 if ($num > $maxNum) {
                     $maxNum = $num;
-                    $maxOr = $trimmed;
+                    $maxOr = $baseOr;
                 }
             }
         }

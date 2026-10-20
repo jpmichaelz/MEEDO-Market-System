@@ -214,7 +214,6 @@ trait FormatsPaymentRecords
             if ($isDepositCoveredTenancy && $actualAmountPaid == 0 && $latestPayment?->payment_type === 'security_deposit') {
                 // The vendor paid their deposit, which covered stall activation; the first bill is for next month!
                 $actualAmountPaid = (float) $latestPayment->amount;
-                $balance = 0; // Not due yet until next month
             }
 
             $currentMonthBalance = $currentMonthBill ? (float) $currentMonthBill->calculateRemainingBalance() : 0;
@@ -239,10 +238,10 @@ trait FormatsPaymentRecords
                 $paymentStatus = 'partial';
             } elseif ($balance <= 0) {
                 $paymentStatus = $isAdvance ? 'advance' : 'completed';
-            } elseif ($isAdvance) {
+            } elseif ($isAdvance && $balance <= 0) {
                 $paymentStatus = 'advance';
-            } elseif ($isDepositCoveredTenancy) {
-                $paymentStatus = 'completed';
+            } elseif ($hasOverdue) {
+                $paymentStatus = 'overdue';
             } elseif ($currentMonthBill) {
                 $paymentStatus = match ($currentMonthBill->status) {
                     'paid' => 'completed',
@@ -251,7 +250,7 @@ trait FormatsPaymentRecords
                     default => 'pending',
                 };
             } elseif ($balance > 0) {
-                $paymentStatus = $hasOverdue ? 'overdue' : 'pending';
+                $paymentStatus = 'pending';
             } else {
                 $paymentStatus = match ($rental->payment_status) {
                     'paid' => 'completed',

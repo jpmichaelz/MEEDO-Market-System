@@ -229,25 +229,25 @@ export default function VendorRentBills() {
                                 <table className="w-full text-xs text-left">
                                     <thead className="bg-slate-50/90 dark:bg-slate-900/60 border-b border-slate-100 dark:border-slate-800/80 text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
                                         <tr>
-                                            <th className="px-3.5 py-2.5">
+                                            <th scope="col" className="px-3.5 py-2.5">
                                                 Bill Number
                                             </th>
-                                            <th className="px-3.5 py-2.5">
+                                            <th scope="col" className="px-3.5 py-2.5">
                                                 Billing Month
                                             </th>
-                                            <th className="px-3.5 py-2.5">
+                                            <th scope="col" className="px-3.5 py-2.5">
                                                 Due Date
                                             </th>
-                                            <th className="px-3.5 py-2.5 text-right">
+                                            <th scope="col" className="px-3.5 py-2.5 text-right">
                                                 Amount Due
                                             </th>
-                                            <th className="px-3.5 py-2.5 text-right">
+                                            <th scope="col" className="px-3.5 py-2.5 text-right">
                                                 Amount Paid
                                             </th>
-                                            <th className="px-3.5 py-2.5 text-right">
+                                            <th scope="col" className="px-3.5 py-2.5 text-right">
                                                 Remaining
                                             </th>
-                                            <th className="px-3.5 py-2.5 text-center">
+                                            <th scope="col" className="px-3.5 py-2.5 text-center">
                                                 Status
                                             </th>
                                         </tr>
@@ -350,16 +350,16 @@ export default function VendorRentBills() {
                             <table className="w-full text-xs text-left">
                                 <thead className="bg-slate-50/90 dark:bg-slate-900/60 border-b border-slate-100 dark:border-slate-800/80 text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
                                     <tr>
-                                        <th className="px-3.5 py-2.5">
+                                        <th scope="col" className="px-3.5 py-2.5">
                                             Payment Date
                                         </th>
-                                        <th className="px-3.5 py-2.5 text-right">
+                                        <th scope="col" className="px-3.5 py-2.5 text-right">
                                             Amount
                                         </th>
-                                        <th className="px-3.5 py-2.5">
+                                        <th scope="col" className="px-3.5 py-2.5">
                                             Recorded By
                                         </th>
-                                        <th className="px-3.5 py-2.5">Notes</th>
+                                        <th scope="col" className="px-3.5 py-2.5">Notes</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">

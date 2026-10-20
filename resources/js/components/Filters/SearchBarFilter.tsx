@@ -113,7 +113,7 @@ export default function SearchBarFilter<T>({
             />
             <Input
                 placeholder={placeholder}
-                className={`pl-10 h-9 sm:h-10 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400/20 text-sm w-full ${inputClassName}`}
+                className={`pl-10 h-9 sm:h-10 bg-white dark:bg-gray-800 border-slate-400 dark:border-slate-500 focus:border-blue-500 focus:ring-blue-500/20 text-sm w-full ${inputClassName}`}
                 value={localValue}
                 onChange={(e) => handleInputChange(e.target.value)}
             />

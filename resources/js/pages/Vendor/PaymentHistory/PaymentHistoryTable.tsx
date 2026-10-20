@@ -282,19 +282,19 @@ export default function PaymentHistoryTable({
                         <table className="w-full text-left text-xs sm:text-sm min-w-[860px] border-collapse">
                             <thead>
                                 <tr className="bg-slate-50/90 dark:bg-zinc-800/70 border-b border-slate-200/90 dark:border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                                    <th className="py-3.5 px-5 w-[36%]">
+                                    <th scope="col" className="py-3.5 px-5 w-[36%]">
                                         Stall & Establishment
                                     </th>
-                                    <th className="py-3.5 px-4 w-[24%]">
+                                    <th scope="col" className="py-3.5 px-4 w-[24%]">
                                         Contract Period
                                     </th>
-                                    <th className="py-3.5 px-4 w-[14%] text-right">
+                                    <th scope="col" className="py-3.5 px-4 w-[14%] text-right">
                                         Monthly Rent
                                     </th>
-                                    <th className="py-3.5 px-4 w-[14%] text-center">
+                                    <th scope="col" className="py-3.5 px-4 w-[14%] text-center">
                                         Payment Status
                                     </th>
-                                    <th className="py-3.5 px-5 w-[12%] text-right">
+                                    <th scope="col" className="py-3.5 px-5 w-[12%] text-right">
                                         Action
                                     </th>
                                 </tr>

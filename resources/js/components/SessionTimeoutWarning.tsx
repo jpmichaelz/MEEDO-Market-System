@@ -71,22 +71,25 @@ export default function SessionTimeoutWarning({
         return `${minutes}:${secs.toString().padStart(2, '0')}`;
     };
 
-    const refreshSession = () => {
-        // Make a request to refresh the session
-        fetch('/vendor/rental-application/debug', {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-            },
-            credentials: 'same-origin',
-        })
-            .then(() => {
+    const refreshSession = async () => {
+        try {
+            const res = await fetch('/session/keep-alive', {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    Accept: 'application/json',
+                },
+                credentials: 'same-origin',
+            });
+
+            if (res.ok) {
                 setTimeRemaining(sessionLifetime * 60);
                 setShowWarning(false);
-            })
-            .catch((error) => {
-                console.error('Failed to refresh session:', error);
-            });
+                setIsVisible(false);
+            }
+        } catch (error) {
+            console.error('Failed to refresh session:', error);
+        }
     };
 
     if (!showWarning || timeRemaining <= 0) {
@@ -95,27 +98,37 @@ export default function SessionTimeoutWarning({
 
     return (
         <div
+            role="region"
+            aria-label="Session expiration warning"
             className={`fixed top-20 right-4 z-50 transition-all duration-300 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-full'}`}
         >
-            <Alert className="bg-amber-50 border-amber-200 text-amber-800 max-w-sm">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription className="text-sm">
+            <Alert
+                role="alert"
+                className="bg-amber-50 dark:bg-amber-950/90 border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-100 max-w-sm shadow-xl rounded-xl"
+            >
+                <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <AlertDescription className="text-xs sm:text-sm">
                     <div className="space-y-2">
-                        <p className="font-semibold">Session Expiring Soon</p>
-                        <p>
+                        <p className="font-bold text-amber-900 dark:text-amber-200">
+                            Session Expiring Soon
+                        </p>
+                        <p className="text-amber-800 dark:text-amber-300">
                             Your session will expire in{' '}
-                            <span className="font-mono font-bold">
+                            <span
+                                aria-live="polite"
+                                className="font-mono font-bold text-amber-950 dark:text-amber-100"
+                            >
                                 {formatTime(timeRemaining)}
                             </span>
                         </p>
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 pt-1">
                             <Button
                                 size="sm"
                                 variant="outline"
                                 onClick={refreshSession}
-                                className="text-amber-800 border-amber-300 hover:bg-amber-100"
+                                className="text-amber-950 dark:text-amber-100 bg-white dark:bg-amber-900/60 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-800/80 font-bold text-xs h-8 px-3 cursor-pointer shadow-2xs focus-visible:ring-2 focus-visible:ring-amber-500"
                             >
-                                <RefreshCw className="h-3 w-3 mr-1" />
+                                <RefreshCw className="h-3 w-3 mr-1.5 animate-spin-reverse" />
                                 Extend Session
                             </Button>
                         </div>

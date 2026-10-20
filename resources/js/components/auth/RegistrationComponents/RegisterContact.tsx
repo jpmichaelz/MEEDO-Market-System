@@ -102,15 +102,17 @@ export default function RegisterContact({
                             }
                             required
                             autoComplete="email"
+                            aria-invalid={hasError('email')}
+                            aria-describedby={hasError('email') ? 'email-error' : undefined}
                             placeholder="email@example.com"
                             className={`h-9 sm:h-9 text-base sm:text-sm border pl-10 pr-3 w-full rounded-md focus:outline-none focus:ring-1 focus:ring-blue-400 dark:bg-[#0F111A] dark:text-white min-h-[38px] transition-colors ${
                                 hasError('email')
                                     ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-                                    : 'border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500'
+                                    : 'border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500'
                             }`}
                         />
                     </div>
-                    <InputError message={errors.email || formErrors.email} className="mt-1" />
+                    <InputError id="email-error" message={errors.email || formErrors.email} className="mt-1" />
                 </section>
 
                 {/* Phone Number */}
@@ -125,7 +127,11 @@ export default function RegisterContact({
                         htmlFor="contact_number"
                         className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1 block"
                     >
-                        Phone Number (PH)
+                        Phone Number (PH){' '}
+                        <span className="text-rose-500 font-bold" aria-hidden="true">
+                            *
+                        </span>
+                        <span className="sr-only"> (required)</span>
                     </Label>
                     <div className="relative w-full">
                         <span className="absolute inset-y-0 left-0 flex items-center px-2.5 border-r border-blue-200 dark:border-blue-800/60 pointer-events-none">
@@ -135,13 +141,17 @@ export default function RegisterContact({
                             id="contact_number"
                             type="tel"
                             name="contact_number"
+                            autoComplete="tel"
                             value={phone}
                             onChange={handlePhoneChange}
+                            aria-required="true"
+                            aria-invalid={hasError('phone')}
+                            aria-describedby={hasError('phone') ? 'contact-number-error' : undefined}
                             placeholder="0912-345-6789"
                             className={`h-9 sm:h-9 text-base sm:text-sm border pl-10 w-full rounded-md focus:outline-none focus:ring-1 min-h-[38px] transition-colors ${
                                 hasError('phone')
                                     ? 'border-red-500 focus:ring-red-500'
-                                    : 'border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500'
+                                    : 'border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500'
                             }`}
                             required
                             maxLength={13}
@@ -149,11 +159,11 @@ export default function RegisterContact({
                     </div>
 
                     {phoneError && (
-                        <p className="text-red-500 text-[11px] mt-0.5">
+                        <p id="contact-number-error" className="text-red-500 text-[11px] mt-0.5">
                             {phoneError}
                         </p>
                     )}
-                    <InputError message={errors.contact_number} className="mt-1" />
+                    <InputError id={!phoneError ? 'contact-number-error' : undefined} message={errors.contact_number} className="mt-1" />
                 </section>
 
                 <section

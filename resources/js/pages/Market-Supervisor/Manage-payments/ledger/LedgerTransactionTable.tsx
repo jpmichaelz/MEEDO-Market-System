@@ -174,17 +174,17 @@ export default function LedgerTransactionTable({
                 <table className="w-full text-left text-xs sm:text-sm min-w-[750px]">
                     <thead className="bg-slate-200/80 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200 border-b border-slate-300 dark:border-slate-700 font-bold text-[11px] uppercase tracking-wider">
                         <tr>
-                            <th className="py-3 px-3.5 w-[15%]">Date</th>
-                            <th className="py-3 px-3.5 w-[18%]">Ref / OR No.</th>
-                            <th className="py-3 px-3.5 w-[22%]">Payment Type</th>
-                            <th className="py-3 px-3.5 w-[14%]">Method</th>
-                            <th className="py-3 px-3.5 w-[13%] text-right">
+                            <th scope="col" className="py-3 px-3.5 w-[15%]">Date</th>
+                            <th scope="col" className="py-3 px-3.5 w-[18%]">Ref / OR No.</th>
+                            <th scope="col" className="py-3 px-3.5 w-[22%]">Payment Type</th>
+                            <th scope="col" className="py-3 px-3.5 w-[14%]">Method</th>
+                            <th scope="col" className="py-3 px-3.5 w-[13%] text-right">
                                 Amount Paid
                             </th>
-                            <th className="py-3 px-3.5 w-[10%] text-center">
+                            <th scope="col" className="py-3 px-3.5 w-[10%] text-center">
                                 Status
                             </th>
-                            <th className="py-3 px-3.5 w-[8%] text-center print:hidden">
+                            <th scope="col" className="py-3 px-3.5 w-[8%] text-center print:hidden">
                                 Receipt
                             </th>
                         </tr>

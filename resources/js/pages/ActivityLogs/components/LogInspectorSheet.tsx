@@ -7,6 +7,7 @@ import {
     Cpu,
     Filter,
     Globe,
+    History,
     Layers,
     Loader2,
     Shield,
@@ -351,6 +352,39 @@ export const LogInspectorSheet: React.FC<LogInspectorSheetProps> = ({
                         </div>
                     </div>
 
+                    {/* Before-and-After Value Diff (Properties) */}
+                    {log.properties && (log.properties.old || log.properties.new) && (
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-3 sm:p-4 shadow-2xs space-y-2.5">
+                            <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <History className="w-3.5 h-3.5 text-blue-500" />
+                                State Changes & Attribute Diff
+                            </div>
+                            <div className="space-y-2 overflow-hidden">
+                                {Object.keys({ ...(log.properties.new || {}), ...(log.properties.old || {}) }).map((key) => {
+                                    const oldVal = log.properties?.old?.[key];
+                                    const newVal = log.properties?.new?.[key];
+                                    return (
+                                        <div key={key} className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800 text-xs">
+                                            <span className="font-mono font-semibold text-[11px] text-slate-700 dark:text-slate-300 block mb-1">
+                                                {key}
+                                            </span>
+                                            <div className="grid grid-cols-2 gap-2 text-[10px] sm:text-[11px]">
+                                                <div className="p-1.5 rounded bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/60 dark:border-rose-900/40 text-rose-800 dark:text-rose-300 font-mono truncate">
+                                                    <span className="text-[9px] text-rose-500 block uppercase font-bold">Before</span>
+                                                    {oldVal !== null && oldVal !== undefined ? String(oldVal) : 'null'}
+                                                </div>
+                                                <div className="p-1.5 rounded bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-300 font-mono truncate">
+                                                    <span className="text-[9px] text-emerald-500 block uppercase font-bold">After</span>
+                                                    {newVal !== null && newVal !== undefined ? String(newVal) : 'null'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
                     {/* Client Device & User-Agent */}
                     <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-3 sm:p-4 shadow-2xs">
                         <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 sm:mb-3">
@@ -358,7 +392,7 @@ export const LogInspectorSheet: React.FC<LogInspectorSheetProps> = ({
                             Client Environment
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 text-xs mb-2.5">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs mb-2.5">
                             <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800 min-w-0">
                                 <Globe className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
                                 <div className="min-w-0">
@@ -375,6 +409,16 @@ export const LogInspectorSheet: React.FC<LogInspectorSheetProps> = ({
                                     <span className="text-[9px] text-slate-400 block">Platform</span>
                                     <span className="font-semibold text-slate-800 dark:text-slate-200 text-[11px] truncate block">
                                         {uaInfo.os}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="col-span-2 sm:col-span-1 flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800 min-w-0">
+                                <Shield className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                                <div className="min-w-0">
+                                    <span className="text-[9px] text-slate-400 block">IP Address</span>
+                                    <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 text-[11px] truncate block">
+                                        {log.ip_address || '127.0.0.1'}
                                     </span>
                                 </div>
                             </div>

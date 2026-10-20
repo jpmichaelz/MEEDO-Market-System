@@ -184,7 +184,10 @@ class LetterOfIntentController extends Controller
                 ->header('Content-Disposition', 'attachment; filename="Letter_of_Intent.doc"');
         }
 
-        $pdf = Pdf::loadView('pdf.loi_template', $data);
+        $pdf = Pdf::loadView('pdf.loi_template', $data)
+            ->setPaper('a4', 'portrait')
+            ->setOption('isRemoteEnabled', false)
+            ->setOption('isHtml5ParserEnabled', true);
 
         return $pdf->download('Letter_of_Intent.pdf');
     }
@@ -316,7 +319,10 @@ class LetterOfIntentController extends Controller
             'date' => now()->format('F d, Y'),
         ]);
 
-        $pdf = Pdf::loadView('pdf.loi_template', $data);
+        $pdf = Pdf::loadView('pdf.loi_template', $data)
+            ->setPaper('a4', 'portrait')
+            ->setOption('isRemoteEnabled', false)
+            ->setOption('isHtml5ParserEnabled', true);
 
         return $pdf->stream('Letter_of_Intent.pdf');
     }

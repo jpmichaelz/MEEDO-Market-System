@@ -186,11 +186,15 @@ export default function DrawerForm({
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300">
+                                <label
+                                    htmlFor="drawer_stall_number"
+                                    className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300"
+                                >
                                     Stall Number{' '}
                                     <span className="text-red-500">*</span>
                                 </label>
                                 <input
+                                    id="drawer_stall_number"
                                     type="text"
                                     value={formData.stall_number}
                                     onChange={(e) =>
@@ -199,7 +203,7 @@ export default function DrawerForm({
                                             e.target.value,
                                         )
                                     }
-                                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    className="w-full rounded border border-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-400 dark:bg-gray-700 dark:text-white"
                                     placeholder={
                                         formData.establishment ===
                                         'public_gymnasium'
@@ -227,13 +231,17 @@ export default function DrawerForm({
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300">
+                                <label
+                                    htmlFor="drawer_stall_title"
+                                    className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300"
+                                >
                                     Title / Label{' '}
                                     <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
                                         (Optional)
                                     </span>
                                 </label>
                                 <input
+                                    id="drawer_stall_title"
                                     type="text"
                                     value={formData.title ?? ''}
                                     onChange={(e) =>
@@ -242,7 +250,7 @@ export default function DrawerForm({
                                             e.target.value,
                                         )
                                     }
-                                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    className="w-full rounded border border-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-400 dark:bg-gray-700 dark:text-white"
                                     placeholder="e.g., Sub Office, Storage"
                                     title="Custom display title for this stall or room"
                                     maxLength={150}
@@ -250,15 +258,19 @@ export default function DrawerForm({
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300">
+                                <label
+                                    htmlFor="drawer_stall_status"
+                                    className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300"
+                                >
                                     Status
                                 </label>
                                 <select
+                                    id="drawer_stall_status"
                                     value={formData.status}
                                     onChange={(e) =>
                                         onFormChange('status', e.target.value)
                                     }
-                                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    className="w-full rounded border border-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-400 dark:bg-gray-700 dark:text-white"
                                 >
                                     <option value="available">Available</option>
                                     <option value="occupied">Occupied</option>
@@ -270,10 +282,14 @@ export default function DrawerForm({
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300">
+                                <label
+                                    htmlFor="drawer_stall_rental_rate"
+                                    className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300"
+                                >
                                     Monthly Rate (PHP)
                                 </label>
                                 <input
+                                    id="drawer_stall_rental_rate"
                                     type="number"
                                     value={
                                         formData.rental_rate === 0
@@ -292,9 +308,9 @@ export default function DrawerForm({
                                             );
                                         }
                                     }}
-                                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white font-mono"
-                                    placeholder="0.00"
-                                    min="0"
+                                    className="w-full rounded border border-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-400 dark:bg-gray-700 dark:text-white font-mono"
+                                    placeholder="0.01"
+                                    min="0.01"
                                     step="0.01"
                                 />
                                 {/* Quick Preset Chips */}
@@ -323,13 +339,19 @@ export default function DrawerForm({
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300">
+                                <label
+                                    htmlFor="drawer_stall_establishment"
+                                    className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300"
+                                >
                                     Establishment{' '}
                                     <span className="text-red-500">*</span>
                                 </label>
                                 {isEditMode ? (
                                     // Read-only display in edit mode
-                                    <div className="w-full rounded border border-gray-300 px-3 py-2 text-sm bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 cursor-not-allowed">
+                                    <div
+                                        id="drawer_stall_establishment"
+                                        className="w-full rounded border border-gray-300 px-3 py-2 text-sm bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 cursor-not-allowed"
+                                    >
                                         {hasContent(formData.establishment)
                                             ? formatEstablishment(
                                                   formData.establishment,
@@ -341,6 +363,7 @@ export default function DrawerForm({
                                 ) : (
                                     // Editable select in create mode
                                     <select
+                                        id="drawer_stall_establishment"
                                         value={formData.establishment}
                                         onChange={(e) =>
                                             onFormChange(
@@ -348,7 +371,7 @@ export default function DrawerForm({
                                                 e.target.value,
                                             )
                                         }
-                                        className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        className="w-full rounded border border-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-400 dark:bg-gray-700 dark:text-white"
                                     >
                                         <option value="">Select</option>
                                         {currentEstablishment === 'all' ? (
@@ -390,11 +413,15 @@ export default function DrawerForm({
                             {(formData.establishment === 'public_market' ||
                                 currentEstablishment === 'public_market') && (
                                 <div className="col-span-2">
-                                    <label className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300">
+                                    <label
+                                        htmlFor="drawer_stall_section_id"
+                                        className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300"
+                                    >
                                         Section{' '}
                                         <span className="text-red-500">*</span>
                                     </label>
                                     <select
+                                        id="drawer_stall_section_id"
                                         value={formData.section_id || ''}
                                         onChange={(e) =>
                                             onFormChange(
@@ -404,7 +431,7 @@ export default function DrawerForm({
                                                     : undefined,
                                             )
                                         }
-                                        className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        className="w-full rounded border border-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-400 dark:bg-gray-700 dark:text-white"
                                     >
                                         <option value="">Select Section</option>
                                         {sections.map((section) => (

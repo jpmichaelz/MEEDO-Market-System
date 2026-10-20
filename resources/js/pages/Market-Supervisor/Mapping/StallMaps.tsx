@@ -249,6 +249,21 @@ export default function StallMap({
         }
     }, [selectedStall, zoomToStall]);
 
+    // Keyboard navigation: Escape key dismisses stall details drawer and clear selection
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                if (isDrawerOpen) {
+                    clearSelection();
+                    setIsEditMode(false);
+                }
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isDrawerOpen, clearSelection, setIsEditMode]);
+
     // Hovered stall data lookup
     const hoveredStall = useMemo(() => {
         if (!hoveredCellId) return null;

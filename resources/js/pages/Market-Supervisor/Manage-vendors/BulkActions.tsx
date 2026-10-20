@@ -42,7 +42,7 @@ export function VendorBulkActions({
                     onClick={() =>
                         handleBulkApprove(selectedRows, onClearSelection)
                     }
-                    className="h-7 px-2.5 text-xs font-semibold rounded-md bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition-all duration-200 flex items-center gap-1.5 cursor-pointer border border-emerald-500/30"
+                    className="h-7 px-2.5 text-xs font-bold rounded-md bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs transition-all duration-200 flex items-center gap-1.5 cursor-pointer border border-emerald-600"
                 >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>Approve</span>

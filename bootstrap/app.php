@@ -128,7 +128,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $response;
             }
 
-            if (in_array($response->getStatusCode(), [403, 404, 419, 429, 500, 503]) && ! app()->runningUnitTests()) {
+            if (in_array($response->getStatusCode(), [403, 404, 405, 419, 429, 500, 503]) && ! app()->runningUnitTests()) {
                 return Inertia::render('Error', [
                     'status' => $response->getStatusCode(),
                 ])

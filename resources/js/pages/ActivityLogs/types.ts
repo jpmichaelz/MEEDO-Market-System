@@ -16,6 +16,11 @@ export interface LogEntry {
     subject_name?: string | null;
     subject_id?: number | null;
     user_agent?: string | null;
+    ip_address?: string | null;
+    properties?: {
+        old?: Record<string, any>;
+        new?: Record<string, any>;
+    } | null;
     user?: LogUser | null;
     created_at: string;
     updated_at?: string;
@@ -52,6 +57,7 @@ export interface ActivityLogsPageProps {
         search?: string;
     };
     permissions: {
+        role?: string;
         can_view_all: boolean;
         can_export: boolean;
         can_clear_logs: boolean;

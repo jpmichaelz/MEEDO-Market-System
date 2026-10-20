@@ -132,6 +132,8 @@ function ShowBill() {
                                 <Button
                                     variant="ghost"
                                     size="icon"
+                                    aria-label="Back to bills list"
+                                    title="Back to bills list"
                                     className="h-8 w-8 rounded-lg text-slate-500 hover:text-slate-800 cursor-pointer"
                                 >
                                     <ArrowLeft className="w-4 h-4" />
@@ -251,9 +253,9 @@ function ShowBill() {
                                 <table className="w-full text-left border-collapse text-xs">
                                     <thead>
                                         <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                            <th className="p-3">Description</th>
-                                            <th className="p-3 text-right">Rent Cycle</th>
-                                            <th className="p-3 text-right">Amount Due</th>
+                                            <th scope="col" className="p-3">Description</th>
+                                            <th scope="col" className="p-3 text-right">Rent Cycle</th>
+                                            <th scope="col" className="p-3 text-right">Amount Due</th>
                                         </tr>
                                     </thead>
                                     <tbody>

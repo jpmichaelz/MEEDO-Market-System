@@ -108,10 +108,14 @@ export default function VendorDirectory({
             {/* Search & Filter Bar */}
             <div className="bg-slate-50/70 dark:bg-slate-900/40 p-2.5 sm:p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-2.5">
                 <div className="relative">
+                    <label htmlFor="vendor-directory-search" className="sr-only">
+                        Search vendor directory
+                    </label>
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         <Search className="h-4 w-4" />
                     </div>
                     <Input
+                        id="vendor-directory-search"
                         type="text"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -198,15 +202,15 @@ export default function VendorDirectory({
                             <table className="w-full text-left text-xs">
                                 <thead className="bg-slate-50/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                     <tr>
-                                        <th className="py-3 px-4">Vendor</th>
-                                        <th className="py-3 px-4">
+                                        <th scope="col" className="py-3 px-4">Vendor</th>
+                                        <th scope="col" className="py-3 px-4">
                                             Stall / Location
                                         </th>
-                                        <th className="py-3 px-4">Status</th>
-                                        <th className="py-3 px-4 text-right">
+                                        <th scope="col" className="py-3 px-4">Status</th>
+                                        <th scope="col" className="py-3 px-4 text-right">
                                             Balance Due
                                         </th>
-                                        <th className="py-3 px-4 text-right">
+                                        <th scope="col" className="py-3 px-4 text-right">
                                             Action
                                         </th>
                                     </tr>

@@ -648,6 +648,7 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                                         <Input
                                             type="text"
+                                            aria-label="Search maintenance tickets"
                                             placeholder="Search by ticket #, stall, vendor..."
                                             value={searchQuery}
                                             onChange={(e) =>
@@ -660,6 +661,7 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                                     {/* Status Filter Dropdown */}
                                     <div className="relative shrink-0">
                                         <select
+                                            aria-label="Filter tickets by status"
                                             value={filters.status || 'all'}
                                             onChange={(e) =>
                                                 handleFilterChange(
@@ -705,6 +707,7 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                                     {/* Priority Filter Dropdown */}
                                     <div className="relative shrink-0">
                                         <select
+                                            aria-label="Filter tickets by priority"
                                             value={filters.priority || 'all'}
                                             onChange={(e) =>
                                                 handleFilterChange(
@@ -750,6 +753,7 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                                     {/* Category Filter Dropdown */}
                                     <div className="relative shrink-0">
                                         <select
+                                            aria-label="Filter tickets by category"
                                             value={filters.issue_type || 'all'}
                                             onChange={(e) =>
                                                 handleFilterChange(

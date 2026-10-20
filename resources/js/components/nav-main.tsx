@@ -216,6 +216,7 @@ export function NavMain({
                                         >
                                             <Link
                                                 href={child.href || '#'}
+                                                aria-label={child.title}
                                                 prefetch={['click']}
                                                 cacheFor="30s"
                                                 onClick={handleNavClick}
@@ -282,6 +283,11 @@ export function NavMain({
                     >
                         <Link
                             href={item.href || '#'}
+                            aria-label={
+                                badgeCount && badgeCount > 0
+                                    ? `${item.title} (${badgeCount} pending)`
+                                    : item.title
+                            }
                             prefetch={['click']}
                             cacheFor="30s"
                             onClick={handleNavClick}

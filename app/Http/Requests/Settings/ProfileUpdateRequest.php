@@ -12,6 +12,18 @@ class ProfileUpdateRequest extends FormRequest
     use ProfileValidationRules;
 
     /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('contact_number') && is_string($this->contact_number)) {
+            $this->merge([
+                'contact_number' => preg_replace('/[^\d]/', '', $this->contact_number),
+            ]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -25,7 +37,7 @@ class ProfileUpdateRequest extends FormRequest
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
-            'contact_number' => ['nullable', 'string', 'max:20'],
+            'contact_number' => ['nullable', 'string', 'regex:/^09\d{9}$/'],
             'address' => ['nullable', 'string', 'max:255'],
             'birthdate' => ['nullable', 'date'],
             'age' => ['nullable', 'integer'],
@@ -35,6 +47,18 @@ class ProfileUpdateRequest extends FormRequest
             'occupation' => ['nullable', 'string', 'max:255'],
             'annual_gross_income' => ['nullable', 'numeric'],
             'position' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    /**
+     * Get custom error messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'contact_number.regex' => 'The contact number must be 11 digits starting with 09 (e.g. 09123456789).',
         ];
     }
 }

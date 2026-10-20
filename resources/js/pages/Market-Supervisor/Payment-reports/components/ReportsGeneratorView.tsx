@@ -267,10 +267,12 @@ export default function ReportsGeneratorView({
                         {/* Date Filter for RCD and Daily Collection */}
                         {(reportType === 'rcd' || reportType === 'daily_collection') && (
                             <div className="flex items-center gap-1.5">
-                                <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                <label htmlFor="report_date_input" className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                     Date:
                                 </label>
                                 <input
+                                    id="report_date_input"
+                                    aria-label="Report Date"
                                     type="date"
                                     value={selectedDate}
                                     onChange={(e) => setSelectedDate(e.target.value)}
@@ -283,10 +285,12 @@ export default function ReportsGeneratorView({
                         {reportType === 'rcd' && (
                             <>
                                 <div className="flex items-center gap-1.5">
-                                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                    <label htmlFor="rcd_collector_select" className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                         Collector:
                                     </label>
                                     <select
+                                        id="rcd_collector_select"
+                                        aria-label="Collector"
                                         value={selectedCollector}
                                         onChange={(e) => setSelectedCollector(e.target.value)}
                                         className="h-8 text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[170px]"
@@ -301,10 +305,12 @@ export default function ReportsGeneratorView({
                                 </div>
 
                                 <div className="flex items-center gap-1.5">
-                                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                    <label htmlFor="rcd_fund_select" className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                         Fund:
                                     </label>
                                     <select
+                                        id="rcd_fund_select"
+                                        aria-label="Fund"
                                         value={selectedFund}
                                         onChange={(e) => setSelectedFund(e.target.value)}
                                         className="h-8 text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[150px]"
@@ -316,10 +322,12 @@ export default function ReportsGeneratorView({
                                 </div>
 
                                 <div className="flex items-center gap-1.5">
-                                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                    <label htmlFor="rcd_report_no_input" className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                         Report No:
                                     </label>
                                     <input
+                                        id="rcd_report_no_input"
+                                        aria-label="Report Number"
                                         type="text"
                                         placeholder="e.g. 032"
                                         value={selectedReportNo}
@@ -333,10 +341,12 @@ export default function ReportsGeneratorView({
                         {reportType === 'monthly_revenue' && (
                             <>
                                 <div className="flex items-center gap-1.5">
-                                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                    <label htmlFor="report_month_select" className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                         Month:
                                     </label>
                                     <select
+                                        id="report_month_select"
+                                        aria-label="Month"
                                         value={selectedMonth}
                                         onChange={(e) => setSelectedMonth(Number(e.target.value))}
                                         className="h-8 text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -348,11 +358,14 @@ export default function ReportsGeneratorView({
                                         ))}
                                     </select>
                                 </div>
+
                                 <div className="flex items-center gap-1.5">
-                                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                    <label htmlFor="report_year_select" className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                         Year:
                                     </label>
                                     <select
+                                        id="report_year_select"
+                                        aria-label="Year"
                                         value={selectedYear}
                                         onChange={(e) => setSelectedYear(Number(e.target.value))}
                                         className="h-8 text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -372,10 +385,12 @@ export default function ReportsGeneratorView({
                             reportType === 'vendor_delinquency' ||
                             reportType === 'stall_inventory') && (
                             <div className="flex items-center gap-1.5">
-                                <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                <label htmlFor="report_section_select" className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                     Section:
                                 </label>
                                 <select
+                                    id="report_section_select"
+                                    aria-label="Section"
                                     value={selectedSection}
                                     onChange={(e) => setSelectedSection(e.target.value)}
                                     className="h-8 text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[150px]"
@@ -393,10 +408,12 @@ export default function ReportsGeneratorView({
                         {/* Payment Method Filter */}
                         {reportType === 'daily_collection' && (
                             <div className="flex items-center gap-1.5">
-                                <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                <label htmlFor="report_method_select" className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                     Method:
                                 </label>
                                 <select
+                                    id="report_method_select"
+                                    aria-label="Payment Method"
                                     value={selectedMethod}
                                     onChange={(e) => setSelectedMethod(e.target.value)}
                                     className="h-8 text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -412,10 +429,12 @@ export default function ReportsGeneratorView({
                         {/* Stall Status Filter */}
                         {reportType === 'stall_inventory' && (
                             <div className="flex items-center gap-1.5">
-                                <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                <label htmlFor="report_stall_status_select" className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                     Status:
                                 </label>
                                 <select
+                                    id="report_stall_status_select"
+                                    aria-label="Stall Status"
                                     value={selectedStallStatus}
                                     onChange={(e) => setSelectedStallStatus(e.target.value)}
                                     className="h-8 text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -681,13 +700,13 @@ export default function ReportsGeneratorView({
                             <table className="w-full border-collapse border border-black mb-2 text-[10px]">
                                 <thead>
                                     <tr className="border-b border-black text-center font-bold bg-slate-50">
-                                        <th rowSpan={2} className="border-r border-black p-1 w-[38%]">Type (Form No.)</th>
-                                        <th colSpan={2} className="border-r border-black p-0.5 w-[42%]">Official Receipt / Serial No.</th>
-                                        <th rowSpan={2} className="p-1 w-[20%] text-right">Amount</th>
+                                        <th scope="col" rowSpan={2} className="border-r border-black p-1 w-[38%]">Type (Form No.)</th>
+                                        <th scope="col" colSpan={2} className="border-r border-black p-0.5 w-[42%]">Official Receipt / Serial No.</th>
+                                        <th scope="col" rowSpan={2} className="p-1 w-[20%] text-right">Amount</th>
                                     </tr>
                                     <tr className="border-b border-black text-center font-bold bg-slate-50">
-                                        <th className="border-r border-black py-0.5">From</th>
-                                        <th className="border-r border-black py-0.5">To</th>
+                                        <th scope="col" className="border-r border-black py-0.5">From</th>
+                                        <th scope="col" className="border-r border-black py-0.5">To</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -739,25 +758,25 @@ export default function ReportsGeneratorView({
                             <table className="w-full border-collapse border border-black mb-2 text-[9px]">
                                 <thead>
                                     <tr className="border-b border-black text-center font-bold bg-slate-50">
-                                        <th rowSpan={2} className="border-r border-black p-1 w-[16%]">Name of Form</th>
-                                        <th colSpan={3} className="border-r border-black p-0.5 w-[21%]">Beginning Balance</th>
-                                        <th colSpan={3} className="border-r border-black p-0.5 w-[21%]">Receipts</th>
-                                        <th colSpan={3} className="border-r border-black p-0.5 w-[21%]">Issued</th>
-                                        <th colSpan={3} className="p-0.5 w-[21%]">Ending Balance</th>
+                                        <th scope="col" rowSpan={2} className="border-r border-black p-1 w-[16%]">Name of Form</th>
+                                        <th scope="col" colSpan={3} className="border-r border-black p-0.5 w-[21%]">Beginning Balance</th>
+                                        <th scope="col" colSpan={3} className="border-r border-black p-0.5 w-[21%]">Receipts</th>
+                                        <th scope="col" colSpan={3} className="border-r border-black p-0.5 w-[21%]">Issued</th>
+                                        <th scope="col" colSpan={3} className="p-0.5 w-[21%]">Ending Balance</th>
                                     </tr>
                                     <tr className="border-b border-black text-center font-bold bg-slate-50">
-                                        <th className="border-r border-black p-0.5">QTY</th>
-                                        <th className="border-r border-black p-0.5">From</th>
-                                        <th className="border-r border-black p-0.5">To</th>
-                                        <th className="border-r border-black p-0.5">QTY</th>
-                                        <th className="border-r border-black p-0.5">From</th>
-                                        <th className="border-r border-black p-0.5">To</th>
-                                        <th className="border-r border-black p-0.5">QTY</th>
-                                        <th className="border-r border-black p-0.5">From</th>
-                                        <th className="border-r border-black p-0.5">To</th>
-                                        <th className="border-r border-black p-0.5">QTY</th>
-                                        <th className="border-r border-black p-0.5">From</th>
-                                        <th className="p-0.5">To</th>
+                                        <th scope="col" className="border-r border-black p-0.5">QTY</th>
+                                        <th scope="col" className="border-r border-black p-0.5">From</th>
+                                        <th scope="col" className="border-r border-black p-0.5">To</th>
+                                        <th scope="col" className="border-r border-black p-0.5">QTY</th>
+                                        <th scope="col" className="border-r border-black p-0.5">From</th>
+                                        <th scope="col" className="border-r border-black p-0.5">To</th>
+                                        <th scope="col" className="border-r border-black p-0.5">QTY</th>
+                                        <th scope="col" className="border-r border-black p-0.5">From</th>
+                                        <th scope="col" className="border-r border-black p-0.5">To</th>
+                                        <th scope="col" className="border-r border-black p-0.5">QTY</th>
+                                        <th scope="col" className="border-r border-black p-0.5">From</th>
+                                        <th scope="col" className="p-0.5">To</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -828,7 +847,7 @@ export default function ReportsGeneratorView({
                                 <thead className="bg-slate-50/80 dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-800">
                                     <tr>
                                         {Object.keys(generatedReport.records[0]).map((key) => (
-                                            <th
+                                            <th scope="col"
                                                 key={key}
                                                 className={`py-2.5 px-3 uppercase tracking-wider text-[11px] ${
                                                     key.includes('amount') || key.includes('rate') || key.includes('total')
@@ -857,7 +876,11 @@ export default function ReportsGeneratorView({
                                                             : ''
                                                     }`}
                                                 >
-                                                    {typeof val === 'number' && (key.includes('amount') || key.includes('rate') || key.includes('overdue'))
+                                                    {key === 'days_overdue'
+                                                        ? typeof val === 'number'
+                                                            ? `${val} ${val === 1 ? 'day' : 'days'}`
+                                                            : String(val ?? '—')
+                                                        : typeof val === 'number' && (key.includes('amount') || key.includes('rate') || (key.includes('overdue') && key !== 'days_overdue'))
                                                         ? formatPHP(val)
                                                         : String(val ?? '—')}
                                                 </td>

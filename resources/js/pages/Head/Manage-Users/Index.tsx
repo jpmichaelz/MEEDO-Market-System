@@ -227,7 +227,7 @@ function ManageUsers() {
                         {/* Filters Component */}
                         <UserFilter
                             filters={filters}
-                            users={users}
+                            users={allUsers}
                             onFilterChange={updateFilter}
                         />
 

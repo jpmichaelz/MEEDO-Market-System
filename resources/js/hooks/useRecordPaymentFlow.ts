@@ -8,6 +8,7 @@ import {
     enqueueOutboxItem,
     generateClientUuid,
 } from '@/services/offlineDb';
+import { toast } from 'sonner';
 
 function calculateNextMonthLabel(currentCoveredUntil?: string | null): string {
     const months = [
@@ -263,6 +264,9 @@ export function useRecordPaymentFlow({
                             isSecurityDeposit: false,
                             isOfflineQueued: false,
                         });
+                        toast.success(
+                            `Official Receipt #${data.or_number || 'Issued'} generated successfully for ${currentPayment.vendorName}.`,
+                        );
                         setSuccessModalOpen(true);
                         onPaymentSuccess?.(currentPayment);
                     },

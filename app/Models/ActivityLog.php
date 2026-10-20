@@ -17,11 +17,14 @@ class ActivityLog extends Model
         'subject_id',
         'description',
         'user_agent',
+        'ip_address',
+        'properties',
     ];
 
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'properties' => 'array',
     ];
 
     protected $appends = [
@@ -138,6 +141,7 @@ class ActivityLog extends Model
             'create' => 'green',
             'update' => 'blue',
             'delete' => 'red',
+            'void' => 'amber',
             'login' => 'emerald',
             'logout' => 'gray',
             'login_failed' => 'red',
@@ -154,6 +158,7 @@ class ActivityLog extends Model
             'create' => 'Created',
             'update' => 'Updated',
             'delete' => 'Deleted',
+            'void' => 'Voided',
             'login' => 'Login',
             'logout' => 'Logout',
             'login_failed' => 'Failed Login',

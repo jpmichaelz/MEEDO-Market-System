@@ -18,6 +18,17 @@ import type { SharedData } from '@/types';
 export default function VendorFloatingSupport() {
     const [isOpen, setIsOpen] = useState(false);
     const [showContactModal, setShowContactModal] = useState(false);
+    const contactOpenerRef = useRef<HTMLElement | null>(null);
+
+    useEffect(() => {
+        if (showContactModal) {
+            contactOpenerRef.current = (document.activeElement as HTMLElement) || null;
+        } else if (contactOpenerRef.current) {
+            contactOpenerRef.current.focus?.();
+            contactOpenerRef.current = null;
+        }
+    }, [showContactModal]);
+
     const [coords, setCoords] = useState<{ x: number; y: number } | null>(null);
     const [isInteracting, setIsInteracting] = useState(false);
 

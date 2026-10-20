@@ -102,23 +102,44 @@ export default function AnalyticsView({
                         </span>
                         {financialMetrics.collection_growth_percent !== 0 && (
                             <span
-                                className={`inline-flex items-center font-semibold ${
+                                className={`inline-flex items-center font-semibold text-xs ${
                                     financialMetrics.collection_growth_percent >
                                     0
-                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                        : 'text-rose-600 dark:text-rose-400'
+                                        ? 'text-emerald-700 dark:text-emerald-300'
+                                        : 'text-rose-700 dark:text-rose-300'
                                 }`}
+                                aria-label={`Collection growth: ${financialMetrics.collection_growth_percent > 0 ? 'increase' : 'decrease'} of ${Math.abs(financialMetrics.collection_growth_percent)}%`}
                             >
                                 {financialMetrics.collection_growth_percent >
                                 0 ? (
-                                    <ArrowUpRight className="w-3.5 h-3.5 mr-0.5" />
+                                    <>
+                                        <ArrowUpRight
+                                            className="w-3.5 h-3.5 mr-0.5 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        <span>
+                                            +
+                                            {Math.abs(
+                                                financialMetrics.collection_growth_percent,
+                                            )}
+                                            % increase
+                                        </span>
+                                    </>
                                 ) : (
-                                    <ArrowDownRight className="w-3.5 h-3.5 mr-0.5" />
+                                    <>
+                                        <ArrowDownRight
+                                            className="w-3.5 h-3.5 mr-0.5 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        <span>
+                                            -
+                                            {Math.abs(
+                                                financialMetrics.collection_growth_percent,
+                                            )}
+                                            % decrease
+                                        </span>
+                                    </>
                                 )}
-                                {Math.abs(
-                                    financialMetrics.collection_growth_percent,
-                                )}
-                                %
                             </span>
                         )}
                     </div>
@@ -390,7 +411,35 @@ export default function AnalyticsView({
                         </div>
                     </div>
 
-                    <div className="h-64 sm:h-72 w-full">
+                    <div
+                        className="h-64 sm:h-72 w-full"
+                        role="img"
+                        aria-label="Monthly Billing versus Collections comparison bar chart"
+                    >
+                        <div className="sr-only">
+                            <table>
+                                <caption>
+                                    Monthly Billing versus Collections
+                                    Comparison
+                                </caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Month</th>
+                                        <th scope="col">Amount Billed</th>
+                                        <th scope="col">Amount Collected</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {monthlyTrend.map((m) => (
+                                        <tr key={m.label}>
+                                            <td>{m.label}</td>
+                                            <td>{formatPHP(m.billed)}</td>
+                                            <td>{formatPHP(m.collected)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                         {isChartsReady ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart
@@ -481,7 +530,25 @@ export default function AnalyticsView({
                         </p>
                     </div>
 
-                    <div className="h-48 w-full my-auto relative flex items-center justify-center">
+                    <div
+                        className="h-48 w-full my-auto relative flex items-center justify-center"
+                        role="img"
+                        aria-label={`Market Stall Capacity distribution chart: ${formatPercent(occupancyMetrics.occupancy_rate)} occupancy rate`}
+                    >
+                        <div className="sr-only">
+                            <p>
+                                Market Stall Capacity: Current occupancy rate is{' '}
+                                {formatPercent(occupancyMetrics.occupancy_rate)}
+                                .
+                            </p>
+                            <ul>
+                                {occupancyPieData.map((item) => (
+                                    <li key={item.name}>
+                                        {item.name}: {item.value} stalls
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                         {isChartsReady ? (
                             <>
                                 <ResponsiveContainer width="100%" height="100%">
@@ -667,9 +734,16 @@ export default function AnalyticsView({
                             <table className="w-full text-left text-xs">
                                 <thead>
                                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px]">
-                                        <th className="pb-2">Vendor / Stall</th>
-                                        <th className="pb-2">Overdue</th>
-                                        <th className="pb-2 text-right">
+                                        <th scope="col" className="pb-2">
+                                            Vendor / Stall
+                                        </th>
+                                        <th scope="col" className="pb-2">
+                                            Overdue
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="pb-2 text-right"
+                                        >
                                             Balance Due
                                         </th>
                                     </tr>
@@ -743,9 +817,16 @@ export default function AnalyticsView({
                             <table className="w-full text-left text-xs">
                                 <thead>
                                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px]">
-                                        <th className="pb-2">OR / Date</th>
-                                        <th className="pb-2">Vendor / Stall</th>
-                                        <th className="pb-2 text-right">
+                                        <th scope="col" className="pb-2">
+                                            OR / Date
+                                        </th>
+                                        <th scope="col" className="pb-2">
+                                            Vendor / Stall
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="pb-2 text-right"
+                                        >
                                             Amount
                                         </th>
                                     </tr>

@@ -68,13 +68,13 @@ export default function FAQ() {
                     >
                         FAQ
                     </motion.span>
-                    <motion.h3
+                    <motion.h2
                         variants={item}
                         className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl"
                     >
                         Frequently asked{' '}
                         <span className="text-blue-600 dark:text-blue-400">questions</span>
-                    </motion.h3>
+                    </motion.h2>
                     <motion.p
                         variants={item}
                         className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300"

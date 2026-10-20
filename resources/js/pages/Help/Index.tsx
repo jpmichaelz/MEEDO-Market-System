@@ -76,13 +76,13 @@ function HelpIndex({ help }: { help: HelpContent }) {
                                     </div>
                                 </div>
                             </div>
-                        </div>
-
-                        {/* Navigation Tabs Bar - Horizontally scrollable on mobile, compact pills */}
+                        </div>                        {/* Navigation Tabs Bar - Horizontally scrollable on mobile, compact pills */}
                         <div className="border-t border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#161B26] px-2.5 sm:px-4 py-2 sm:py-2.5 overflow-x-auto no-scrollbar">
-                            <div className="inline-flex items-center gap-1 rounded-xl bg-slate-200/70 dark:bg-slate-900 p-1 border border-slate-300/70 dark:border-slate-800 min-w-max">
+                            <div role="tablist" aria-label="Help Documentation Sections" className="inline-flex items-center gap-1 rounded-xl bg-slate-200/70 dark:bg-slate-900 p-1 border border-slate-300/70 dark:border-slate-800 min-w-max">
                                 <button
                                     type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === 'steps'}
                                     onClick={() => setActiveTab('steps')}
                                     className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
                                         activeTab === 'steps'
@@ -105,6 +105,8 @@ function HelpIndex({ help }: { help: HelpContent }) {
 
                                 <button
                                     type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === 'faqs'}
                                     onClick={() => setActiveTab('faqs')}
                                     className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
                                         activeTab === 'faqs'
@@ -127,6 +129,8 @@ function HelpIndex({ help }: { help: HelpContent }) {
 
                                 <button
                                     type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === 'status'}
                                     onClick={() => setActiveTab('status')}
                                     className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
                                         activeTab === 'status'
@@ -150,6 +154,8 @@ function HelpIndex({ help }: { help: HelpContent }) {
                                 {hasQuickLinks && (
                                     <button
                                         type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === 'actions'}
                                         onClick={() => setActiveTab('actions')}
                                         className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
                                             activeTab === 'actions'
@@ -166,7 +172,7 @@ function HelpIndex({ help }: { help: HelpContent }) {
                                                     : 'bg-slate-300 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                                             }`}
                                         >
-                                            {help.quick_links.length}
+                                            {help.quick_links?.length}
                                         </span>
                                     </button>
                                 )}

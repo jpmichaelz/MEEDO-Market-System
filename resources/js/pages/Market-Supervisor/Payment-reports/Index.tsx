@@ -41,7 +41,7 @@ export default function PaymentReportsIndex() {
             date: filters.date || new Date().toISOString().slice(0, 10),
             collector_id: filters.collector_id || 'all',
             fund: filters.fund || 'GENERAL FUND',
-            report_no: filters.report_no || '032',
+            report_no: generatedReport.report_no || filters.report_no || '032',
             auto_print: '1',
         });
 
@@ -123,9 +123,11 @@ export default function PaymentReportsIndex() {
 
                         {/* Navigation Tab Bar */}
                         <div className="px-3.5 sm:px-4 py-2 bg-white dark:bg-[#161B26] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                            <div className="inline-flex p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                            <div role="tablist" aria-label="Payment Reports Navigation" className="inline-flex p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
                                 <button
                                     type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === 'analytics'}
                                     onClick={() => setActiveTab('analytics')}
                                     className={`px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
                                         activeTab === 'analytics'
@@ -139,6 +141,8 @@ export default function PaymentReportsIndex() {
 
                                 <button
                                     type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === 'reports'}
                                     onClick={() => setActiveTab('reports')}
                                     className={`px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
                                         activeTab === 'reports'

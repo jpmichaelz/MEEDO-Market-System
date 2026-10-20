@@ -1139,22 +1139,22 @@ function LedgerPage() {
                                         <table className="w-full text-left text-xs sm:text-sm min-w-[750px]">
                                             <thead className="bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 font-bold text-[10px] sm:text-[11px] uppercase tracking-wider">
                                                 <tr>
-                                                    <th className="py-2.5 px-3 w-[13%]">
+                                                    <th scope="col" className="py-2.5 px-3 w-[13%]">
                                                         Date
                                                     </th>
-                                                    <th className="py-2.5 px-3 w-[17%]">
+                                                    <th scope="col" className="py-2.5 px-3 w-[17%]">
                                                         OR # / Ref
                                                     </th>
-                                                    <th className="py-2.5 px-3 w-[36%]">
+                                                    <th scope="col" className="py-2.5 px-3 w-[36%]">
                                                         Activity & Coverage Details
                                                     </th>
-                                                    <th className="py-2.5 px-3 w-[14%] text-right">
+                                                    <th scope="col" className="py-2.5 px-3 w-[14%] text-right">
                                                         Amount
                                                     </th>
-                                                    <th className="py-2.5 px-3 w-[10%] text-center">
+                                                    <th scope="col" className="py-2.5 px-3 w-[10%] text-center">
                                                         Status
                                                     </th>
-                                                    <th className="py-2.5 px-3 w-[10%] text-center print:hidden">
+                                                    <th scope="col" className="py-2.5 px-3 w-[10%] text-center print:hidden">
                                                         Action
                                                     </th>
                                                 </tr>

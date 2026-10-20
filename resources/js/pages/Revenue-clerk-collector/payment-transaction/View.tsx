@@ -65,6 +65,12 @@ function StatusPill({
             bg: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800',
             label: 'Fully Paid',
         },
+        advance: {
+            dot: 'bg-blue-500 dark:bg-blue-400',
+            text: 'text-blue-700 dark:text-blue-300',
+            bg: 'bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800',
+            label: 'Paid in Advance',
+        },
         partial: {
             dot: 'bg-amber-500 dark:bg-amber-400',
             text: 'text-amber-700 dark:text-amber-300',

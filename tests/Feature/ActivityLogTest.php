@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 
 uses(RefreshDatabase::class);
 
@@ -119,4 +120,66 @@ test('unauthorized users cannot clear logs', function () {
         ->postJson(route('activity-logs.clear'), ['all' => true]);
 
     $response->assertForbidden();
+});
+
+test('void action log formats as Voided with amber badge', function () {
+    $clerk = User::factory()->create(['role' => UserRole::REVENUE_CLERK_COLLECTOR]);
+
+    $log = ActivityLog::create([
+        'user_id' => $clerk->user_id,
+        'action' => 'void',
+        'description' => 'Voided OR #12345',
+    ]);
+
+    expect($log->formatted_action)->toBe('Voided')
+        ->and($log->action_badge_color)->toBe('amber');
+});
+
+test('activity log records ip address and before-and-after attribute diffs on update', function () {
+    $user = User::factory()->create(['username' => 'before_username']);
+    $user->update(['username' => 'after_username']);
+
+    $log = ActivityLog::where('subject_type', User::class)
+        ->where('subject_id', $user->user_id)
+        ->where('action', 'update')
+        ->latest('id')
+        ->first();
+
+    expect($log)->not->toBeNull()
+        ->and($log->ip_address)->not->toBeNull()
+        ->and($log->properties)->toBeArray()
+        ->and($log->properties['old']['username'])->toBe('before_username')
+        ->and($log->properties['new']['username'])->toBe('after_username');
+});
+
+test('self-signup activity log is attributed to the newly registered user', function () {
+    $file = UploadedFile::fake()->image('loi.jpg');
+
+    $response = $this->post(route('register.store'), [
+        'username' => 'selfregistered_vendor',
+        'email' => 'vendor_self@example.com',
+        'first_name' => 'Self',
+        'last_name' => 'Vendor',
+        'address' => 'Barangay Test, Balingasag, Misamis Oriental, Region X',
+        'contact_number' => '09123456789',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+        'birthdate' => '1995-05-15',
+        'sex' => 'male',
+        'occupation' => 'Vendor',
+        'loi_file' => $file,
+    ]);
+
+    $response->assertSessionHasNoErrors();
+
+    $newUser = User::where('username', 'selfregistered_vendor')->first();
+    expect($newUser)->not->toBeNull();
+
+    $signupLog = ActivityLog::where('subject_type', User::class)
+        ->where('subject_id', $newUser->user_id)
+        ->where('action', 'create')
+        ->first();
+
+    expect($signupLog)->not->toBeNull()
+        ->and($signupLog->user_id)->toBe($newUser->user_id);
 });

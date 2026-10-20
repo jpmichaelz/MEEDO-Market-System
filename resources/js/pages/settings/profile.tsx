@@ -67,6 +67,7 @@ function ProfileContent({
                     <Input
                         id="first_name"
                         required
+                        autoComplete="given-name"
                         className="block w-full bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 font-medium text-slate-900 dark:text-white text-xs h-9"
                         value={data.first_name}
                         onChange={(e) => setData('first_name', e.target.value)}
@@ -85,6 +86,7 @@ function ProfileContent({
                     <Input
                         id="last_name"
                         required
+                        autoComplete="family-name"
                         className="block w-full bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 font-medium text-slate-900 dark:text-white text-xs h-9"
                         value={data.last_name}
                         onChange={(e) => setData('last_name', e.target.value)}
@@ -105,6 +107,7 @@ function ProfileContent({
                     <Input
                         id="email"
                         type="email"
+                        autoComplete="email"
                         className="block w-full bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 font-medium text-slate-900 dark:text-white text-xs h-9"
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
@@ -122,10 +125,13 @@ function ProfileContent({
                     </Label>
                     <Input
                         id="contact_number"
+                        type="tel"
+                        autoComplete="tel"
+                        maxLength={11}
                         className="block w-full bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 font-medium text-slate-900 dark:text-white text-xs h-9"
                         value={data.contact_number}
                         onChange={(e) =>
-                            setData('contact_number', e.target.value)
+                            setData('contact_number', e.target.value.replace(/\D/g, '').slice(0, 11))
                         }
                         placeholder="09123456789"
                     />

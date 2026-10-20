@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 
+import { toast } from 'sonner';
 import type { Application, Filters, Stall } from '../types';
 import ApplicationStats from './ApplicationStats';
 import DeleteConfirmation from './dialogs/DeleteConfirmation';
@@ -105,6 +106,11 @@ const getStatusBadge = (status: string, reason?: string | null) => {
 
 // Export utility
 const exportToCSV = (applications: Application[]) => {
+    if (!applications || applications.length === 0) {
+        toast.warning('No applications available to export.');
+        return;
+    }
+
     const csvContent = [
         'Application Number,Stall Number,Location,Application Date,Status,Monthly Rent,Submitted By',
         ...applications.map(

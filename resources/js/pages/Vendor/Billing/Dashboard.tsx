@@ -477,19 +477,19 @@ function BillingDashboard() {
                                         <table className="w-full text-left border-collapse">
                                             <thead>
                                                 <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                                    <th className="pb-2">
+                                                    <th scope="col" className="pb-2">
                                                         Period
                                                     </th>
-                                                    <th className="pb-2">
+                                                    <th scope="col" className="pb-2">
                                                         Due Date
                                                     </th>
-                                                    <th className="pb-2">
+                                                    <th scope="col" className="pb-2">
                                                         Amount
                                                     </th>
-                                                    <th className="pb-2">
+                                                    <th scope="col" className="pb-2">
                                                         Status
                                                     </th>
-                                                    <th className="pb-2 text-right">
+                                                    <th scope="col" className="pb-2 text-right">
                                                         Action
                                                     </th>
                                                 </tr>
@@ -529,6 +529,8 @@ function BillingDashboard() {
                                                                 <Button
                                                                     variant="ghost"
                                                                     size="icon"
+                                                                    aria-label={`View bill #${bill.bill_id} details`}
+                                                                    title="View Bill Details"
                                                                     className="h-7 w-7 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 dark:text-slate-400 dark:hover:text-blue-400 cursor-pointer transition-all duration-200 active:scale-95"
                                                                 >
                                                                     <Eye className="w-3.5 h-3.5" />
@@ -569,16 +571,16 @@ function BillingDashboard() {
                                         <table className="w-full text-left border-collapse">
                                             <thead>
                                                 <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                                    <th className="pb-2">
+                                                    <th scope="col" className="pb-2">
                                                         Date
                                                     </th>
-                                                    <th className="pb-2">
+                                                    <th scope="col" className="pb-2">
                                                         Reference
                                                     </th>
-                                                    <th className="pb-2">
+                                                    <th scope="col" className="pb-2">
                                                         Method
                                                     </th>
-                                                    <th className="pb-2 text-right">
+                                                    <th scope="col" className="pb-2 text-right">
                                                         Amount
                                                     </th>
                                                 </tr>

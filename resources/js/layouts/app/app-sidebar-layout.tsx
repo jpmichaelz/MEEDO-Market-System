@@ -4,6 +4,7 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { AppMobileNav } from '@/components/mobile-nav/AppMobileNav';
 import { NetworkStatusBanner } from '@/components/NetworkStatusBanner';
+import SessionTimeoutWarning from '@/components/SessionTimeoutWarning';
 import { SidebarInset } from '@/components/ui/sidebar';
 import VendorFloatingSupport from '@/components/VendorFloatingSupport';
 import type { AppLayoutProps } from '@/types';
@@ -14,6 +15,7 @@ export default function AppSidebarLayout({
 }: AppLayoutProps) {
     return (
         <AppShell variant="sidebar">
+            <SessionTimeoutWarning />
             {/* Accessible Skip Link for keyboard and screen reader navigation */}
             <a
                 href="#main-content"

@@ -163,7 +163,7 @@ export default function BulkEditDrawer({
                                             : undefined,
                                     )
                                 }
-                                className="w-full pl-8 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white font-mono"
+                                className="w-full pl-8 pr-3 py-2 border border-gray-500 dark:border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white font-mono"
                             />
                         </div>
                         {/* Quick Presets */}
@@ -216,7 +216,7 @@ export default function BulkEditDrawer({
                             onChange={(e) =>
                                 onFormChange('status', e.target.value)
                             }
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                            className="w-full px-3 py-2 border border-gray-500 dark:border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                         >
                             <option value="available">Available</option>
                             <option value="occupied">Occupied</option>

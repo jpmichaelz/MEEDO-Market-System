@@ -86,7 +86,9 @@ export default function VoidPaymentModal({
                     return;
                 }
                 toast.success(
-                    'Payment has been successfully voided and reversed.',
+                    orNumber
+                        ? `Official Receipt #${orNumber} has been successfully voided and reversed in the ledger.`
+                        : 'Payment receipt has been successfully voided and reversed in the ledger.',
                 );
                 setVoidReason('');
                 setErrorMessage(null);

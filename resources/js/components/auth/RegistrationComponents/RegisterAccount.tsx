@@ -141,8 +141,10 @@ export default function RegisterAccount({
                                 }
                                 required
                                 autoComplete="username"
+                                aria-invalid={hasError('username')}
+                                aria-describedby={hasError('username') ? 'username-error' : undefined}
                                 placeholder="Choose a username"
-                                className={`h-9 sm:h-9 text-base sm:text-sm pl-10 border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
+                                className={`h-9 sm:h-9 text-base sm:text-sm pl-10 border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
                                     hasError('username')
                                         ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                         : ''
@@ -150,6 +152,7 @@ export default function RegisterAccount({
                             />
                         </div>
                         <InputError
+                            id="username-error"
                             message={errors.username || formErrors.username}
                             className="mt-1"
                         />
@@ -180,8 +183,10 @@ export default function RegisterAccount({
                                     }
                                     required
                                     autoComplete="new-password"
+                                    aria-invalid={hasError('password')}
+                                    aria-describedby={hasError('password') ? 'password-error' : undefined}
                                     placeholder="Create strong password"
-                                    className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
                                         hasError('password')
                                             ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
@@ -194,8 +199,7 @@ export default function RegisterAccount({
                                         setShowPassword(newValue);
                                         setShowConfirmPassword(newValue);
                                     }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer z-10 p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                                    tabIndex={-1}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer z-10 p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
                                     aria-label={
                                         showPassword
                                             ? 'Hide password'
@@ -210,6 +214,7 @@ export default function RegisterAccount({
                                 </button>
                             </div>
                             <InputError
+                                id="password-error"
                                 message={errors.password || formErrors.password}
                                 className="mt-1"
                             />
@@ -243,8 +248,10 @@ export default function RegisterAccount({
                                     }
                                     required
                                     autoComplete="new-password"
+                                    aria-invalid={hasError('password_confirmation')}
+                                    aria-describedby={hasError('password_confirmation') ? 'password_confirmation-error' : undefined}
                                     placeholder="Confirm password"
-                                    className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
                                         hasError('password_confirmation')
                                             ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
@@ -257,8 +264,7 @@ export default function RegisterAccount({
                                         setShowPassword(newValue);
                                         setShowConfirmPassword(newValue);
                                     }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer z-10 p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                                    tabIndex={-1}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer z-10 p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
                                     aria-label={
                                         showConfirmPassword
                                             ? 'Hide confirm password'
@@ -273,6 +279,7 @@ export default function RegisterAccount({
                                 </button>
                             </div>
                             <InputError
+                                id="password_confirmation-error"
                                 message={
                                     errors.password_confirmation ||
                                     formErrors.password_confirmation

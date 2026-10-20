@@ -1,4 +1,4 @@
-import { Briefcase, CheckCircle2, FileCheck, ShieldCheck, Store, User } from 'lucide-react';
+import { AlertCircle, Briefcase, CheckCircle2, FileCheck, ShieldCheck, Store, User } from 'lucide-react';
 import React, { useMemo } from 'react';
 import { ANNUAL_GROSS_INCOME_OPTIONS } from './common/constants';
 import { ReviewItem } from './common/SharedComponents';
@@ -232,6 +232,25 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData, stalls = [] }) => {
                             "Submit Application"
                         </strong>
                         , you certify that all information provided is true and accurate. Your application will be forwarded to the Market Supervisor for review and approval.
+                    </div>
+                </div>
+            </div>
+
+            {/* Security Deposit Requirement Notice */}
+            <div className="bg-gradient-to-r from-amber-50/80 via-yellow-50/60 to-amber-50/80 dark:from-amber-950/30 dark:via-yellow-950/20 dark:to-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 rounded-2xl p-4 shadow-xs">
+                <div className="flex gap-3.5 items-start">
+                    <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <AlertCircle className="w-5 h-5" />
+                    </div>
+                    <div className="text-xs leading-relaxed text-slate-700 dark:text-slate-300 font-medium flex-1">
+                        <span className="font-bold block text-slate-900 dark:text-white mb-0.5">
+                            Post-Approval Security Deposit Requirement
+                        </span>
+                        Please note that upon application approval by the Market Supervisor, a refundable security deposit of{' '}
+                        <strong className="font-bold text-amber-900 dark:text-amber-200">
+                            ₱{totalMonthlyRent > 0 ? totalMonthlyRent.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '5,000.00'}
+                        </strong>{' '}
+                        (equivalent to one month's stall rent) must be settled at the Market Revenue Collector Office within the prescribed deadline before stall handover and occupancy.
                     </div>
                 </div>
             </div>

@@ -3,6 +3,8 @@
 namespace App\Observers;
 
 use App\Models\StallRental;
+use App\Models\User;
+use App\Models\Vendor;
 use App\Observers\Logs\RevenueClerkCollectorLogObserver;
 use App\Services\ActivityLogger;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +13,15 @@ class ActivityLogObserver
 {
     public function created(Model $model): void
     {
+        $user = auth()->user();
+        if ($user === null && (request()?->is('register*') || request()?->routeIs('register*'))) {
+            if ($model instanceof User) {
+                $user = $model;
+            } elseif ($model instanceof Vendor && $model->user_id) {
+                $user = $model->user ?? User::find($model->user_id);
+            }
+        }
+
         $description = $model instanceof StallRental
             ? RevenueClerkCollectorLogObserver::describeStallRentalCreate($model)
             : $this->createdDescription($model);
@@ -18,7 +29,8 @@ class ActivityLogObserver
         ActivityLogger::created(
             modelClass: $model::class,
             modelId: $model->getKey(),
-            description: $description
+            description: $description,
+            user: $user
         );
     }
 
@@ -27,6 +39,22 @@ class ActivityLogObserver
         if (! $model->wasChanged()) {
             return;
         }
+
+        $rawOriginal = $model->getRawOriginal();
+        $changes = $model->getChanges();
+        unset($changes['password'], $changes['remember_token']);
+
+        $old = [];
+        $new = [];
+        foreach ($changes as $key => $val) {
+            if ($key === 'updated_at') {
+                continue;
+            }
+            $old[$key] = $rawOriginal[$key] ?? null;
+            $new[$key] = $val;
+        }
+
+        $properties = ! empty($new) ? ['old' => $old, 'new' => $new] : null;
 
         if ($model instanceof StallRental) {
             $description = RevenueClerkCollectorLogObserver::describeStallRentalUpdate($model);
@@ -38,7 +66,8 @@ class ActivityLogObserver
             ActivityLogger::updated(
                 modelClass: $model::class,
                 modelId: $model->getKey(),
-                description: $description
+                description: $description,
+                properties: $properties
             );
 
             return;
@@ -47,7 +76,8 @@ class ActivityLogObserver
         ActivityLogger::updated(
             modelClass: $model::class,
             modelId: $model->getKey(),
-            description: $this->updatedDescription($model)
+            description: $this->updatedDescription($model),
+            properties: $properties
         );
     }
 

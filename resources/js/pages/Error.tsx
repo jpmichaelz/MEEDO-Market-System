@@ -21,6 +21,13 @@ const errorConfigs = {
             'The page you are looking for does not exist or has been permanently moved.',
         buttonText: 'Return Home',
     },
+    405: {
+        label: 'ERROR_METHOD_NOT_ALLOWED',
+        title: 'Method Not Allowed',
+        description:
+            'The HTTP method used for this request is not supported for this route.',
+        buttonText: 'Return Home',
+    },
     419: {
         label: 'ERROR_SESSION_EXPIRED',
         title: 'Session Timeout',

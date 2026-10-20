@@ -160,6 +160,22 @@ test('validates stall creation data', function () {
     $response->assertStatus(422);
 });
 
+test('stall rental rate cannot be zero', function () {
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    actingAs($user);
+
+    $response = post('/api/stalls', [
+        'stall_number' => 'TEST-0',
+        'status' => 'available',
+        'rental_rate' => 0,
+        'establishment' => 'bus_terminal',
+        'svg_cell_id' => 'cell_test_0',
+    ], ['Accept' => 'application/json']);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['rental_rate' => 'Monthly rental rate must be at least ₱0.01.']);
+});
+
 test('market supervisor can get vendor payment details efficiently via stall mapping endpoint', function () {
     $supervisor = User::factory()->create(['role' => 'market_supervisor']);
     actingAs($supervisor);

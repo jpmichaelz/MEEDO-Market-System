@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import {
     Dialog,
     DialogContent,
@@ -46,6 +47,7 @@ export const PurgeLogsDialog: React.FC<PurgeLogsDialogProps> = ({
     const [timeframeOption, setTimeframeOption] = useState('6_months');
     const [isPurging, setIsPurging] = useState(false);
     const [understood, setUnderstood] = useState(false);
+    const [purgeConfirmText, setPurgeConfirmText] = useState('');
 
     const handleConfirmPurge = async () => {
         setIsPurging(true);
@@ -230,6 +232,26 @@ export const PurgeLogsDialog: React.FC<PurgeLogsDialogProps> = ({
                             I confirm that I understand this deletion is permanent and cannot be undone under any circumstances.
                         </label>
                     </div>
+
+                    {/* Typed Confirmation for Complete Purge */}
+                    {purgeType === 'all' && (
+                        <div className="space-y-1.5 pt-1">
+                            <label
+                                htmlFor="purge-confirm-input"
+                                className="block text-[11px] font-semibold text-rose-700 dark:text-rose-400"
+                            >
+                                Type <span className="font-mono font-bold text-rose-600">PURGE</span> to confirm all logs deletion:
+                            </label>
+                            <Input
+                                id="purge-confirm-input"
+                                type="text"
+                                value={purgeConfirmText}
+                                onChange={(e) => setPurgeConfirmText(e.target.value)}
+                                placeholder="PURGE"
+                                className="h-8 text-xs font-mono border-rose-300 dark:border-rose-800 focus-visible:ring-rose-500/20"
+                            />
+                        </div>
+                    )}
                 </div>
 
                 <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -237,7 +259,10 @@ export const PurgeLogsDialog: React.FC<PurgeLogsDialogProps> = ({
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => onOpenChange(false)}
+                        onClick={() => {
+                            onOpenChange(false);
+                            setPurgeConfirmText('');
+                        }}
                         className="w-full sm:w-auto h-8 sm:h-9 text-xs font-semibold rounded-xl border-slate-200 dark:border-slate-700 cursor-pointer order-2 sm:order-1"
                     >
                         Cancel
@@ -246,8 +271,15 @@ export const PurgeLogsDialog: React.FC<PurgeLogsDialogProps> = ({
                         type="button"
                         variant="destructive"
                         size="sm"
-                        disabled={isPurging || !understood}
-                        onClick={handleConfirmPurge}
+                        disabled={
+                            isPurging ||
+                            !understood ||
+                            (purgeType === 'all' && purgeConfirmText.trim() !== 'PURGE')
+                        }
+                        onClick={() => {
+                            handleConfirmPurge();
+                            setPurgeConfirmText('');
+                        }}
                         className="w-full sm:w-auto h-8 sm:h-9 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white cursor-pointer shadow-xs disabled:opacity-50 order-1 sm:order-2"
                     >
                         {isPurging ? (

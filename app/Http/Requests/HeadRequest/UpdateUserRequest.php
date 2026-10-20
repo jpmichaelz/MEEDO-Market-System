@@ -18,6 +18,18 @@ class UpdateUserRequest extends FormRequest
     }
 
     /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('contact_number') && is_string($this->contact_number)) {
+            $this->merge([
+                'contact_number' => preg_replace('/[^\d]/', '', $this->contact_number),
+            ]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -30,9 +42,21 @@ class UpdateUserRequest extends FormRequest
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'email' => 'required|email|unique:staff,email,'.$user->staff?->staff_id.',staff_id',
-            'contact_number' => 'required|string|max:255',
+            'contact_number' => ['required', 'string', 'regex:/^09\d{9}$/'],
             'role' => 'required|in:market_supervisor,revenue_clerk_collector',
-            'password' => ['nullable', 'string', 'confirmed', Password::min(8)->mixedCase()->numbers()], // Optional for update
+            'password' => ['nullable', 'string', 'confirmed', Password::default()], // Optional for update
+        ];
+    }
+
+    /**
+     * Get custom error messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'contact_number.regex' => 'The contact number must be 11 digits starting with 09 (e.g. 09123456789).',
         ];
     }
 }

@@ -93,9 +93,9 @@ export default function RegisterPersonal({
                                         )
                                     }
                                     required
-                                    autoComplete="first_name"
+                                    autoComplete="given-name"
                                     placeholder="Enter first name"
-                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full min-h-[38px] transition-colors ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full min-h-[38px] transition-colors ${
                                         hasError('first_name')
                                             ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
@@ -151,7 +151,7 @@ export default function RegisterPersonal({
                                     maxLength={2}
                                     autoComplete="additional-name"
                                     placeholder="A."
-                                    className={`h-9 sm:h-9 text-center font-normal uppercase tracking-wider text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 px-2 w-full min-h-[38px] transition-colors ${
+                                    className={`h-9 sm:h-9 text-center font-normal uppercase tracking-wider text-base sm:text-sm border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500 px-2 w-full min-h-[38px] transition-colors ${
                                         hasError('middle_name')
                                             ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
@@ -188,9 +188,9 @@ export default function RegisterPersonal({
                                         )
                                     }
                                     required
-                                    autoComplete="last_name"
+                                    autoComplete="family-name"
                                     placeholder="Enter last name"
-                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full min-h-[38px] transition-colors ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full min-h-[38px] transition-colors ${
                                         hasError('last_name')
                                             ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
@@ -245,6 +245,7 @@ export default function RegisterPersonal({
                                     id="birthdate"
                                     type="date"
                                     name="birthdate"
+                                    autoComplete="bday"
                                     value={formData.birthdate}
                                     max={new Date().toISOString().split('T')[0]}
                                     onChange={(e) =>
@@ -254,7 +255,7 @@ export default function RegisterPersonal({
                                         )
                                     }
                                     required
-                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-9 w-full min-h-[38px] bg-white dark:bg-[#0F111A] text-slate-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark] transition-colors ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-9 w-full min-h-[38px] bg-white dark:bg-[#0F111A] text-slate-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark] transition-colors ${
                                         hasError('birthdate')
                                             ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
@@ -322,7 +323,7 @@ export default function RegisterPersonal({
                                         handleInputChange('sex', e.target.value)
                                     }
                                     required
-                                    className={`h-9 sm:h-9 text-base sm:text-sm border border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full rounded-md bg-white dark:bg-[#0F111A] dark:text-white min-h-[38px] transition-colors ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full rounded-md bg-white dark:bg-[#0F111A] dark:text-white min-h-[38px] transition-colors ${
                                         hasError('sex')
                                             ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
@@ -362,7 +363,7 @@ export default function RegisterPersonal({
                             }
                             required
                             placeholder="e.g. Fish Vendor, Meat Vendor, Retailer"
-                            className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 min-h-[38px] transition-colors ${
+                            className={`h-9 sm:h-9 text-base sm:text-sm border-slate-400 hover:border-blue-500 dark:border-slate-500 dark:hover:border-blue-500 focus:border-blue-500 pl-10 min-h-[38px] transition-colors ${
                                 hasError('occupation')
                                     ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                     : ''

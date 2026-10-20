@@ -31,11 +31,17 @@ export default function UserFilter({
     return (
         <div className="border-b border-slate-200 dark:border-gray-800 bg-slate-50/70 dark:bg-slate-900/50 p-2.5 sm:p-3 space-y-2.5">
             {/* Quick Role Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 dark:border-gray-800 pb-2">
+            <div
+                role="tablist"
+                aria-label="User Roles"
+                className="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 dark:border-gray-800 pb-2"
+            >
                 {ROLE_TABS.map((tab) => (
                     <button
                         key={tab.value}
                         type="button"
+                        role="tab"
+                        aria-selected={filters.role === tab.value}
                         onClick={() => onFilterChange('role', tab.value)}
                         className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
                             filters.role === tab.value
@@ -54,8 +60,8 @@ export default function UserFilter({
                     <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-gray-500" />
                     <Input
                         id="user-search-input"
-                        aria-label="Search users by name or email"
-                        placeholder="Search users by name, email..."
+                        aria-label="Search users by name, email, or ID"
+                        placeholder="Search users by name, email, ID..."
                         className="pl-8 h-8 bg-white dark:bg-slate-800 border-slate-200 dark:border-gray-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500/20 text-xs rounded-md"
                         value={filters.search}
                         onChange={(e) =>
@@ -76,7 +82,9 @@ export default function UserFilter({
                     <option value="">All Supervisors</option>
                     {supervisors.map((sup) => (
                         <option key={sup.user_id} value={sup.user_id}>
-                            {sup.first_name} {sup.last_name}
+                            {sup.first_name || sup.last_name
+                                ? `${sup.first_name || ''} ${sup.last_name || ''}`.trim()
+                                : sup.email || `Supervisor #${sup.user_id}`}
                         </option>
                     ))}
                 </select>

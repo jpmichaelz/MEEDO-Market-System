@@ -29,32 +29,55 @@ class ViewUsersController extends Controller
             UserRole::HEAD,
         ]);
 
-        // Apply search filter
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->whereHas('vendor', function ($subQ) use ($request) {
-                    $subQ->where('first_name', 'like', '%'.$request->search.'%')
-                        ->orWhere('last_name', 'like', '%'.$request->search.'%')
-                        ->orWhere('email', 'like', '%'.$request->search.'%');
+        // Apply search filter (name, email, username, or numeric user_id)
+        $search = $request->input('search');
+        if (is_string($search) && trim($search) !== '') {
+            $trimmedSearch = trim($search);
+            $cleanNumeric = ltrim($trimmedSearch, '#');
+
+            $query->where(function ($q) use ($trimmedSearch, $cleanNumeric) {
+                if (is_numeric($cleanNumeric)) {
+                    $q->where('users.user_id', (int) $cleanNumeric);
+                }
+
+                $q->orWhereHas('vendor', function ($subQ) use ($trimmedSearch) {
+                    $subQ->where('first_name', 'like', '%'.$trimmedSearch.'%')
+                        ->orWhere('last_name', 'like', '%'.$trimmedSearch.'%')
+                        ->orWhere('email', 'like', '%'.$trimmedSearch.'%');
                 })
-                    ->orWhereHas('staff', function ($subQ) use ($request) {
-                        $subQ->where('first_name', 'like', '%'.$request->search.'%')
-                            ->orWhere('last_name', 'like', '%'.$request->search.'%')
-                            ->orWhere('email', 'like', '%'.$request->search.'%');
+                    ->orWhereHas('staff', function ($subQ) use ($trimmedSearch) {
+                        $subQ->where('first_name', 'like', '%'.$trimmedSearch.'%')
+                            ->orWhere('last_name', 'like', '%'.$trimmedSearch.'%')
+                            ->orWhere('email', 'like', '%'.$trimmedSearch.'%');
                     })
-                    ->orWhere('users.username', 'like', '%'.$request->search.'%');
+                    ->orWhere('users.username', 'like', '%'.$trimmedSearch.'%');
             });
         }
 
         // Apply role filter
-        if ($request->role) {
-            $query->where('role', $request->role);
+        if ($request->filled('role')) {
+            $role = $request->input('role');
+            if ($role === 'supervisor') {
+                $role = UserRole::SUPERVISOR->value;
+            }
+            $query->where('role', $role);
+        }
+
+        // Apply supervisor filter
+        if ($request->filled('supervisor_id')) {
+            $supervisorId = (int) $request->input('supervisor_id');
+            $query->where(function ($q) use ($supervisorId) {
+                $q->where('users.user_id', $supervisorId)
+                    ->orWhereHas('vendor', function ($subQ) use ($supervisorId) {
+                        $subQ->where('supervisor_id', $supervisorId);
+                    });
+            });
         }
 
         // Check if this is a filtered API request from our React component
         $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
                        $request->header('Accept') === 'application/json';
-        $hasFilters = $request->hasAny(['search', 'role', 'supervisor_id']);
+        $hasFilters = $request->filled('search') || $request->filled('role') || $request->filled('supervisor_id');
 
         if ($hasFilters && $isApiRequest) {
             // The table paginates client-side, so send the full (newest-first) list.

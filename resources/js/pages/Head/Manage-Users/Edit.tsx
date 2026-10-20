@@ -238,11 +238,13 @@ export function EditUserModal({
                                 />
                                 <Input
                                     id="contact_number"
+                                    type="tel"
+                                    maxLength={11}
                                     value={data.contact_number}
                                     onChange={(e) =>
                                         handleFieldChange(
                                             'contact_number',
-                                            e.target.value,
+                                            e.target.value.replace(/\D/g, '').slice(0, 11),
                                         )
                                     }
                                     placeholder="09123456789"

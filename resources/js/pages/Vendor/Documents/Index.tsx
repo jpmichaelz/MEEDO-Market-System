@@ -360,11 +360,11 @@ export default function DocumentsIndex({
                                     <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
                                         <thead className="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 uppercase font-bold text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-800">
                                             <tr>
-                                                <th className="px-3.5 py-2.5">File Name</th>
-                                                <th className="px-3.5 py-2.5">Size</th>
-                                                <th className="px-3.5 py-2.5">Submitted At</th>
-                                                <th className="px-3.5 py-2.5">Status</th>
-                                                <th className="px-3.5 py-2.5 text-right">Action</th>
+                                                <th scope="col" className="px-3.5 py-2.5">File Name</th>
+                                                <th scope="col" className="px-3.5 py-2.5">Size</th>
+                                                <th scope="col" className="px-3.5 py-2.5">Submitted At</th>
+                                                <th scope="col" className="px-3.5 py-2.5">Status</th>
+                                                <th scope="col" className="px-3.5 py-2.5 text-right">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">

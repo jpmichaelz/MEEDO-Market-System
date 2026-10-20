@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -40,4 +41,18 @@ it('does not attach HSTS on insecure local requests', function () {
     });
 
     expect($response->headers->has('Strict-Transport-Security'))->toBeFalse();
+});
+
+it('attaches Cache-Control no-store on authenticated requests', function () {
+    $middleware = new AddSecurityHeaders;
+    $request = Request::create('/dashboard', 'GET');
+    $user = User::factory()->make();
+    $request->setUserResolver(fn () => $user);
+
+    $response = $middleware->handle($request, function () {
+        return new Response('OK');
+    });
+
+    expect($response->headers->get('Cache-Control'))->toContain('no-store')
+        ->and($response->headers->get('Pragma'))->toBe('no-cache');
 });

@@ -106,9 +106,14 @@ export default function RentalApplicationFilter({
             <div className="flex items-center gap-2">
                 {/* Search Bar - Flexible on all viewports */}
                 <div className="relative flex-1 min-w-0">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+                    <label htmlFor="rental-application-search" className="sr-only">
+                        Search rental applications
+                    </label>
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none" />
                     <input
+                        id="rental-application-search"
                         type="text"
+                        aria-label="Search rental applications"
                         placeholder="Search by application #, stall, or vendor..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}

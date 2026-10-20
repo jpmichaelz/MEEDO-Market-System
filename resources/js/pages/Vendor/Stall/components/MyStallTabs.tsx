@@ -15,9 +15,11 @@ export const MyStallTabs: React.FC<MyStallTabsProps> = ({
     totalTerminatedStalls,
 }) => {
     return (
-        <div className="flex items-center gap-2">
+        <div role="tablist" aria-label="Stall Status Filter" className="flex items-center gap-2">
             <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'active'}
                 onClick={() => onTabChange('active')}
                 className={`flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer active:scale-95 ${
                     activeTab === 'active'
@@ -41,6 +43,8 @@ export const MyStallTabs: React.FC<MyStallTabsProps> = ({
             {totalTerminatedStalls > 0 && (
                 <button
                     type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'history'}
                     onClick={() => onTabChange('history')}
                     className={`flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer active:scale-95 ${
                         activeTab === 'history'

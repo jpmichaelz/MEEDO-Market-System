@@ -369,7 +369,7 @@ export const ActivityLogsTable: React.FC<ActivityLogsTableProps> = ({
                                                         )}
                                                     </span>
                                                 ) : (
-                                                    <span className="text-[10px] text-slate-400 italic">
+                                                    <span className="text-[10px] text-slate-600 dark:text-slate-300 font-medium italic">
                                                         General
                                                     </span>
                                                 )}

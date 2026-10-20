@@ -57,12 +57,13 @@ class RevenueClerkCollectorLogObserver
             $description .= " — ref: {$payment->payment_tracking_number}";
         }
 
-        return ActivityLogger::created(
-            modelClass: RentalPayment::class,
-            modelId: $payment->payment_id,
-            description: $description,
-            user: $voidedBy
-        );
+        return ActivityLogger::custom([
+            'action' => 'void',
+            'subject_type' => RentalPayment::class,
+            'subject_id' => $payment->payment_id,
+            'description' => $description,
+            'user' => $voidedBy,
+        ]);
     }
 
     public static function updatedStallRentalBalance(StallRental $stallRental): ?string

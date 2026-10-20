@@ -178,9 +178,11 @@ function ContractTerminations({
                                 </div>
 
                                 {/* Tab Navigation */}
-                                <div className="flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800 self-start sm:self-auto">
+                                <div role="tablist" aria-label="Contract Terminations View Filter" className="flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800 self-start sm:self-auto">
                                     <button
                                         type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === 'pending'}
                                         onClick={() => setActiveTab('pending')}
                                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                             activeTab === 'pending'
@@ -199,6 +201,8 @@ function ContractTerminations({
 
                                     <button
                                         type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === 'active'}
                                         onClick={() => setActiveTab('active')}
                                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                             activeTab === 'active'
@@ -213,6 +217,8 @@ function ContractTerminations({
 
                                     <button
                                         type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === 'terminated'}
                                         onClick={() => setActiveTab('terminated')}
                                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                             activeTab === 'terminated'

@@ -137,8 +137,9 @@ class VendorController extends Controller
         ]);
 
         // Apply search filter (search in users table, vendors table, and stall numbers)
-        if ($request->search) {
-            $searchTerm = '%'.$request->search.'%';
+        $rawSearch = $request->input('search');
+        if (is_string($rawSearch) && trim($rawSearch) !== '') {
+            $searchTerm = '%'.trim($rawSearch).'%';
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('vendors.email', 'like', $searchTerm)
                     ->orWhere('vendors.first_name', 'like', $searchTerm)
@@ -347,7 +348,7 @@ class VendorController extends Controller
         try {
             $request->validate([
                 'loi_id' => 'required|integer|exists:letter_of_intent,loi_id',
-                'rejection_reason' => 'required|string|min:5|max:1000',
+                'rejection_reason' => 'required|string|min:10|max:1000',
             ]);
         } catch (ValidationException $e) {
             return response()->json([

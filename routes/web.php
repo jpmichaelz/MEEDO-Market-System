@@ -58,6 +58,7 @@ use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationControlle
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
 use App\Http\Controllers\Vendor\StallRental\RequestTerminationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
+use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\Cache\ReferenceDataCacheService;
@@ -161,6 +162,14 @@ Route::get('/user', function () {
     return response()->json(['authenticated' => false], 401);
 })->middleware('auth');
 
+// Session Keep-Alive Endpoint for warning modal & extending session
+Route::get('/session/keep-alive', function () {
+    return response()->json([
+        'status' => 'active',
+        'refreshed_at' => now()->toIso8601String(),
+    ]);
+})->middleware('auth')->name('session.keep-alive');
+
 // General Dashboard Route
 Route::get('/dashboard', function () {
     return Inertia::render('dashboard/index');
@@ -202,7 +211,7 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Manage user Controller and routing
-    // Manage user Controller and routing
+    Route::redirect('/users', '/head/manage-users');
     Route::get('/manage-users', ViewUsersController::class)->name('manage-users');
     Route::get('/users/{id}', ShowUserController::class)->name('users.show');
 
@@ -370,7 +379,24 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
 
     Route::get('/payment-transaction/next-or-number', [PaymentReceiptController::class, 'getNextOrNumber'])->name('payment-transaction.next-or-number');
     Route::get('/payment-transaction/check-or-number', [PaymentReceiptController::class, 'checkOrNumber'])->name('payment-transaction.check-or-number');
-    Route::get('/payment-transaction/{id}', fn () => redirect()->route('rcc.payment-transaction.index'))->name('payment-transaction.show');
+    Route::get('/payment-transaction/{id}', function ($id) {
+        $rental = StallRental::with('stall')->find($id);
+        if ($rental && $rental->vendor_id) {
+            return redirect()->route('rcc.payment-transaction.index', [
+                'vendor_id' => $rental->vendor_id,
+                'rentalId' => $rental->rental_id,
+                'stall' => $rental->stall?->stall_number,
+            ]);
+        }
+        $vendor = Vendor::find($id);
+        if ($vendor) {
+            return redirect()->route('rcc.payment-transaction.index', [
+                'vendor_id' => $vendor->vendor_id,
+            ]);
+        }
+
+        return redirect()->route('rcc.payment-transaction.index');
+    })->name('payment-transaction.show');
 
     Route::get('/payment-transaction/{paymentId}/receipt', [PaymentReceiptController::class, 'preview'])->name('payment-transaction.receipt.preview');
     Route::get('/payment-transaction/{paymentId}/receipt/pdf', [PaymentReceiptController::class, 'downloadPdf'])->name('payment-transaction.receipt.pdf');
@@ -405,6 +431,8 @@ Route::get('/about', function () {
 Route::get('/policy', function () {
     return Inertia::render('Landing-Page/Policy');
 })->name('policy');
+Route::get('/faq', fn () => redirect('/#faq'))->name('faq');
+Route::get('/contact', fn () => redirect('/#contact'))->name('contact');
 
 // Dedicated QR Code direct image response for vendors (works even if storage:link symlink is absent)
 Route::middleware(['auth', 'role:vendor', 'vendor.approved'])

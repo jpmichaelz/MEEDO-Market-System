@@ -364,14 +364,19 @@ export default function QuickScanModal({
                 <div className="p-4 bg-gray-50/80 dark:bg-gray-900/60 border-t border-gray-100 dark:border-gray-800 space-y-2.5">
                     <form onSubmit={handleManualSubmit} className="flex gap-2">
                         <div className="relative flex-1">
+                            <label htmlFor="quick-scan-manual-input" className="sr-only">
+                                Search stall or vendor name
+                            </label>
                             <Input
+                                id="quick-scan-manual-input"
                                 type="text"
                                 value={manualInput}
                                 onChange={(e) => setManualInput(e.target.value)}
                                 placeholder="Stall # (e.g. 14) or Vendor Name..."
+                                aria-label="Search stall or vendor name"
                                 className="h-9 text-xs pl-8 pr-3 rounded-xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
                             />
-                            <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                            <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
                         <Button
                             type="submit"

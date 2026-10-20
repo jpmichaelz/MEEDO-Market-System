@@ -62,8 +62,8 @@ test('user can reset password and then log in using username or email', function
     $response = $this->post(route('password.update'), [
         'token' => $token,
         'email' => $email,
-        'password' => 'new-password-123',
-        'password_confirmation' => 'new-password-123',
+        'password' => 'NewPassword123!',
+        'password_confirmation' => 'NewPassword123!',
     ]);
 
     $response->assertSessionHas('status');
@@ -71,7 +71,7 @@ test('user can reset password and then log in using username or email', function
     // Verify authentication with new password using username
     $loginResponse = $this->post(route('login.store'), [
         'username' => $username,
-        'password' => 'new-password-123',
+        'password' => 'NewPassword123!',
     ]);
 
     $this->assertAuthenticatedAs($user);

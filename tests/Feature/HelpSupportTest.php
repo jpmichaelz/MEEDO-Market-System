@@ -45,16 +45,55 @@ test('vendor help content mentions letter of intent', function () {
         );
 });
 
-test('revenue clerk help content focuses on recording payments', function () {
+test('vendor help content specifies jpg png only, 3 steps, and 5000 deposit', function () {
+    $user = User::factory()->create([
+        'role' => UserRole::VENDOR,
+    ]);
+
+    $response = $this->actingAs($user)
+        ->get(route('help'))
+        ->assertOk();
+
+    $help = $response->viewData('page')['props']['help'];
+    $json = json_encode($help);
+
+    expect($json)
+        ->toContain('JPG or PNG')
+        ->toContain('3 steps')
+        ->toContain('5,000');
+});
+
+test('rcc help content specifies where voids occur and 100000 cap', function () {
     $user = User::factory()->create([
         'role' => UserRole::REVENUE_CLERK_COLLECTOR,
     ]);
 
-    $this->actingAs($user)
+    $response = $this->actingAs($user)
         ->get(route('help'))
-        ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->where('help.role_label', 'Revenue Clerk Collector')
-            ->where('help.overview', fn (string $overview) => str_contains($overview, 'collect and record'))
-        );
+        ->assertOk();
+
+    $help = $response->viewData('page')['props']['help'];
+    $json = json_encode($help);
+
+    expect($json)
+        ->toContain('Payments History')
+        ->toContain('100,000');
+});
+
+test('supervisor help content specifies current tab names', function () {
+    $user = User::factory()->create([
+        'role' => UserRole::SUPERVISOR,
+    ]);
+
+    $response = $this->actingAs($user)
+        ->get(route('help'))
+        ->assertOk();
+
+    $help = $response->viewData('page')['props']['help'];
+    $json = json_encode($help);
+
+    expect($json)
+        ->toContain('Payment Ledgers')
+        ->toContain('Analytics & Performance')
+        ->toContain('Reports Generator');
 });

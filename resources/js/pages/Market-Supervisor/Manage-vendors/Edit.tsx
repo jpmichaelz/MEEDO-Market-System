@@ -304,6 +304,7 @@ export function EditVendorModal({
                                             </div>
                                             <div className="flex items-center gap-3">
                                                 <Switch
+                                                    aria-label="Vendor approval status"
                                                     checked={
                                                         vendor?.vendor
                                                             ?.approval_status ===

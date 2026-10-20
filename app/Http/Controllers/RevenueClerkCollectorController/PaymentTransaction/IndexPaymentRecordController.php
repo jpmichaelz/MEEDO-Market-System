@@ -49,10 +49,20 @@ class IndexPaymentRecordController extends Controller
             });
             $isBillInFuture = $rp->bill && $rp->bill->billing_month && $rp->bill->billing_month->isAfter(now()->endOfMonth());
 
+            // Target bill for this payment transaction (if payment is applied to a specific bill)
+            $targetBill = $rp->bill ?? $rp->allocations->first(fn ($a) => $a->bill !== null)?->bill;
+            $rowAmount = (float) $rp->amount;
+            $rowTotalAmount = $targetBill ? (float) $targetBill->amount_due : $rowAmount;
+            $rowBillBalance = $targetBill ? (float) $targetBill->calculateRemainingBalance() : 0.0;
+
+            // Only mark as advance if payment is explicitly advance OR fully satisfies a future bill
+            $isFutureBillSettled = ($futureAllocation && $futureAllocation->allocation_status === 'full')
+                || ($rp->bill && $isBillInFuture && $rp->bill->status === 'paid');
+
             $isAdvance = ! $isVoided && (
                 $rp->payment_type === 'advance_payment' ||
-                $futureAllocation !== null ||
-                $isBillInFuture
+                ($futureAllocation !== null && $futureAllocation->allocation_status === 'full') ||
+                ($isBillInFuture && $isFutureBillSettled)
             );
 
             // Determine covered month label
@@ -72,15 +82,16 @@ class IndexPaymentRecordController extends Controller
 
             $hasPartialAllocation = $rp->allocations->contains(fn ($alloc) => $alloc->allocation_status === 'partial');
             $isBillPartial = $rp->bill && $rp->bill->status === 'partial';
+            $isPartialAmount = $targetBill && $rowAmount < $rowTotalAmount && $rowBillBalance > 0;
 
             if ($isVoided) {
                 $paymentStatus = 'voided';
-            } elseif ($balance <= 0 && ! $isAdvance) {
-                $paymentStatus = 'completed';
+            } elseif ($hasPartialAllocation || $isBillPartial || $isPartialAmount) {
+                $paymentStatus = 'partial';
             } elseif ($isAdvance) {
                 $paymentStatus = 'advance';
-            } elseif ($hasPartialAllocation || $isBillPartial) {
-                $paymentStatus = 'partial';
+            } elseif ($balance <= 0) {
+                $paymentStatus = 'completed';
             } else {
                 $paymentStatus = 'completed';
             }
@@ -94,12 +105,10 @@ class IndexPaymentRecordController extends Controller
                 ? "Monthly rental (Paid in advance until {$advanceCoveredUntil})"
                 : $this->describePaymentType($effectiveTransactionType);
 
-            $rowAmount = (float) $rp->amount;
-
-            // Target bill for this payment transaction (if payment is applied to a specific bill)
-            $targetBill = $rp->bill ?? $rp->allocations->first(fn ($a) => $a->bill !== null)?->bill;
-            $rowTotalAmount = $targetBill ? (float) $targetBill->amount_due : $rowAmount;
-            $rowBillBalance = $targetBill ? (float) $targetBill->calculateRemainingBalance() : 0.0;
+            $isSecurityDepositType = $rp->payment_type === 'security_deposit';
+            $effectiveBalance = $isSecurityDepositType
+                ? 0.0
+                : ($paymentStatus === 'partial' ? $rowBillBalance : ($balance <= 0 ? 0.0 : $balance));
 
             $paymentRows[] = [
                 // Use payment_id as the unique row key (prefixed to avoid collision with rental-based rows)
@@ -125,7 +134,7 @@ class IndexPaymentRecordController extends Controller
                 'paymentAmount' => $rowAmount,
                 'totalAmount' => $rowTotalAmount,
                 'amountPaid' => $rowAmount,
-                'balance' => $paymentStatus === 'partial' ? $rowBillBalance : $balance,
+                'balance' => $effectiveBalance,
                 'overdueBalance' => $overdueBalance,
                 'currentMonthBalance' => 0,
                 'unpaidBills' => [],

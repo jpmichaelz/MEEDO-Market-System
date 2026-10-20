@@ -57,6 +57,7 @@ export default function ProcessSecurityDepositModal({
     const [isCheckingOr, setIsCheckingOr] = useState(false);
     const [notes, setNotes] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isReviewStep, setIsReviewStep] = useState(false);
 
     // Fetch next sequential OR number
     useEffect(() => {
@@ -107,8 +108,16 @@ export default function ProcessSecurityDepositModal({
 
     if (!isOpen || !payment) return null;
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleProceedToReview = (e: React.FormEvent) => {
         e.preventDefault();
+        if (isDuplicateOr || isCheckingOr) {
+            toast.error('Please resolve OR number issues before reviewing.');
+            return;
+        }
+        setIsReviewStep(true);
+    };
+
+    const handleConfirmFinal = async () => {
         setIsSubmitting(true);
 
         const currentPayment = payment;
@@ -146,6 +155,7 @@ export default function ProcessSecurityDepositModal({
             toast.success(
                 'Security deposit queued offline! Temporary acknowledgment receipt ready.',
             );
+            setIsReviewStep(false);
             onClose();
             if (onSuccess) {
                 onSuccess(
@@ -175,6 +185,7 @@ export default function ProcessSecurityDepositModal({
                 preserveState: true,
                 onSuccess: () => {
                     toast.success('Security deposit recorded successfully!');
+                    setIsReviewStep(false);
                     onClose();
                     if (onSuccess) {
                         onSuccess(
@@ -199,7 +210,15 @@ export default function ProcessSecurityDepositModal({
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={onClose}>
+        <Dialog
+            open={isOpen}
+            onOpenChange={(open) => {
+                if (!open) {
+                    setIsReviewStep(false);
+                    onClose();
+                }
+            }}
+        >
             <DialogContent className="max-w-xl w-[calc(100vw-1rem)] sm:w-[95vw] max-h-[94vh] sm:max-h-[88vh] overflow-hidden mx-auto bg-gray-50 dark:bg-[#0B0D14] p-0 gap-0 border border-emerald-200 dark:border-emerald-900/40 rounded-t-2xl sm:rounded-2xl flex flex-col shadow-2xl [&>button]:text-white [&>button]:hover:bg-white/20">
                 {/* Header Banner */}
                 <DialogHeader className="relative overflow-hidden shrink-0 z-10 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-emerald-400/30 dark:border-emerald-800/50 bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600">
@@ -209,20 +228,120 @@ export default function ProcessSecurityDepositModal({
                         </div>
                         <div className="min-w-0">
                             <DialogTitle className="text-base sm:text-lg font-bold text-white truncate">
-                                Record Security Deposit Payment
+                                {isReviewStep
+                                    ? 'Review & Confirm Security Deposit'
+                                    : 'Record Security Deposit Payment'}
                             </DialogTitle>
                             <p className="text-[11px] sm:text-xs text-emerald-100 mt-0.5 truncate">
-                                Required 1-month deposit to activate stall
-                                tenancy
+                                {isReviewStep
+                                    ? 'Step 2 of 2: Please verify payment details before recording'
+                                    : 'Step 1 of 2: Required 1-month deposit to activate stall tenancy'}
                             </p>
                         </div>
                     </div>
                 </DialogHeader>
 
-                <form
-                    onSubmit={handleSubmit}
-                    className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto max-h-[75vh]"
-                >
+                {isReviewStep ? (
+                    <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto max-h-[75vh]">
+                        <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200 text-xs">
+                            <p className="font-semibold mb-1">
+                                ⚠️ Final Legal & Financial Verification
+                            </p>
+                            <p className="text-amber-800 dark:text-amber-300">
+                                This action will permanently post the 1-month
+                                security deposit into the treasury ledger and
+                                mark the stall as ready for occupancy.
+                            </p>
+                        </div>
+
+                        {/* Review Summary Card */}
+                        <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#11141F] p-4 space-y-3">
+                            <div className="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-gray-800/60">
+                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                    Vendor Name
+                                </span>
+                                <span className="text-xs font-bold text-gray-900 dark:text-white">
+                                    {payment.vendorName}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-gray-800/60">
+                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                    Stall & Section
+                                </span>
+                                <span className="text-xs font-bold text-gray-900 dark:text-white">
+                                    Stall #{payment.stallNumber} ({payment.establishment})
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-gray-800/60">
+                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                    Official Receipt (OR) #
+                                </span>
+                                <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                                    {orNumber || suggestedOr}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-gray-800/60">
+                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                    Payment Method
+                                </span>
+                                <span className="text-xs font-bold text-gray-900 dark:text-white uppercase">
+                                    {paymentMethod}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-gray-800/60">
+                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                    Payment Date
+                                </span>
+                                <span className="text-xs font-medium text-gray-900 dark:text-white">
+                                    {paymentDate}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center pt-2">
+                                <span className="text-xs font-bold text-gray-900 dark:text-white">
+                                    Deposit Amount
+                                </span>
+                                <span className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                                    {formatCurrency(payment.amount)}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Review Actions */}
+                        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-200 dark:border-gray-800">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setIsReviewStep(false)}
+                                disabled={isSubmitting}
+                                className="border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs font-semibold cursor-pointer"
+                            >
+                                ← Back & Edit
+                            </Button>
+                            <Button
+                                type="button"
+                                onClick={handleConfirmFinal}
+                                disabled={isSubmitting}
+                                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 text-xs shadow-xs cursor-pointer disabled:opacity-50"
+                            >
+                                {isSubmitting ? (
+                                    <span className="flex items-center gap-1.5">
+                                        <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
+                                        Recording...
+                                    </span>
+                                ) : (
+                                    <span className="flex items-center gap-1.5">
+                                        <CheckCircle2 className="w-4 h-4 mr-1" />
+                                        Confirm & Record Deposit
+                                    </span>
+                                )}
+                            </Button>
+                        </div>
+                    </div>
+                ) : (
+                    <form
+                        onSubmit={handleProceedToReview}
+                        className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto max-h-[75vh]"
+                    >
                     {/* Info Card with Supervisor Approved Occupancy Date */}
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#11141F] border border-gray-200 dark:border-gray-800 shadow-2xs grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                         <div>
@@ -324,7 +443,7 @@ export default function ProcessSecurityDepositModal({
                                     className={`bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white text-sm font-mono pl-9 ${
                                         isDuplicateOr
                                             ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
-                                            : 'border-gray-200 dark:border-gray-700'
+                                            : 'border-gray-400 dark:border-gray-500'
                                     }`}
                                 />
                             </div>
@@ -355,7 +474,7 @@ export default function ProcessSecurityDepositModal({
                                         setPaymentDate(e.target.value)
                                     }
                                     required
-                                    className="bg-white dark:bg-[#0B0D14] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm pl-9"
+                                    className="bg-white dark:bg-[#0B0D14] border-gray-400 dark:border-gray-500 text-gray-900 dark:text-white text-sm pl-9"
                                 />
                                 <Calendar className="w-4 h-4 text-gray-400 absolute left-3 top-2.5 pointer-events-none" />
                             </div>
@@ -446,7 +565,7 @@ export default function ProcessSecurityDepositModal({
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
                             placeholder="Enter OR number or additional notes..."
-                            className="w-full rounded-lg p-2.5 bg-white dark:bg-[#0B0D14] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-xs min-h-[60px] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                            className="w-full rounded-lg p-2.5 bg-white dark:bg-[#0B0D14] border border-gray-400 dark:border-gray-500 text-gray-900 dark:text-white text-xs min-h-[60px] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
                         />
                     </div>
 
@@ -469,20 +588,13 @@ export default function ProcessSecurityDepositModal({
                             }
                             className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 text-xs shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {isSubmitting ? (
-                                <span className="flex items-center gap-1.5">
-                                    <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
-                                    Recording...
-                                </span>
-                            ) : (
-                                <span className="flex items-center gap-1.5">
-                                    <CheckCircle2 className="w-4 h-4 mr-1" />
-                                    Confirm Security Deposit
-                                </span>
-                            )}
+                            <span className="flex items-center gap-1.5">
+                                Review Deposit Details →
+                            </span>
                         </Button>
                     </div>
                 </form>
+                )}
             </DialogContent>
         </Dialog>
     );

@@ -12,9 +12,16 @@ export interface StallFormData {
     section_id?: number | null;
 }
 
+export interface StallHoverPosition {
+    x: number;
+    y: number;
+    top: number;
+    bottom: number;
+}
+
 export const useVisualHandler = () => {
     const [hoveredCellId, setHoveredCellId] = useState<string | null>(null);
-    const [hoverPosition, setHoverPosition] = useState<{ x: number; y: number } | null>(null);
+    const [hoverPosition, setHoverPosition] = useState<StallHoverPosition | null>(null);
 
     // Get SVG path for stall status - memoized
     const getStallStatusPath = useCallback(
@@ -141,7 +148,9 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                     setHoveredCellId(svgCellId);
                     setHoverPosition({
                         x: stallRect.left + stallRect.width / 2,
-                        y: stallRect.top,
+                        y: stallRect.bottom,
+                        top: stallRect.top,
+                        bottom: stallRect.bottom,
                     });
                 }
             };

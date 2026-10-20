@@ -77,6 +77,7 @@ export default function RentalApplicationFilter({
                             <Building2 className="w-3.5 h-3.5" />
                         </div>
                         <select
+                            aria-label="Filter by establishment"
                             value={filters.establishment}
                             onChange={(e) =>
                                 onFilterChange('establishment', e.target.value)
@@ -120,6 +121,7 @@ export default function RentalApplicationFilter({
                             <Filter className="w-3.5 h-3.5" />
                         </div>
                         <select
+                            aria-label="Filter by application status"
                             value={filters.applicationStatus}
                             onChange={(e) =>
                                 onFilterChange(
@@ -164,6 +166,7 @@ export default function RentalApplicationFilter({
                             <ArrowUpDown className="w-3.5 h-3.5" />
                         </div>
                         <select
+                            aria-label="Sort applications"
                             value={currentSortValue}
                             onChange={(e) => handleSortChange(e.target.value)}
                             className="w-full sm:w-auto sm:min-w-[145px] h-8.5 sm:h-8 pl-8 pr-7 text-[11px] sm:text-xs font-medium bg-slate-50 dark:bg-slate-900 border border-slate-300/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer truncate"

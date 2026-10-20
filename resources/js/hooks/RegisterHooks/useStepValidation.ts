@@ -93,6 +93,9 @@ export function useStepValidation(): UseStepValidationReturn {
         password: (value: string) => {
             if (!value) return 'Password is required';
             if (value.length < 8) return 'Password must be at least 8 characters';
+            if (!/[a-z]/.test(value) || !/[A-Z]/.test(value)) return 'Password must contain uppercase and lowercase letters';
+            if (!/\d/.test(value)) return 'Password must contain at least 1 number';
+            if (!/[^A-Za-z0-9\s]/.test(value)) return 'Password must contain at least 1 symbol';
             return null;
         },
         password_confirmation: (value: string) => {

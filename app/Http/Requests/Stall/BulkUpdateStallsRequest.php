@@ -46,7 +46,7 @@ class BulkUpdateStallsRequest extends FormRequest
                 'nullable',
                 'numeric',
                 'decimal:0,2',
-                'min:0',
+                'min:0.01',
                 'max:999999.99',
             ],
             'updates.status' => [
@@ -81,6 +81,7 @@ class BulkUpdateStallsRequest extends FormRequest
             'stall_ids.required' => 'At least one stall must be selected.',
             'stall_ids.max' => 'Cannot update more than 100 stalls at once.',
             'stall_ids.*.regex' => 'Invalid stall ID format.',
+            'updates.rental_rate.min' => 'Monthly rental rate must be at least ₱0.01.',
             'updates.rental_rate.decimal' => 'Rental rate must have at most 2 decimal places.',
             'updates.rental_rate.max' => 'Rental rate cannot exceed 999,999.99.',
             'updates.status.in' => 'Invalid status selected for bulk update.',

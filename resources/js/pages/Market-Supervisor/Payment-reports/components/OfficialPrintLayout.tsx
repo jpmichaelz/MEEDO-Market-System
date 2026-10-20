@@ -121,7 +121,7 @@ export default function OfficialPrintLayout({
                     <thead>
                         <tr className="bg-gray-100 border-b border-black">
                             {headers.map((h) => (
-                                <th
+                                <th scope="col"
                                     key={h}
                                     className={`border border-black px-2 py-1.5 font-bold uppercase text-[9px] ${
                                         h.includes('amount') || h.includes('rate') || h.includes('total') || h.includes('balance')
@@ -139,7 +139,7 @@ export default function OfficialPrintLayout({
                             <tr key={rIdx} className="border-b border-gray-300">
                                 {headers.map((h, cIdx) => {
                                     const val = row[h];
-                                    const isCurrency = typeof val === 'number' && (h.includes('amount') || h.includes('rate') || h.includes('total') || h.includes('balance') || h.includes('overdue'));
+                                    const isCurrency = typeof val === 'number' && h !== 'days_overdue' && (h.includes('amount') || h.includes('rate') || h.includes('total') || h.includes('balance') || h.includes('overdue'));
 
                                     return (
                                         <td
@@ -148,7 +148,11 @@ export default function OfficialPrintLayout({
                                                 isCurrency ? 'text-right font-mono' : 'text-left'
                                             }`}
                                         >
-                                            {isCurrency ? formatPHP(val) : String(val ?? '—')}
+                                            {h === 'days_overdue'
+                                                ? (typeof val === 'number' ? `${val} ${val === 1 ? 'day' : 'days'}` : String(val ?? '—'))
+                                                : isCurrency
+                                                ? formatPHP(val)
+                                                : String(val ?? '—')}
                                         </td>
                                     );
                                 })}

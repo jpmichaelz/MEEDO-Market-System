@@ -178,10 +178,15 @@ export default function ProcessPaymentModal({
                     'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300',
             };
         }
+        const hasOutstanding =
+            (payment.balance !== undefined && Number(payment.balance) > 0) ||
+            (payment.unpaidBills && payment.unpaidBills.length > 0);
+
         if (
-            payment.paymentTransactionType === 'advance_payment' ||
-            payment.isAdvance ||
-            payment.status === 'advance'
+            (payment.paymentTransactionType === 'advance_payment' ||
+                payment.isAdvance ||
+                payment.status === 'advance') &&
+            !hasOutstanding
         ) {
             return {
                 label: 'Advance Paid',
@@ -189,7 +194,7 @@ export default function ProcessPaymentModal({
                     'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300',
             };
         }
-        if (payment.balance !== undefined && Number(payment.balance) > 0) {
+        if (hasOutstanding) {
             return {
                 label: 'Monthly Rent',
                 className:
@@ -579,7 +584,7 @@ export default function ProcessPaymentModal({
                                             className={`w-full pl-9 pr-3 py-2.5 sm:py-2.5 text-xl font-bold font-mono border rounded-xl bg-gray-50 dark:bg-[#0B0D14] text-gray-900 dark:text-white placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-all ${
                                                 mergedErrors.amount
                                                     ? 'border-red-500'
-                                                    : 'border-gray-200 dark:border-gray-700'
+                                                    : 'border-gray-400 dark:border-gray-500'
                                             }`}
                                             placeholder="0.00"
                                         />
@@ -1065,7 +1070,7 @@ export default function ProcessPaymentModal({
                                                     className={`w-full pl-8 pr-2.5 py-1.5 sm:py-1.5 text-xs font-semibold font-mono border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none transition-all placeholder:text-gray-400 ${
                                                         isDuplicateOr
                                                             ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
-                                                            : 'border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-emerald-500/30'
+                                                            : 'border-gray-400 dark:border-gray-500 focus:ring-2 focus:ring-emerald-500/30'
                                                     }`}
                                                     placeholder={
                                                         suggestedOr ||
@@ -1119,7 +1124,7 @@ export default function ProcessPaymentModal({
                                                     className={`w-full pl-8 pr-2.5 py-1.5 text-xs border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none transition-all ${
                                                         mergedErrors.paymentDate
                                                             ? 'border-red-500 ring-2 ring-red-500/20 bg-red-50/20'
-                                                            : 'border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-emerald-500/30'
+                                                            : 'border-gray-400 dark:border-gray-500 focus:ring-2 focus:ring-emerald-500/30'
                                                     }`}
                                                 />
                                             </div>
@@ -1151,7 +1156,7 @@ export default function ProcessPaymentModal({
                                                         e.target.value,
                                                     )
                                                 }
-                                                className="w-full px-2.5 py-1.5 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30 placeholder:text-gray-400"
+                                                className="w-full px-2.5 py-1.5 text-xs border border-gray-400 dark:border-gray-500 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30 placeholder:text-gray-400"
                                                 placeholder={
                                                     formData.paymentMethod ===
                                                     'cash'

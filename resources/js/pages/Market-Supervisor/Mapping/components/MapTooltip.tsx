@@ -2,7 +2,12 @@ import type { Section, Stall } from '../types';
 
 interface MapTooltipProps {
     hoveredCellId: string | null;
-    position: { x: number; y: number } | null;
+    position: {
+        x: number;
+        y: number;
+        top?: number;
+        bottom?: number;
+    } | null;
     stall: Stall | null;
     isOccupied: boolean;
     sections?: Section[];
@@ -52,15 +57,24 @@ export default function MapTooltip({
                   ?.section_name
             : null);
 
+    const topPos = position.top ?? position.y;
+    const bottomPos = position.bottom ?? position.y;
+
+    // Show below the box/square by default. Flip upward only if overflowing viewport bottom and ample space above.
+    const showBelow = !(bottomPos + 240 > window.innerHeight && topPos > 240);
+    const tooltipTop = showBelow ? bottomPos + 8 : topPos - 8;
+
     return (
         <div
-            className="fixed z-50 pointer-events-none transition-all duration-100 ease-out -translate-x-1/2 -translate-y-full -mt-2"
+            className={`fixed z-50 pointer-events-none transition-all duration-100 ease-out -translate-x-1/2 ${
+                showBelow ? '' : '-translate-y-full'
+            }`}
             style={{
-                left: `${position.x}px`,
-                top: `${position.y}px`,
+                left: `${Math.max(140, Math.min(window.innerWidth - 140, position.x))}px`,
+                top: `${tooltipTop}px`,
             }}
         >
-            <div className="bg-slate-900/95 text-slate-100 p-3 rounded-xl shadow-2xl border border-slate-700/80 backdrop-blur-md min-w-[200px] max-w-[280px] animate-in fade-in zoom-in-95 duration-150">
+            <div className="relative bg-slate-900/95 text-slate-100 p-3 rounded-xl shadow-2xl border border-slate-700/80 backdrop-blur-md min-w-[200px] max-w-[280px] animate-in fade-in zoom-in-95 duration-150">
                 {!isRegistered ? (
                     /* Detailed card for unassigned/unmapped cell */
                     <div className="space-y-1.5">
@@ -183,7 +197,11 @@ export default function MapTooltip({
                 )}
 
                 {/* Arrow Pointer */}
-                <div className="absolute left-1/2 -bottom-1.5 -translate-x-1/2 w-3 h-3 bg-slate-900/95 rotate-45 border-r border-b border-slate-700/80" />
+                {showBelow ? (
+                    <div className="absolute left-1/2 -top-1.5 -translate-x-1/2 w-3 h-3 bg-slate-900/95 rotate-45 border-l border-t border-slate-700/80" />
+                ) : (
+                    <div className="absolute left-1/2 -bottom-1.5 -translate-x-1/2 w-3 h-3 bg-slate-900/95 rotate-45 border-r border-b border-slate-700/80" />
+                )}
             </div>
         </div>
     );

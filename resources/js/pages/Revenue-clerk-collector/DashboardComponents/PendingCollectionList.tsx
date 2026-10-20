@@ -97,10 +97,15 @@ export default function PendingCollectionList({
                                                 {item.vendor_name}
                                             </span>
 
-                                            {item.stall_number && (
+                                            {item.stall_number ? (
                                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-800/40 text-[10px] font-semibold text-blue-700 dark:text-blue-300">
                                                     <Store className="w-2.5 h-2.5" />
                                                     Stall {item.stall_number}
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                                                    <Store className="w-2.5 h-2.5" />
+                                                    Unassigned Stall
                                                 </span>
                                             )}
 

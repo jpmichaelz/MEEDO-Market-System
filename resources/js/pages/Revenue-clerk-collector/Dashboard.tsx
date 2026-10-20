@@ -5,6 +5,7 @@ import CompactRecentActivities from '@/components/CompactRecentActivities';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
+import { toast } from 'sonner';
 import Metrics from './DashboardComponents/Metrics';
 import PaymentDistribution from './DashboardComponents/PaymentDistribution';
 import PendingCollectionList from './DashboardComponents/PendingCollectionList';
@@ -62,6 +63,11 @@ function RevenueDashboard({
     }).format(new Date());
 
     const handleExportCSV = () => {
+        if (!pendingCollection || pendingCollection.length === 0) {
+            toast.warning('No pending collections available to export.');
+            return;
+        }
+
         const headers = [
             'Reference',
             'Vendor',

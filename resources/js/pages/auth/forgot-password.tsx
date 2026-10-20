@@ -45,7 +45,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                                 id="email"
                                                 type="email"
                                                 name="email"
-                                                autoComplete="off"
+                                                autoComplete="email"
                                                 autoFocus
                                                 placeholder="Enter your email address"
                                                 className="

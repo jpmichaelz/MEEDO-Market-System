@@ -23,4 +23,38 @@ axios.interceptors.request.use(
     (error) => Promise.reject(error),
 );
 
+// Map framework error codes and messages to clear, plain-language guidance
+axios.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error?.response) {
+            const status = error.response.status;
+            const data = error.response.data;
+
+            if (status === 419 || (typeof data?.message === 'string' && data.message.includes('CSRF'))) {
+                error.response.data = {
+                    ...data,
+                    message: 'Your session has expired for security. Please refresh the page and try again.',
+                };
+            } else if (status === 401) {
+                error.response.data = {
+                    ...data,
+                    message: 'You have been signed out. Please log in again to continue.',
+                };
+            } else if (status === 429) {
+                error.response.data = {
+                    ...data,
+                    message: 'Too many requests were sent. Please wait a moment before trying again.',
+                };
+            } else if (status === 500 && (!data?.message || data.message.toLowerCase() === 'server error')) {
+                error.response.data = {
+                    ...data,
+                    message: 'A temporary system issue occurred. Please try again or contact the MEEDO office.',
+                };
+            }
+        }
+        return Promise.reject(error);
+    },
+);
+
 export default axios;

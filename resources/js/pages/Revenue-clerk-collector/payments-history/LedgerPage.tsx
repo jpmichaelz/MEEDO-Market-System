@@ -1525,25 +1525,25 @@ function LedgerPage() {
                                 <table className="w-full text-left text-xs sm:text-sm min-w-[750px]">
                                     <thead className="bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 font-bold text-[10px] sm:text-[11px] uppercase tracking-wider">
                                         <tr>
-                                            <th className="py-2.5 px-3 w-[13%] text-left">
+                                            <th scope="col" className="py-2.5 px-3 w-[13%] text-left">
                                                 Date
                                             </th>
-                                            <th className="py-2.5 px-3 w-[16%]">
+                                            <th scope="col" className="py-2.5 px-3 w-[16%]">
                                                 OR # / Ref
                                             </th>
-                                            <th className="py-2.5 px-3 w-[32%]">
+                                            <th scope="col" className="py-2.5 px-3 w-[32%]">
                                                 Activity & Coverage Details
                                             </th>
-                                            <th className="py-2.5 px-3 w-[14%]">
+                                            <th scope="col" className="py-2.5 px-3 w-[14%]">
                                                 Method
                                             </th>
-                                            <th className="py-2.5 px-3 w-[12%] text-right">
+                                            <th scope="col" className="py-2.5 px-3 w-[12%] text-right">
                                                 Amount
                                             </th>
-                                            <th className="py-2.5 px-3 w-[13%] text-center">
+                                            <th scope="col" className="py-2.5 px-3 w-[13%] text-center">
                                                 Status
                                             </th>
-                                            <th className="py-2.5 px-3 w-[10%] text-center print:hidden">
+                                            <th scope="col" className="py-2.5 px-3 w-[10%] text-center print:hidden">
                                                 Action
                                             </th>
                                         </tr>
@@ -1889,28 +1889,28 @@ function LedgerPage() {
                                                                                             <table className="w-full text-xs">
                                                                                                 <thead>
                                                                                                     <tr className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
-                                                                                                        <th className="py-1.5 px-3">
+                                                                                                        <th scope="col" className="py-1.5 px-3">
                                                                                                             Installment
                                                                                                             Date
                                                                                                         </th>
-                                                                                                        <th className="py-1.5 px-3">
+                                                                                                        <th scope="col" className="py-1.5 px-3">
                                                                                                             Official
                                                                                                             Receipt
                                                                                                             (OR
                                                                                                             #)
                                                                                                         </th>
-                                                                                                        <th className="py-1.5 px-3">
+                                                                                                        <th scope="col" className="py-1.5 px-3">
                                                                                                             Payment
                                                                                                             Method
                                                                                                         </th>
-                                                                                                        <th className="py-1.5 px-3 text-right">
+                                                                                                        <th scope="col" className="py-1.5 px-3 text-right">
                                                                                                             Amount
                                                                                                             Applied
                                                                                                         </th>
-                                                                                                        <th className="py-1.5 px-3 text-center">
+                                                                                                        <th scope="col" className="py-1.5 px-3 text-center">
                                                                                                             Status
                                                                                                         </th>
-                                                                                                        <th className="py-1.5 px-3 text-right">
+                                                                                                        <th scope="col" className="py-1.5 px-3 text-right">
                                                                                                             Action
                                                                                                         </th>
                                                                                                     </tr>
@@ -2281,6 +2281,12 @@ function LedgerPage() {
                                         }
                                         collectionOfficer={receiptCollectorName}
                                         locationName="Municipality of Balingasag, Misamis Oriental"
+                                        isVoided={Boolean(
+                                            selectedReceiptPayment.is_voided ||
+                                                selectedReceiptPayment.status === 'voided' ||
+                                                selectedReceiptPayment.voided_at ||
+                                                selectedReceiptPayment.or_number?.toUpperCase().includes('VOID'),
+                                        )}
                                     />
                                 </div>
                             </div>

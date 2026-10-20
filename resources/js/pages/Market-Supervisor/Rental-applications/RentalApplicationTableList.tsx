@@ -380,6 +380,7 @@ export default function RentalApplicationTableList({
                                             <Loader2 className="h-3 w-3 animate-spin text-emerald-600 dark:text-emerald-400 shrink-0" />
                                         )}
                                         <Switch
+                                            aria-label={`Toggle approval status for application #${app.application_id}`}
                                             checked={isApproved}
                                             disabled={isDisabled}
                                             onCheckedChange={(

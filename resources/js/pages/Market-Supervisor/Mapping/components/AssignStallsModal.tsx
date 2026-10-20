@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 import {
     getAutoSectionId,
@@ -59,6 +60,17 @@ export default function AssignStallsModal({
     onClose,
     onSubmit,
 }: AssignStallsModalProps) {
+    const openerRef = React.useRef<HTMLElement | null>(null);
+
+    useEffect(() => {
+        if (isOpen) {
+            openerRef.current = (document.activeElement as HTMLElement) || null;
+        } else if (openerRef.current) {
+            openerRef.current.focus?.();
+            openerRef.current = null;
+        }
+    }, [isOpen]);
+
     const effectiveEstablishment = useMemo(() => {
         return currentEstablishment === 'all'
             ? 'public_gymnasium'
@@ -198,10 +210,18 @@ export default function AssignStallsModal({
         e.preventDefault();
         if (selectedStalls.size === 0) return;
 
+        const rateNum = Number(rentalRate) || 0;
+        if (rateNum < 0.01) {
+            toast.error('Invalid Rental Rate', {
+                description: 'Monthly rental rate must be at least ₱0.01.',
+            });
+            return;
+        }
+
         onSubmit({
             establishment: effectiveEstablishment,
             section_id: isPublicMarket ? selectedSectionId : null,
-            rental_rate: Number(rentalRate) || 0,
+            rental_rate: rateNum,
             status,
             cells: previewCells,
         });
@@ -286,11 +306,12 @@ export default function AssignStallsModal({
                     {/* Section Selector (Public Market Only) */}
                     {isPublicMarket && (
                         <div className="p-3.5 bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl">
-                            <label className="block text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-200 mb-1.5">
+                            <label htmlFor="assign_section_id" className="block text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-200 mb-1.5">
                                 Market Section{' '}
                                 <span className="text-red-500">*</span>
                             </label>
                             <select
+                                id="assign_section_id"
                                 value={selectedSectionId ?? ''}
                                 onChange={(e) =>
                                     handleSectionChange(
@@ -324,25 +345,27 @@ export default function AssignStallsModal({
                     {/* Naming Configuration */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
+                            <label htmlFor="assign_custom_prefix" className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
                                 Stall Prefix
                             </label>
                             <input
+                                id="assign_custom_prefix"
                                 type="text"
                                 value={customPrefix}
                                 onChange={(e) =>
                                     handlePrefixChange(e.target.value)
                                 }
                                 placeholder="e.g. GYM-, MARKET-, TERMINAL-"
-                                className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono"
+                                className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-500 dark:border-gray-400 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono"
                                 required
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
+                            <label htmlFor="assign_start_number" className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
                                 Starting Number
                             </label>
                             <input
+                                id="assign_start_number"
                                 type="number"
                                 min={1}
                                 value={startNumber}
@@ -354,7 +377,7 @@ export default function AssignStallsModal({
                                         ),
                                     )
                                 }
-                                className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono"
+                                className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-500 dark:border-gray-400 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono"
                                 required
                             />
                         </div>
@@ -364,7 +387,7 @@ export default function AssignStallsModal({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <div className="flex items-center justify-between mb-1">
-                                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                <label htmlFor="assign_rental_rate" className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
                                     Monthly Rental Rate (₱)
                                 </label>
                                 {suggestedRate > 0 &&
@@ -386,8 +409,9 @@ export default function AssignStallsModal({
                                     ₱
                                 </span>
                                 <input
+                                    id="assign_rental_rate"
                                     type="number"
-                                    min={0}
+                                    min={0.01}
                                     step="0.01"
                                     value={rentalRate}
                                     onChange={(e) =>
@@ -398,7 +422,7 @@ export default function AssignStallsModal({
                                             ),
                                         )
                                     }
-                                    className="w-full pl-7 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono"
+                                    className="w-full pl-7 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-500 dark:border-gray-400 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono"
                                     required
                                 />
                             </div>
@@ -431,10 +455,11 @@ export default function AssignStallsModal({
                         </div>
 
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
+                            <label htmlFor="assign_status" className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
                                 Initial Status
                             </label>
                             <select
+                                id="assign_status"
                                 value={status}
                                 onChange={(e) =>
                                     setStatus(
@@ -443,7 +468,7 @@ export default function AssignStallsModal({
                                             | 'maintenance',
                                     )
                                 }
-                                className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white cursor-pointer"
+                                className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-500 dark:border-gray-400 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white cursor-pointer"
                             >
                                 <option value="available">
                                     Available (Ready to Rent)

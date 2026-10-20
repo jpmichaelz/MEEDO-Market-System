@@ -22,13 +22,15 @@ class ActivityLogger
         ?string $subjectType = null,
         ?int $subjectId = null,
         ?string $description = null,
-        ?User $user = null
+        ?User $user = null,
+        ?array $properties = null
     ): ActivityLog {
         // Use current authenticated user if no user specified
         $user = $user ?? auth()->user();
 
-        // Get user agent from current request
+        // Get user agent and IP from current request
         $userAgent = Request::userAgent();
+        $ipAddress = Request::ip();
 
         return ActivityLog::create([
             'user_id' => $user?->user_id,
@@ -37,6 +39,8 @@ class ActivityLogger
             'subject_id' => $subjectId,
             'description' => $description,
             'user_agent' => $userAgent,
+            'ip_address' => $ipAddress,
+            'properties' => $properties,
         ]);
     }
 
@@ -76,7 +80,8 @@ class ActivityLogger
         string $modelClass,
         int $modelId,
         ?string $description = null,
-        ?User $user = null
+        ?User $user = null,
+        ?array $properties = null
     ): ActivityLog {
         $modelName = class_basename($modelClass);
         $description = $description ?? "Created new {$modelName}";
@@ -86,7 +91,8 @@ class ActivityLogger
             subjectType: $modelClass,
             subjectId: $modelId,
             description: $description,
-            user: $user
+            user: $user,
+            properties: $properties
         );
     }
 
@@ -97,12 +103,14 @@ class ActivityLogger
      * @param  int  $modelId  The model ID
      * @param  string|null  $description  Optional description
      * @param  User|null  $user  The user who performed the action
+     * @param  array|null  $properties  Optional before/after attributes
      */
     public static function updated(
         string $modelClass,
         int $modelId,
         ?string $description = null,
-        ?User $user = null
+        ?User $user = null,
+        ?array $properties = null
     ): ActivityLog {
         $modelName = class_basename($modelClass);
         $description = $description ?? "Updated {$modelName}";
@@ -112,7 +120,8 @@ class ActivityLogger
             subjectType: $modelClass,
             subjectId: $modelId,
             description: $description,
-            user: $user
+            user: $user,
+            properties: $properties
         );
     }
 
@@ -123,12 +132,14 @@ class ActivityLogger
      * @param  int  $modelId  The model ID
      * @param  string|null  $description  Optional description
      * @param  User|null  $user  The user who performed the action
+     * @param  array|null  $properties  Optional attributes of deleted model
      */
     public static function deleted(
         string $modelClass,
         int $modelId,
         ?string $description = null,
-        ?User $user = null
+        ?User $user = null,
+        ?array $properties = null
     ): ActivityLog {
         $modelName = class_basename($modelClass);
         $description = $description ?? "Deleted {$modelName}";
@@ -138,7 +149,8 @@ class ActivityLogger
             subjectType: $modelClass,
             subjectId: $modelId,
             description: $description,
-            user: $user
+            user: $user,
+            properties: $properties
         );
     }
 
@@ -154,7 +166,8 @@ class ActivityLogger
             subjectType: $params['subject_type'] ?? null,
             subjectId: $params['subject_id'] ?? null,
             description: $params['description'] ?? null,
-            user: $params['user'] ?? null
+            user: $params['user'] ?? null,
+            properties: $params['properties'] ?? null
         );
     }
 }

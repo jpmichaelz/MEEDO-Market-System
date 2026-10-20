@@ -151,3 +151,40 @@ test('guest can download public LOI wizard template as word document', function 
     $response->assertSuccessful()
         ->assertHeader('Content-Type', 'application/msword');
 });
+
+test('public LOI wizard pdf generation generates in under 2 seconds', function () {
+    $startTime = microtime(true);
+
+    $response = $this->get(route('public.loi-wizard.download', [
+        'recipient' => 'Market Administrator',
+        'address' => 'Balingasag Public Market Office',
+        'subject' => 'Letter of Intent for Stall Rental',
+        'body' => 'I would like to apply for a stall in the dry goods section.',
+    ]));
+
+    $duration = microtime(true) - $startTime;
+
+    $response->assertSuccessful()
+        ->assertHeader('Content-Type', 'application/pdf');
+
+    expect($duration)->toBeLessThan(2.0);
+});
+
+test('vendor LOI preview pdf generates in under 2 seconds', function () {
+    $this->vendor->update(['approval_status' => 'approved']);
+    $startTime = microtime(true);
+
+    $response = $this->actingAs($this->vendorUser->fresh())->get(route('vendor.letter-of-intent.preview', [
+        'recipient' => 'Market Administrator',
+        'address' => 'Balingasag Public Market Office',
+        'subject' => 'Letter of Intent for Stall Rental',
+        'body' => 'I would like to apply for a stall in the dry goods section.',
+    ]));
+
+    $duration = microtime(true) - $startTime;
+
+    $response->assertSuccessful()
+        ->assertHeader('Content-Type', 'application/pdf');
+
+    expect($duration)->toBeLessThan(2.0);
+});

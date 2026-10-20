@@ -136,6 +136,10 @@ export interface StallPaymentDetailed {
     payment_date: string | null;
     payment_method: string | null;
     payment_status: string;
+    status?: string | null;
+    is_voided?: boolean | null;
+    voided_at?: string | null;
+    void_reason?: string | null;
     created_at: string;
     notes: string | null;
     allocations?: PaymentAllocationItem[];

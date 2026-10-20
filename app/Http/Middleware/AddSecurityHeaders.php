@@ -92,6 +92,12 @@ class AddSecurityHeaders
             );
         }
 
+        // Prevent browser back-cache/disk-cache leakage of sensitive data on authenticated pages
+        if ($request->user()) {
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+            $response->headers->set('Pragma', 'no-cache');
+        }
+
         return $response;
     }
 }

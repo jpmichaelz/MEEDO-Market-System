@@ -32,7 +32,16 @@ export default function StallUtilization({
                 </div>
             </div>
 
-            <div className="relative h-40 sm:h-44 my-1">
+            <div
+                className="relative h-40 sm:h-44 my-1"
+                role="img"
+                aria-label={`Stall Utilization chart: ${occupiedPercent}% Occupied`}
+            >
+                <div className="sr-only">
+                    <p>
+                        Stall utilization: {occupiedPercent}% occupied ({occupied} occupied, {vacant} vacant out of {total} stalls).
+                    </p>
+                </div>
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                         <defs>
@@ -98,7 +107,7 @@ export default function StallUtilization({
                     <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                         {occupiedPercent}%
                     </span>
-                    <span className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-gray-400">
+                    <span className="text-[10px] sm:text-xs font-semibold text-slate-700 dark:text-slate-200">
                         Occupied
                     </span>
                 </div>

@@ -33,6 +33,10 @@ class CreateNewUser implements CreatesNewUsers
         // Retrieve file directly from input or request
         $input['loi_file'] = $input['loi_file'] ?? request()->file('loi_file');
 
+        if (isset($input['contact_number']) && is_string($input['contact_number'])) {
+            $input['contact_number'] = preg_replace('/[^\d]/', '', $input['contact_number']);
+        }
+
         Validator::make($input, [
             'username' => ['required', 'string', 'max:255', 'unique:users'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:vendors,email'],
@@ -40,9 +44,11 @@ class CreateNewUser implements CreatesNewUsers
             'birthdate' => ['required', 'date', 'before_or_equal:'.now()->subYears(18)->toDateString()],
             'sex' => ['required', 'string', 'in:male,female'],
             'occupation' => ['required', 'string', 'max:255'],
-            'contact_number' => ['required', 'string', 'max:255'],
+            'contact_number' => ['required', 'string', 'regex:/^09\d{9}$/'],
             'password' => $this->passwordRules(),
             'loi_file' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png', 'mimetypes:image/jpeg,image/png', 'max:5120'],
+        ], [
+            'contact_number.regex' => 'The contact number must be 11 digits starting with 09 (e.g. 09123456789).',
         ])->validate();
 
         return DB::transaction(function () use ($input) {

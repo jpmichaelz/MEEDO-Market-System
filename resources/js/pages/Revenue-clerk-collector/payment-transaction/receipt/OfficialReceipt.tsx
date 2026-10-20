@@ -26,6 +26,7 @@ export interface OfficialReceiptProps {
     rightLogo?: string;
     className?: string;
     isOfflineAcknowledgment?: boolean;
+    isVoided?: boolean;
 }
 
 export default function OfficialReceipt({
@@ -48,7 +49,12 @@ export default function OfficialReceipt({
     rightLogo,
     className = '',
     isOfflineAcknowledgment = false,
+    isVoided = false,
 }: OfficialReceiptProps) {
+    const isActuallyVoided = Boolean(
+        isVoided ||
+        (receiptNumber && receiptNumber.toUpperCase().includes('VOID')),
+    );
     const formattedDate = paymentDate || new Date().toLocaleDateString('en-US');
     const numericTotal =
         typeof totalAmount === 'number'
@@ -64,7 +70,9 @@ export default function OfficialReceipt({
                     0,
                 );
 
-    const wordsText = amountInWords || numberToWords(numericTotal);
+    const wordsText = isActuallyVoided
+        ? '*** VOIDED PAYMENT — TRANSACTION CANCELLED (NO MONETARY VALUE) ***'
+        : amountInWords || numberToWords(numericTotal);
 
     const methodLower = (paymentMethod || 'cash').toLowerCase();
     const isCash = methodLower === 'cash';
@@ -88,7 +96,7 @@ export default function OfficialReceipt({
     return (
         <div
             id="official-receipt-print-area"
-            className={`w-[290px] max-w-[290px] min-w-[290px] h-auto mx-auto bg-white text-black font-serif text-[8pt] leading-tight select-none p-[6px] ${className}`}
+            className={`relative w-[290px] max-w-[290px] min-w-[290px] h-auto mx-auto bg-white text-black font-serif text-[8pt] leading-tight select-none p-[6px] ${className}`}
             style={{
                 width: '290px',
                 maxWidth: '290px',
@@ -103,6 +111,23 @@ export default function OfficialReceipt({
                 color: '#000000',
             }}
         >
+            {/* VOIDED Stamp Watermark */}
+            {isActuallyVoided && (
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden"
+                >
+                    <div className="transform -rotate-25 select-none border-4 border-dashed border-red-600/80 px-4 py-1.5 text-center rounded-sm bg-white/50 backdrop-blur-[0.5px]">
+                        <div className="text-2xl font-black tracking-widest text-red-600/90 uppercase leading-tight">
+                            VOIDED
+                        </div>
+                        <div className="text-[6.5pt] tracking-wider font-bold text-red-700 uppercase mt-0.5">
+                            Cancelled & Reversed
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Offline Temporary Notice Tag */}
             {isOfflineAcknowledgment && (
                 <div className="border-2 border-amber-600 bg-amber-50 text-amber-950 font-sans font-bold text-[7pt] text-center py-1 mb-1 rounded tracking-tight leading-tight">
@@ -291,19 +316,19 @@ export default function OfficialReceipt({
                 <table className="w-full border-collapse table-fixed text-[7pt]">
                     <thead>
                         <tr>
-                            <th
+                            <th scope="col"
                                 className="w-[44%] border-r border-black border-b border-black p-[2px_2px] text-center font-bold text-[6pt] uppercase leading-[1.1] bg-white"
                                 style={{ width: '44%' }}
                             >
                                 NATURE OF COLLECTION
                             </th>
-                            <th
+                            <th scope="col"
                                 className="w-[27%] border-r border-black border-b border-black p-[2px_2px] text-center font-bold text-[6pt] uppercase leading-[1.1] bg-white"
                                 style={{ width: '27%' }}
                             >
                                 ACCOUNT CODE
                             </th>
-                            <th
+                            <th scope="col"
                                 className="w-[29%] border-b border-black p-[2px_2px] text-center font-bold text-[6pt] uppercase leading-[1.1] bg-white"
                                 style={{ width: '29%' }}
                             >
@@ -412,19 +437,19 @@ export default function OfficialReceipt({
                                 <table className="w-full border-collapse table-fixed text-[6pt]">
                                     <thead>
                                         <tr className="border-b border-black">
-                                            <th
+                                            <th scope="col"
                                                 className="w-[38%] border-r border-black p-[1px_2px] text-center font-bold text-[5pt] leading-none"
                                                 style={{ width: '38%' }}
                                             >
                                                 DRAWER BANK
                                             </th>
-                                            <th
+                                            <th scope="col"
                                                 className="w-[32%] border-r border-black p-[1px_2px] text-center font-bold text-[5pt] leading-none"
                                                 style={{ width: '32%' }}
                                             >
                                                 NUMBER
                                             </th>
-                                            <th
+                                            <th scope="col"
                                                 className="w-[30%] p-[1px_2px] text-center font-bold text-[5pt] leading-none"
                                                 style={{ width: '30%' }}
                                             >

@@ -29,6 +29,7 @@ class ActivityLogController extends Controller
             'logs' => $logs,
             'filters' => $filters,
             'permissions' => [
+                'role' => $userRole->value,
                 'can_view_all' => $userRole === UserRole::HEAD,
                 'can_export' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
                 'can_clear_logs' => false,
@@ -168,7 +169,7 @@ class ActivityLogController extends Controller
             // CSV headers
             fputcsv($file, [
                 'ID', 'User', 'Action', 'Subject Type', 'Subject ID',
-                'Description', 'User Agent', 'Created At',
+                'Description', 'IP Address', 'User Agent', 'Changes (Diff)', 'Created At',
             ]);
 
             // CSV data
@@ -180,7 +181,9 @@ class ActivityLogController extends Controller
                     $log->subject_name ?? 'N/A',
                     $log->subject_id ?? 'N/A',
                     $log->description,
+                    $log->ip_address ?? 'N/A',
                     $log->user_agent,
+                    $log->properties ? json_encode($log->properties) : 'N/A',
                     $log->created_at->format('Y-m-d H:i:s'),
                 ]);
             }
@@ -245,8 +248,9 @@ class ActivityLogController extends Controller
         }
 
         // Search description
-        if ($request->filled('search')) {
-            $query->searchDescription($request->input('search'));
+        $search = $request->input('search');
+        if (is_string($search) && trim($search) !== '') {
+            $query->searchDescription(trim($search));
         }
 
         return $query;
@@ -332,6 +336,8 @@ class ActivityLogController extends Controller
                 'subject_id',
                 'description',
                 'user_agent',
+                'ip_address',
+                'properties',
                 'created_at',
                 'updated_at',
             ])

@@ -33,12 +33,12 @@ export default function About() {
                         >
                             About Us
                         </motion.span>
-                        <motion.h3
+                        <motion.h2
                             variants={item}
                             className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl"
                         >
                             Empowering Local Economies Through Innovation
-                        </motion.h3>
+                        </motion.h2>
                         <motion.p
                             variants={item}
                             className="mt-3 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300"

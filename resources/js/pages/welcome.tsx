@@ -14,26 +14,36 @@ const LandingPage = () => {
         <div className="min-h-screen bg-background font-sans text-foreground selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
             <Head title="MEEDO"></Head>
 
+            {/* Accessible Skip Link */}
+            <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-hidden focus:ring-2 focus:ring-white text-xs font-semibold"
+            >
+                Skip to main content
+            </a>
+
             {/* Header Section */}
             <Header />
 
-            {/* Hero Section */}
-            <HeroBanner />
+            <main id="main-content" tabIndex={-1} className="focus:outline-hidden">
+                {/* Hero Section */}
+                <HeroBanner />
 
-            {/* About Section */}
-            <About />
+                {/* About Section */}
+                <About />
 
-            {/* Featured Stalls Section */}
-            <FeaturedSection />
+                {/* Featured Stalls Section */}
+                <FeaturedSection />
 
-            {/* Services Section */}
-            <Services />
+                {/* Services Section */}
+                <Services />
 
-            {/* FAQ Section */}
-            <FAQ />
+                {/* FAQ Section */}
+                <FAQ />
 
-            {/* CTA Section */}
-            <CallToAction />
+                {/* CTA Section */}
+                <CallToAction />
+            </main>
 
             {/* Footer */}
             <Footer />

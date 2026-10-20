@@ -209,6 +209,17 @@ export default function OfficialReceiptModal({
                                     }
                                     collectionOfficer={receiptCollectorName}
                                     locationName="Municipality of Balingasag, Misamis Oriental"
+                                    isVoided={Boolean(
+                                        selectedReceiptPayment.is_voided ||
+                                            selectedReceiptPayment.payment_status ===
+                                                'voided' ||
+                                            selectedReceiptPayment.status ===
+                                                'voided' ||
+                                            selectedReceiptPayment.voided_at ||
+                                            selectedReceiptPayment.or_number
+                                                ?.toUpperCase()
+                                                .includes('VOID'),
+                                    )}
                                 />
                             </div>
                         </div>

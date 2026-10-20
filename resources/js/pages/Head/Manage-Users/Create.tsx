@@ -149,6 +149,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                 />
                                 <Input
                                     id="first_name"
+                                    autoComplete="given-name"
                                     value={data.first_name}
                                     onChange={(e) =>
                                         handleFieldChange(
@@ -194,6 +195,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                 />
                                 <Input
                                     id="last_name"
+                                    autoComplete="family-name"
                                     value={data.last_name}
                                     onChange={(e) =>
                                         handleFieldChange(
@@ -285,6 +287,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                 <Input
                                     id="email"
                                     type="email"
+                                    autoComplete="email"
                                     value={data.email}
                                     onChange={(e) =>
                                         handleFieldChange(
@@ -375,6 +378,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                 <Input
                                     id="contact_number"
                                     type="tel"
+                                    autoComplete="tel"
                                     maxLength={13}
                                     value={data.contact_number}
                                     onChange={(e) => {

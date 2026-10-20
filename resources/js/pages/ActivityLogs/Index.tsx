@@ -338,6 +338,8 @@ function ActivityLogsIndex() {
                                     <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400">
                                         {permissions.can_view_all
                                             ? 'Comprehensive system audit history, administrative operations, and user events.'
+                                            : permissions.role === 'market_supervisor'
+                                            ? 'Market operations audit trail, stall rental events, and departmental activity.'
                                             : 'Your personal activity history and verified account audit trail.'}
                                     </p>
                                 </div>

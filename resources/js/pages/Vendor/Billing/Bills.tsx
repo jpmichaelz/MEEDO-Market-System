@@ -150,6 +150,8 @@ function RentalBills() {
                                     <Button
                                         variant="ghost"
                                         size="icon"
+                                        aria-label="Back to billing dashboard"
+                                        title="Back to billing dashboard"
                                         className="h-11 w-11 min-h-[44px] min-w-[44px] rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
                                     >
                                         <ArrowLeft className="w-5 h-5" />
@@ -292,12 +294,12 @@ function RentalBills() {
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                            <th className="pb-3">Stall</th>
-                                            <th className="pb-3">Billing Period</th>
-                                            <th className="pb-3">Due Date</th>
-                                            <th className="pb-3">Amount Due</th>
-                                            <th className="pb-3">Status</th>
-                                            <th className="pb-3 text-right">Action</th>
+                                            <th scope="col" className="pb-3">Stall</th>
+                                            <th scope="col" className="pb-3">Billing Period</th>
+                                            <th scope="col" className="pb-3">Due Date</th>
+                                            <th scope="col" className="pb-3">Amount Due</th>
+                                            <th scope="col" className="pb-3">Status</th>
+                                            <th scope="col" className="pb-3 text-right">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -328,6 +330,8 @@ function RentalBills() {
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
+                                                            aria-label={`View bill #${bill.bill_id} details`}
+                                                            title="View Bill Details"
                                                             className="h-10 w-10 min-h-[40px] min-w-[40px] rounded-xl text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950/50 cursor-pointer"
                                                         >
                                                             <Eye className="w-4 h-4" />

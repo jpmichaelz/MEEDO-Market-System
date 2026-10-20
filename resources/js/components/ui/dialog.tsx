@@ -5,14 +5,29 @@ import * as React from "react"
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock"
 import { cn } from "@/lib/utils"
 
+const DialogFocusContext = React.createContext<{
+  triggerRef: React.MutableRefObject<HTMLElement | null>;
+}>({ triggerRef: { current: null } });
+
 function Dialog({
   open,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   // Apply custom scroll lock to prevent horizontal shifting
   useBodyScrollLock(open || false)
+  const triggerRef = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    if (open) {
+      triggerRef.current = (document.activeElement as HTMLElement) || null;
+    }
+  }, [open]);
   
-  return <DialogPrimitive.Root data-slot="dialog" open={open} {...props} />
+  return (
+    <DialogFocusContext.Provider value={{ triggerRef }}>
+      <DialogPrimitive.Root data-slot="dialog" open={open} {...props} />
+    </DialogFocusContext.Provider>
+  )
 }
 
 function DialogTrigger({
@@ -53,10 +68,21 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const { triggerRef } = React.useContext(DialogFocusContext);
+
+  const handleCloseAutoFocus = (event: Event) => {
+    onCloseAutoFocus?.(event);
+    if (!event.defaultPrevented && triggerRef.current && typeof triggerRef.current.focus === "function") {
+      event.preventDefault();
+      triggerRef.current.focus();
+    }
+  };
+
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -66,6 +92,7 @@ function DialogContent({
           "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 contain:layout contain:paint",
           className
         )}
+        onCloseAutoFocus={handleCloseAutoFocus}
         {...props}
       >
         {children}

@@ -321,7 +321,7 @@ export default function RentalApplicationTable({
                                                                                     application.rejection_reason
                                                                                 }
                                                                             </p>
-                                                                            <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+                                                                            <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-600 dark:text-slate-300 font-mono font-medium">
                                                                                 Application
                                                                                 #
                                                                                 {
@@ -382,6 +382,7 @@ export default function RentalApplicationTable({
                                     <TableCell className="px-3 py-3 text-center align-middle">
                                         <div className="flex justify-center">
                                             <Switch
+                                                aria-label={`Toggle approval status for application #${application.applicationNumber || application.id}`}
                                                 checked={
                                                     application.status ===
                                                     'approved'
@@ -406,6 +407,8 @@ export default function RentalApplicationTable({
                                         <Button
                                             variant="ghost"
                                             size="icon"
+                                            aria-label={`View details for application ${application.applicationNumber || application.id}`}
+                                            title="View Application Details"
                                             className="h-7 w-7 rounded-full text-blue-600 hover:bg-blue-100 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-900 dark:hover:text-blue-300"
                                             onClick={() =>
                                                 onViewDetails(application)
@@ -418,6 +421,8 @@ export default function RentalApplicationTable({
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
+                                                aria-label={`Cancel application ${application.applicationNumber || application.id}`}
+                                                title="Cancel Application"
                                                 className="h-7 w-7 rounded-full text-red-600 hover:bg-red-100 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-900 dark:hover:text-red-300"
                                                 onClick={() =>
                                                     onDeleteApplication(
@@ -591,7 +596,7 @@ export default function RentalApplicationTable({
                                                                             application.rejection_reason
                                                                         }
                                                                     </p>
-                                                                    <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+                                                                    <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-600 dark:text-slate-300 font-mono font-medium">
                                                                         Application
                                                                         #
                                                                         {
@@ -616,16 +621,19 @@ export default function RentalApplicationTable({
                             {/* Integrated Rate & Submission Date Strip */}
                             <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 text-xs">
                                 <div className="flex items-baseline gap-1.5">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                                         Rent
                                     </span>
-                                    <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 text-sm sm:text-base">
-                                        ₱{application.monthlyRent.toLocaleString()}
+                                    <span className="font-mono font-black text-emerald-700 dark:text-emerald-300 text-sm sm:text-base">
+                                        ₱
+                                        {application.monthlyRent.toLocaleString()}
                                     </span>
-                                    <span className="text-[10px] font-medium text-slate-400">/mo</span>
+                                    <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                                        /mo
+                                    </span>
                                 </div>
-                                <div className="flex items-center gap-1 text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">
-                                    <Calendar className="h-3 w-3 text-slate-400 shrink-0" />
+                                <div className="flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 shrink-0">
+                                    <Calendar className="h-3 w-3 text-slate-600 dark:text-slate-300 shrink-0" />
                                     <span>{application.applicationDate}</span>
                                 </div>
                             </div>
@@ -664,6 +672,7 @@ export default function RentalApplicationTable({
                                     {showApprovalToggle && (
                                         <div className="flex items-center gap-1.5 pl-1 shrink-0">
                                             <Switch
+                                                aria-label={`Toggle approval status for application #${application.applicationNumber || application.id}`}
                                                 checked={
                                                     application.status ===
                                                     'approved'

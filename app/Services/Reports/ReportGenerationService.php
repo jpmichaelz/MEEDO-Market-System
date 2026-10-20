@@ -52,7 +52,7 @@ class ReportGenerationService
                 'amount' => (float) $payment->amount,
                 'payment_method' => ucfirst($payment->payment_method ?? 'cash'),
                 'collector_name' => $collector ? $collector->first_name.' '.$collector->last_name : ($payment->recordedBy?->username ?? 'Cashier'),
-                'time' => $payment->created_at->format('h:i A'),
+                'time' => $payment->created_at ? $payment->created_at->timezone('Asia/Manila')->format('h:i A') : 'N/A',
             ];
         })->toArray();
 
@@ -114,9 +114,9 @@ class ReportGenerationService
         $bills = $billsQuery->get();
 
         $totalBilled = (float) $bills->sum('amount_due');
-        $totalCollected = (float) $payments->sum('amount');
-        $totalOutstanding = max(0.0, $totalBilled - (float) $bills->sum('amount_paid'));
-        $collectionEfficiency = $totalBilled > 0 ? round(($totalCollected / $totalBilled) * 100, 1) : 100.0;
+        $totalCollected = (float) $bills->sum('amount_paid');
+        $totalOutstanding = max(0.0, (float) $bills->sum(fn ($b) => max(0.0, (float) $b->amount_due - (float) $b->amount_paid)));
+        $collectionEfficiency = $totalBilled > 0 ? round(($totalCollected / $totalBilled) * 100, 1) : 0.0;
 
         $rows = $payments->map(function ($payment, $index) {
             $rental = $payment->rental;
@@ -187,7 +187,11 @@ class ReportGenerationService
             $oldestDue = $bills->min('due_date');
             $daysOverdue = $oldestDue ? (int) Carbon::parse($oldestDue)->diffInDays(now()) : 0;
 
-            $agingCategory = $daysOverdue > 90 ? '90+ Days (Critical)' : ($daysOverdue > 60 ? '60-90 Days' : '30-60 Days');
+            $agingCategory = $daysOverdue > 90
+                ? '90+ Days (Critical)'
+                : ($daysOverdue > 60
+                    ? '61-90 Days'
+                    : ($daysOverdue > 30 ? '31-60 Days' : '1-30 Days'));
 
             $rows[] = [
                 'item_no' => $index++,

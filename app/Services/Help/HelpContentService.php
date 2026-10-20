@@ -46,7 +46,7 @@ class HelpContentService
             'steps' => [
                 [
                     'title' => '1. Submit your Letter of Intent (LOI)',
-                    'body' => 'Go to Letter of Intent and upload your LOI (PDF, JPG, or PNG, max 5MB). You can also generate a digital LOI file from the page. Until this is approved, your account stays pending and you cannot rent a stall.',
+                    'body' => 'Go to Letter of Intent and upload your signed LOI (JPG or PNG only, maximum 5MB). You can also generate an official digital LOI file from the page. Until this is approved, your account stays pending and you cannot rent a stall.',
                 ],
                 [
                     'title' => '2. Wait for Market Supervisor approval',
@@ -54,23 +54,25 @@ class HelpContentService
                 ],
                 [
                     'title' => '3. Apply for a stall',
-                    'body' => 'Open Rental Application from your dashboard (Apply for Stall). Complete the 4 steps: your details → pick an available stall on the map → review → submit. The stall becomes reserved while your application is pending.',
+                    'body' => 'Open Rental Application from your dashboard (Apply for Stall). Complete the 3-step wizard: 1. Your details → 2. Select an available stall on the map → 3. Review and submit. The stall becomes reserved while your application is pending review.',
                 ],
                 [
-                    'title' => '4. After approval — My Stall & first bill',
-                    'body' => 'When approved, the stall shows under My Stall and a first rent bill is created. Show your vendor QR code when paying at the Revenue Clerk Collector office.',
+                    'title' => '4. After approval — ₱5,000 security deposit & first bill',
+                    'body' => 'When your application is approved, a standard ₱5,000 security deposit is required within 30 days before taking full occupancy of the stall. Once the deposit is paid at the Revenue Clerk Collector office, your stall is officially active under My Stall and your first rent bill is issued.',
                 ],
                 [
                     'title' => '5. Track bills and payments',
-                    'body' => 'Use your dashboard balance/overdue cards or Payment History. You cannot record payments yourself — pay in person (Cash, GCash, Bank Transfer, or Check) through the Revenue Clerk.',
+                    'body' => 'Use your dashboard balance/overdue cards or Payment History. You cannot record payments yourself — pay in person (Cash or GCash) through the Revenue Clerk.',
                 ],
             ],
             'reminders' => [
                 'You must be LOI-approved before applying for a stall.',
+                'LOI upload files must strictly be in JPG or PNG format only (max 5MB).',
+                'The stall rental application wizard consists of 3 steps.',
+                'A statutory ₱5,000 security deposit is required upon approval before stall handover.',
                 'Only available (green) stalls can be selected on the map.',
                 'Payments are recorded by the Revenue Clerk — not online in this system.',
                 'Watch the notification bell for approval or rejection updates.',
-                'Rental Application and Payment History are reached from the dashboard if they are not in the sidebar.',
             ],
             'statuses' => [
                 ['group' => 'Your account', 'label' => 'Pending', 'meaning' => 'LOI not yet approved — submit or wait for review.'],
@@ -93,6 +95,10 @@ class HelpContentService
                 [
                     'question' => 'How do I pay my rent?',
                     'answer' => 'Go to the Revenue Clerk Collector office with your amount due. Bring or show your vendor QR code from My Stall so they can find your account quickly. Payment methods: Cash, GCash, Bank Transfer, or Check.',
+                ],
+                [
+                    'question' => 'How much is the required security deposit?',
+                    'answer' => 'Approved vendors must pay a standard ₱5,000 security deposit at the Revenue Clerk Collector office within 30 days of application approval. This deposit is held as an accountable bond and protects your lease agreement before you occupy the stall.',
                 ],
                 [
                     'question' => 'Why do I already have a bill right after approval?',
@@ -146,8 +152,8 @@ class HelpContentService
                     'body' => 'From Manage Vendors, export the Excel/CSV template, fill rows, Import to validate, then Confirm. Walk-ins are created as approved and can skip LOI. Review failed rows in the result dialog before confirming.',
                 ],
                 [
-                    'title' => '5. Reports & payment history',
-                    'body' => 'Reports & Analytics shows live Payments and Occupancy tabs (filters, charts, export/print). Payments History is read-only — recording collections is done by the Revenue Clerk Collector.',
+                    'title' => '5. Reports & Payment Ledgers',
+                    'body' => 'Reports & Analytics provides the Analytics & Performance tab and Reports Generator tab (filters, charts, export/print). Payment Ledgers shows live vendor accounts and stall lease ledgers — recording collections is performed by the Revenue Clerk Collector.',
                 ],
             ],
             'reminders' => [
@@ -192,8 +198,8 @@ class HelpContentService
                 ['label' => 'Manage Vendors', 'href' => '/market-supervisor/manage-vendors', 'description' => 'LOI approve/reject and walk-in import'],
                 ['label' => 'Rental Applications', 'href' => '/market-supervisor/rental-applications', 'description' => 'Approve or reject stall applications'],
                 ['label' => 'Stall Maps', 'href' => '/market-supervisor/stall-mapping', 'description' => 'SVG map, rates, and statuses'],
-                ['label' => 'Reports & Analytics', 'href' => '/market-supervisor/payment-reports', 'description' => 'Payments and occupancy reports'],
-                ['label' => 'Payments History', 'href' => '/market-supervisor/manage-payments', 'description' => 'Read-only payment records'],
+                ['label' => 'Reports & Analytics', 'href' => '/market-supervisor/payment-reports', 'description' => 'Analytics & Performance and Reports Generator'],
+                ['label' => 'Payment Ledgers', 'href' => '/market-supervisor/manage-payments', 'description' => 'Read-only vendor payment ledgers'],
             ],
         ];
     }
@@ -220,7 +226,7 @@ class HelpContentService
                 ],
                 [
                     'title' => '3. Record the payment',
-                    'body' => 'Enter amount (cannot exceed remaining balance or maximum limit), method (Cash, GCash), date, and optional notes/reference. Full payment marks the bill Paid; underpayment marks Partial.',
+                    'body' => 'Enter the amount received. The transaction amount is strictly capped at the outstanding balance owed or the maximum single transaction limit (₱100,000.00). Select payment method (Cash or GCash), confirm the date, and issue the official receipt.',
                 ],
                 [
                     'title' => '4. Partial payments & surplus',
@@ -228,7 +234,7 @@ class HelpContentService
                 ],
                 [
                     'title' => '5. Review history & voiding errors',
-                    'body' => 'Payments History shows completed records. If an error was made during collection, you can void the payment with a mandatory justification reason to reverse the balance.',
+                    'body' => 'Payments can be voided from Payments History (open the vendor\'s dedicated stall ledger and click Void on the receipt row) or from Payment Transaction (under the receipt actions). Voiding requires a mandatory justification reason and immediately reverses the balance.',
                 ],
             ],
             'reminders' => [
@@ -256,8 +262,8 @@ class HelpContentService
                     'answer' => 'Yes. Enter the amount received. The bill becomes Partial and the remaining balance stays on the account for the next collection.',
                 ],
                 [
-                    'question' => 'I recorded the wrong amount. Can I edit or void it?',
-                    'answer' => 'Payments cannot be edited directly, but you can Void a transaction from Payment Transaction or Payments History by providing a clear, required void reason. This reverses the payment and restores the vendor\'s balance.',
+                    'question' => 'Where are payment voids performed and is there a limit?',
+                    'answer' => 'You can void an erroneous payment directly in Payments History by opening the vendor’s stall ledger and clicking Void on the receipt record, or from Payment Transaction. A mandatory audit reason must be entered. The receipt is stamped VOIDED, and the allocated amount is immediately restored to the vendor\'s balance. Transaction collections are capped at the remaining balance or maximum single limit of ₱100,000.00.',
                 ],
                 [
                     'question' => 'What payment methods are allowed?',

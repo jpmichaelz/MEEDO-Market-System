@@ -46,7 +46,7 @@ export class ApiHandler {
                         'Your session has expired. Please refresh the page and try again.';
                 } else if (error.response?.status === 419) {
                     errorMessage =
-                        'Session expired (CSRF mismatch). Please refresh the page and try again.';
+                        'Your security token expired. Please refresh the page and try submitting again.';
                 } else if (error.response?.status === 422) {
                     const validationErrors = error.response.data?.errors;
                     if (validationErrors && typeof validationErrors === 'object') {

@@ -460,6 +460,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                         } ${pillClass}`}
                                     >
                                         <Switch
+                                            aria-label={`Toggle approval status for ${vendor.first_name} ${vendor.last_name}`}
                                             checked={isApproved}
                                             disabled={isDisabled}
                                             onCheckedChange={(

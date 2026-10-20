@@ -235,8 +235,8 @@ test('OfficialReceiptService::getNextOrNumber skips voided payment and returns t
         'voided_by' => $this->rcc->user_id,
     ]);
 
-    // Now latest non-voided payment is #5019981 B, so next OR rolls back to 5019982 B!
-    expect(OfficialReceiptService::getNextOrNumber())->toBe('5019982 B');
+    // Once voided, Accountable Form 51 numbers must never be reused; next OR must advance to 5019983 B
+    expect(OfficialReceiptService::getNextOrNumber())->toBe('5019983 B');
 });
 
 test('RecordRentalPayment can reuse a voided OR number', function () {
@@ -431,12 +431,12 @@ test('next-or-number endpoint returns the voided OR when it is the next availabl
         'voided_by' => $this->rcc->user_id,
     ]);
 
-    // 3. Endpoint should return 5019982 B (not 5019983 B)
+    // 3. Endpoint should return 5019983 B (preventing reuse of voided 5019982 B)
     $response = $this->actingAs($this->rcc)
         ->getJson('/rcc/payment-transaction/next-or-number');
 
     $response->assertOk()
         ->assertJson([
-            'next_or_number' => '5019982 B',
+            'next_or_number' => '5019983 B',
         ]);
 });

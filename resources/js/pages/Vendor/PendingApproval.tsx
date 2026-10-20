@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import {
+    AlertCircle,
     Check,
     CheckCircle2,
     Clock,
@@ -62,6 +63,17 @@ export default function PendingApproval({
     const [isUploading, setIsUploading] = useState(false);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [showFullPreview, setShowFullPreview] = useState(false);
+    const previewOpenerRef = useRef<HTMLElement | null>(null);
+
+    useEffect(() => {
+        if (showFullPreview) {
+            previewOpenerRef.current = (document.activeElement as HTMLElement) || null;
+        } else if (previewOpenerRef.current) {
+            previewOpenerRef.current.focus?.();
+            previewOpenerRef.current = null;
+        }
+    }, [showFullPreview]);
+
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Optimized background polling to detect approval in near real-time
@@ -531,6 +543,12 @@ export default function PendingApproval({
                                         Codes
                                     </li>
                                 </ul>
+                                <div className="mt-3 pt-3 border-t border-slate-200/90 text-xs text-amber-800 bg-amber-50/80 p-3 rounded-xl flex items-start gap-2.5">
+                                    <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                                    <span>
+                                        <strong>Deposit Notice:</strong> After your rental application is approved, a refundable <strong>security deposit equivalent to 1 month rent</strong> (e.g. ₱5,000 depending on your assigned stall's monthly rate) is required at the Revenue Collector office to finalize your contract and receive keys.
+                                    </span>
+                                </div>
                             </div>
 
                             {/* Offline Fallback Callout */}

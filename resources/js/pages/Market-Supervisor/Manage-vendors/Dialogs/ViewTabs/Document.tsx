@@ -314,6 +314,7 @@ export const DocumentTab = React.memo(function DocumentTab({
                     <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-900/60 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 w-full sm:w-auto">
                             <Switch
+                                aria-label="Approve vendor registration"
                                 checked={approvalStatus === 'approved'}
                                 onCheckedChange={handleApproveToggle}
                                 disabled={isProcessing || approvalStatus === 'approved'}

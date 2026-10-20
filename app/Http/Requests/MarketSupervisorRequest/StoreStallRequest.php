@@ -49,7 +49,7 @@ class StoreStallRequest extends FormRequest
             ],
             'title' => 'nullable|string|max:150',
             'status' => 'required|in:available,occupied,reserved,maintenance',
-            'rental_rate' => 'required|numeric|min:0',
+            'rental_rate' => 'required|numeric|min:0.01',
             'establishment' => 'required|exists:establishments,name',
             'svg_cell_id' => 'required|string|max:255',
             'section_id' => 'required_if:establishment,public_market|nullable|exists:sections,section_id',
@@ -64,6 +64,7 @@ class StoreStallRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'rental_rate.min' => 'Monthly rental rate must be at least ₱0.01.',
             'establishment.exists' => 'The selected establishment is invalid.',
             'section_id.required_if' => 'Section is required when establishment is public market.',
         ];

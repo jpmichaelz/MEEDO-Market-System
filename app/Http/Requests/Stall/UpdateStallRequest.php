@@ -68,7 +68,7 @@ class UpdateStallRequest extends FormRequest
                 'required',
                 'numeric',
                 'decimal:0,2',
-                'min:0',
+                'min:0.01',
                 'max:999999.99',
             ],
             'establishment' => [
@@ -95,6 +95,7 @@ class UpdateStallRequest extends FormRequest
         return [
             'stall_number.regex' => 'Stall number must only contain uppercase letters, numbers, hyphens, and underscores.',
             'stall_number.unique' => 'This stall number is already in use.',
+            'rental_rate.min' => 'Monthly rental rate must be at least ₱0.01.',
             'rental_rate.decimal' => 'Rental rate must have at most 2 decimal places.',
             'rental_rate.max' => 'Rental rate cannot exceed 999,999.99.',
             'establishment.in' => 'Invalid establishment type selected.',

@@ -26,12 +26,15 @@ class RentBillController extends Controller
             $query->where('status', $request->status);
         }
 
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->whereHas('rental.vendor', function ($q) use ($search) {
-                $q->where('first_name', 'like', "%$search%")
-                    ->orWhere('last_name', 'like', "%$search%");
-            })->orWhere('bill_number', 'like', "%$search%");
+        $search = $request->input('search');
+        if (is_string($search) && trim($search) !== '') {
+            $search = trim($search);
+            $query->where(function ($sub) use ($search) {
+                $sub->whereHas('rental.vendor', function ($q) use ($search) {
+                    $q->where('first_name', 'like', "%$search%")
+                        ->orWhere('last_name', 'like', "%$search%");
+                })->orWhere('bill_number', 'like', "%$search%");
+            });
         }
 
         $bills = $query->orderBy('due_date', 'desc')->paginate(20);

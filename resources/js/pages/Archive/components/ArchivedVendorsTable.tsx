@@ -70,6 +70,7 @@ export function ArchivedVendorsTable({
         useState<ArchivedVendor | null>(null);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [deleteConfirmationText, setDeleteConfirmationText] = useState('');
 
     // Instant in-memory filtering
     const filteredVendors = useMemo(() => {
@@ -511,6 +512,23 @@ export function ArchivedVendorsTable({
                                 This will permanently erase the vendor, all their lease records, applications, and attached payment records from the database. This action <strong>cannot be undone</strong>.
                             </p>
                         </div>
+
+                        <div className="space-y-1.5 pt-1">
+                            <label
+                                htmlFor="delete-confirm-input"
+                                className="block font-semibold text-slate-700 dark:text-slate-300"
+                            >
+                                Type <span className="font-mono text-rose-600 font-bold">DELETE</span> to confirm:
+                            </label>
+                            <Input
+                                id="delete-confirm-input"
+                                type="text"
+                                value={deleteConfirmationText}
+                                onChange={(e) => setDeleteConfirmationText(e.target.value)}
+                                placeholder="DELETE"
+                                className="h-8 text-xs font-mono border-rose-300 dark:border-rose-800 focus-visible:ring-rose-500/20"
+                            />
+                        </div>
                     </div>
 
                     <div className="flex items-center justify-end gap-2 px-5 py-3 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-200/80 dark:border-slate-800">
@@ -519,17 +537,23 @@ export function ArchivedVendorsTable({
                             variant="outline"
                             size="sm"
                             disabled={isDeleting}
-                            onClick={() => setIsDeleteOpen(false)}
-                            className="h-8 text-xs font-semibold"
+                            onClick={() => {
+                                setIsDeleteOpen(false);
+                                setDeleteConfirmationText('');
+                            }}
+                            className="h-8 text-xs font-semibold cursor-pointer"
                         >
                             Cancel
                         </Button>
                         <Button
                             type="button"
                             size="sm"
-                            disabled={isDeleting}
-                            onClick={handleConfirmPermanentDelete}
-                            className="h-8 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white"
+                            disabled={isDeleting || deleteConfirmationText.trim() !== 'DELETE'}
+                            onClick={() => {
+                                handleConfirmPermanentDelete();
+                                setDeleteConfirmationText('');
+                            }}
+                            className="h-8 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             {isDeleting ? (
                                 <span className="flex items-center gap-1.5">

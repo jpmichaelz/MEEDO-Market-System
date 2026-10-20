@@ -250,22 +250,15 @@ export default function Login({
                             {/* Right column - Login form */}
                             <div className="flex flex-1 flex-col justify-center pl-0 lg:pl-6 pt-0 lg:pt-0 animate-in fade-in duration-200">
                                 <div className="space-y-3 sm:space-y-4">
-                                    {/* Mobile-Only Header */}
+                                    {/* Mobile-Only Logo */}
                                     <div className="flex flex-col items-center text-center mb-2 lg:hidden">
                                         <div className="mb-2">
                                             <SystemLogo />
                                         </div>
-                                        <h1 className="text-lg sm:text-xl font-semibold text-slate-900">
-                                            Log in to your account
-                                        </h1>
-                                        <p className="text-xs text-slate-500">
-                                            Use your username and password to
-                                            access the system.
-                                        </p>
                                     </div>
 
-                                    {/* Desktop Header (Original untouched) */}
-                                    <div className="hidden lg:block space-y-1 animate-in fade-in duration-150">
+                                    {/* Unified Responsive Form Header */}
+                                    <div className="text-center lg:text-left space-y-1 animate-in fade-in duration-150">
                                         <h1 className="text-lg sm:text-xl font-semibold text-slate-900">
                                             Log in to your account
                                         </h1>
@@ -302,11 +295,14 @@ export default function Login({
                                                         autoCapitalize="none"
                                                         autoCorrect="off"
                                                         spellCheck={false}
+                                                        aria-invalid={!!errors.username}
+                                                        aria-describedby={errors.username ? 'username-error' : undefined}
                                                         placeholder="Enter your username"
                                                         className="pl-10 h-12 lg:h-11 text-base"
                                                     />
                                                 </div>
                                                 <InputError
+                                                    id="username-error"
                                                     message={errors.username}
                                                 />
                                             </div>
@@ -330,6 +326,8 @@ export default function Login({
                                                         name="password"
                                                         required
                                                         autoComplete="current-password"
+                                                        aria-invalid={!!errors.password}
+                                                        aria-describedby={errors.password ? 'password-error' : undefined}
                                                         placeholder="Password"
                                                         className="pl-10 pr-11 lg:pr-10 text-black h-12 lg:h-11 text-base"
                                                     />
@@ -345,7 +343,7 @@ export default function Login({
                                                                 ? 'Hide password'
                                                                 : 'Show password'
                                                         }
-                                                        className="absolute right-1 lg:right-3 top-1/2 -translate-y-1/2 h-10 w-10 lg:h-auto lg:w-auto flex items-center justify-center text-gray-500 hover:text-gray-700 focus:outline-none cursor-pointer"
+                                                        className="absolute right-1 lg:right-3 top-1/2 -translate-y-1/2 h-10 w-10 lg:h-auto lg:w-auto flex items-center justify-center text-gray-500 hover:text-gray-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 rounded-md cursor-pointer"
                                                     >
                                                         {showPassword ? (
                                                             <EyeOff className="h-4 w-4" />
@@ -355,6 +353,7 @@ export default function Login({
                                                     </button>
                                                 </div>
                                                 <InputError
+                                                    id="password-error"
                                                     message={errors.password}
                                                 />
                                             </div>

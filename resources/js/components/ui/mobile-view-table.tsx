@@ -189,6 +189,7 @@ export function MobileViewTable<T extends object = any>({
                                         return (
                                             <Button
                                                 key={action.key}
+                                                aria-label={action.label || action.key}
                                                 variant={action.variant || 'ghost'}
                                                 size="icon"
                                                 className={`h-7 w-7 ${action.className || ''}`}
@@ -233,6 +234,7 @@ export function MobileViewTable<T extends object = any>({
                                                     </span>
                                                     {statusField.type === 'switch' ? (
                                                         <Switch
+                                                            aria-label={`${statusField.label} for ${itemName}`}
                                                             checked={value === true || value === 'approved'}
                                                             disabled={statusField.isDisabled ? statusField.isDisabled(item) : false}
                                                             onCheckedChange={(checked: boolean) => {

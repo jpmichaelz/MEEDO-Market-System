@@ -159,11 +159,19 @@ export default function PolicyPage() {
         <div className="flex min-h-screen flex-col justify-between bg-slate-50/70 font-sans text-slate-800 selection:bg-blue-100 selection:text-blue-900">
             <Head title="Market Policies - MEEDO Public Market" />
 
+            {/* Skip Link */}
+            <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-hidden focus:ring-2 focus:ring-white text-xs font-semibold"
+            >
+                Skip to main content
+            </a>
+
             {/* Header */}
             <Header />
 
             {/* Main Content */}
-            <main className="flex-1 pt-16 md:pt-20">
+            <main id="main-content" tabIndex={-1} className="flex-1 pt-16 md:pt-20 focus:outline-hidden">
                 {/* Hero Header */}
                 <section className="border-b border-slate-200/80 bg-white py-10 sm:py-14">
                     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -259,6 +267,11 @@ export default function PolicyPage() {
                                 </div>
                             </div>
                         </motion.div>
+
+                        {/* Accessible Section Heading */}
+                        <h2 className="sr-only">
+                            Late Payment Consequences and Escalation
+                        </h2>
 
                         {/* Interactive Cards Grid with Spring Scale-Up & Glow */}
                         <motion.div
@@ -377,7 +390,7 @@ export default function PolicyPage() {
                 </section>
 
                 {/* Additional Guidelines with Smooth Hover Scale */}
-                <section className="border-t border-slate-200/80 bg-white py-12">
+                <section id="general" className="scroll-mt-20 border-t border-slate-200/80 bg-white py-12">
                     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                         <div className="mb-8 text-center">
                             <h2 className="text-xs font-bold uppercase tracking-widest text-blue-600">
@@ -424,7 +437,7 @@ export default function PolicyPage() {
                 </section>
 
                 {/* Assistance Note */}
-                <section className="bg-slate-50/80 pb-16 pt-6">
+                <section id="appeals" className="scroll-mt-20 bg-slate-50/80 pb-16 pt-6">
                     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                         <motion.div
                             whileHover={{ scale: 1.01 }}
@@ -436,9 +449,9 @@ export default function PolicyPage() {
                                     <Info className="h-5 w-5" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-bold text-slate-900">
+                                    <h2 className="text-sm font-bold text-slate-900">
                                         Need Help with Your Payments?
-                                    </h4>
+                                    </h2>
                                     <p className="mt-0.5 text-xs leading-relaxed text-slate-600 max-w-2xl">
                                         If you know you will be late paying your
                                         rent, visit the MEEDO Revenue Office

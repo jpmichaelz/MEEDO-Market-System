@@ -215,25 +215,25 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
                         <table className="w-full min-w-[550px] table-fixed">
                             <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
                                 <tr>
-                                    <th
+                                    <th scope="col"
                                         className="text-left px-2.5 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase"
                                         style={{ width: '25%' }}
                                     >
                                         Action
                                     </th>
-                                    <th
+                                    <th scope="col"
                                         className="text-left px-2.5 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase"
                                         style={{ width: '15%' }}
                                     >
                                         Date
                                     </th>
-                                    <th
+                                    <th scope="col"
                                         className="text-left px-2.5 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase"
                                         style={{ width: '20%' }}
                                     >
                                         User
                                     </th>
-                                    <th
+                                    <th scope="col"
                                         className="text-left px-2.5 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase"
                                         style={{ width: '40%' }}
                                     >

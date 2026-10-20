@@ -122,7 +122,7 @@ export default function Footer() {
                     </div>
 
                     {/* Contact & Hours Column */}
-                    <div className="lg:col-span-3">
+                    <div id="contact" className="scroll-mt-20 lg:col-span-3">
                         <h4 className="mb-2.5 sm:mb-3 text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-slate-200">
                             MEEDO Head Office
                         </h4>

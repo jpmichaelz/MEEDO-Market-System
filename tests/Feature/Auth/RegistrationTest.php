@@ -28,8 +28,8 @@ test('new users can register', function () {
         'last_name' => 'User',
         'address' => 'Barangay Test, Test City, Test Province, Region X',
         'contact_number' => '09123456789',
-        'password' => 'password',
-        'password_confirmation' => 'password',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
         'birthdate' => '1995-05-15',
         'sex' => 'male',
         'occupation' => 'Vendor',
@@ -90,8 +90,8 @@ test('registration requires a unique username', function () {
         'last_name' => 'User',
         'address' => 'Test Address',
         'contact_number' => '09123456789',
-        'password' => 'password',
-        'password_confirmation' => 'password',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
         'birthdate' => '1995-05-15',
         'sex' => 'male',
         'occupation' => 'Vendor',
@@ -108,12 +108,48 @@ test('registration requires password confirmation to match', function () {
         'last_name' => 'User',
         'address' => 'Test Address',
         'contact_number' => '09123456789',
-        'password' => 'password',
-        'password_confirmation' => 'different-password',
+        'password' => 'Password123!',
+        'password_confirmation' => 'DifferentPassword123!',
         'birthdate' => '1995-05-15',
         'sex' => 'male',
         'occupation' => 'Vendor',
     ]);
 
     $response->assertSessionHasErrors('password');
+});
+
+test('registration enforces password symbols requirement', function () {
+    $response = $this->post(route('register.store'), [
+        'username' => 'testuser',
+        'email' => 'test@example.com',
+        'first_name' => 'Test',
+        'last_name' => 'User',
+        'address' => 'Test Address',
+        'contact_number' => '09123456789',
+        'password' => 'Password12345',
+        'password_confirmation' => 'Password12345',
+        'birthdate' => '1995-05-15',
+        'sex' => 'male',
+        'occupation' => 'Vendor',
+    ]);
+
+    $response->assertSessionHasErrors('password');
+});
+
+test('registration enforces valid Philippine contact number format', function () {
+    $response = $this->post(route('register.store'), [
+        'username' => 'testuser',
+        'email' => 'test@example.com',
+        'first_name' => 'Test',
+        'last_name' => 'User',
+        'address' => 'Test Address',
+        'contact_number' => '08123456789', // Invalid prefix
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+        'birthdate' => '1995-05-15',
+        'sex' => 'male',
+        'occupation' => 'Vendor',
+    ]);
+
+    $response->assertSessionHasErrors('contact_number');
 });

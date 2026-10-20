@@ -188,6 +188,11 @@ export default function RecordPaymentsIndex({
                     setSelectedVendor(null);
                 }
 
+                if (paymentsList.length === 0) {
+                    toast.warning('No active rentals or pending payments found for this vendor.');
+                    return;
+                }
+
                 // If a specific stall was targeted from scanning, open that payment immediately!
                 if (targetRentalId || targetStall) {
                     const match = paymentsList.find(
@@ -198,6 +203,10 @@ export default function RecordPaymentsIndex({
                     );
                     if (match) {
                         handleRecordPayment(match, paymentsList);
+                    } else {
+                        toast.info(
+                            `Stall ${targetStall || ''} was not found in active bills. Showing all available records.`,
+                        );
                     }
                 } else if (isSingleStall && paymentsList[0]) {
                     // If vendor only has one stall, open the process modal immediately!

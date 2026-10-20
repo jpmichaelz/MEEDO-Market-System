@@ -211,6 +211,26 @@ export default function FeatureStall() {
         }
     };
 
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (!containerRef.current) return;
+        if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            containerRef.current.scrollBy({ left: 200, behavior: 'smooth' });
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            containerRef.current.scrollBy({ left: -200, behavior: 'smooth' });
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            containerRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            containerRef.current.scrollTo({
+                left: containerRef.current.scrollWidth,
+                behavior: 'smooth',
+            });
+        }
+    };
+
     return (
         <section className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-[#0E131F] py-8 sm:py-14 lg:py-16 backdrop-blur-sm overflow-hidden transition-colors duration-300">
             {/* Background Pattern */}
@@ -245,6 +265,16 @@ export default function FeatureStall() {
             <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
                 <div
                     ref={containerRef}
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Featured market sections and stall categories. Use left and right arrow keys to scroll."
+                    onKeyDown={handleKeyDown}
+                    onFocus={() => {
+                        isInteractingRef.current = true;
+                    }}
+                    onBlur={() => {
+                        isInteractingRef.current = false;
+                    }}
                     onPointerDown={handlePointerDown}
                     onPointerMove={handlePointerMove}
                     onPointerUp={handlePointerUp}
@@ -252,7 +282,7 @@ export default function FeatureStall() {
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                     onScroll={handleScroll}
-                    className={`flex w-full overflow-x-auto no-scrollbar select-none touch-pan-x py-1.5 sm:py-2 ${
+                    className={`flex w-full overflow-x-auto no-scrollbar select-none touch-pan-x py-1.5 sm:py-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xl ${
                         isDragging ? 'cursor-grabbing' : 'cursor-grab'
                     }`}
                     style={{

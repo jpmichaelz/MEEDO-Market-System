@@ -50,7 +50,7 @@ class BulkAssignStallsRequest extends FormRequest
             'cells.*.svg_cell_id' => ['required', 'string', 'max:255'],
             'cells.*.stall_number' => ['required', 'string', 'max:200'],
             'section_id' => ['nullable', 'integer', 'required_if:establishment,public_market', 'exists:sections,section_id'],
-            'rental_rate' => ['required', 'numeric', 'min:0'],
+            'rental_rate' => ['required', 'numeric', 'min:0.01'],
             'status' => ['sometimes', 'string', 'in:available,maintenance'],
         ];
     }
@@ -66,6 +66,7 @@ class BulkAssignStallsRequest extends FormRequest
             'section_id.required_if' => 'A section is required when assigning stalls in the Public Market.',
             'section_id.exists' => 'The selected section does not exist.',
             'rental_rate.required' => 'A rental rate must be specified.',
+            'rental_rate.min' => 'Monthly rental rate must be at least ₱0.01.',
         ];
     }
 }

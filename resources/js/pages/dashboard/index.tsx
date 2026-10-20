@@ -257,16 +257,16 @@ export default function Dashboard() {
                                 <table className="w-full">
                                     <thead>
                                         <tr className="border-b">
-                                            <th className="py-2 text-left text-sm font-medium text-gray-600">
+                                            <th scope="col" className="py-2 text-left text-sm font-medium text-gray-600">
                                                 Applicant
                                             </th>
-                                            <th className="py-2 text-left text-sm font-medium text-gray-600">
+                                            <th scope="col" className="py-2 text-left text-sm font-medium text-gray-600">
                                                 Stall
                                             </th>
-                                            <th className="py-2 text-left text-sm font-medium text-gray-600">
+                                            <th scope="col" className="py-2 text-left text-sm font-medium text-gray-600">
                                                 Date
                                             </th>
-                                            <th className="py-2 text-left text-sm font-medium text-gray-600">
+                                            <th scope="col" className="py-2 text-left text-sm font-medium text-gray-600">
                                                 Status
                                             </th>
                                         </tr>
@@ -343,13 +343,13 @@ export default function Dashboard() {
                                 <table className="w-full">
                                     <thead>
                                         <tr className="border-b">
-                                            <th className="py-2 text-left text-sm font-medium text-gray-600">
+                                            <th scope="col" className="py-2 text-left text-sm font-medium text-gray-600">
                                                 Tenant
                                             </th>
-                                            <th className="py-2 text-left text-sm font-medium text-gray-600">
+                                            <th scope="col" className="py-2 text-left text-sm font-medium text-gray-600">
                                                 Stall
                                             </th>
-                                            <th className="py-2 text-left text-sm font-medium text-gray-600">
+                                            <th scope="col" className="py-2 text-left text-sm font-medium text-gray-600">
                                                 Amount
                                             </th>
                                         </tr>

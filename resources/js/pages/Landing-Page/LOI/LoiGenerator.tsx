@@ -210,7 +210,15 @@ export default function LoiGenerator() {
         <div className="min-h-[100dvh] bg-slate-100/80 text-slate-900 flex flex-col justify-between selection:bg-blue-600 selection:text-white font-sans">
             <Head title="Generate LOI - Public Market Application" />
 
-            <main className="py-3 sm:py-6 px-3.5 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full flex-1 flex flex-col space-y-3 sm:space-y-4">
+            {/* Skip Link */}
+            <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-hidden focus:ring-2 focus:ring-white text-xs font-semibold"
+            >
+                Skip to main content
+            </a>
+
+            <main id="main-content" tabIndex={-1} className="py-3 sm:py-6 px-3.5 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full flex-1 flex flex-col space-y-3 sm:space-y-4 focus:outline-hidden">
                 {/* Top Navigation & Status Bar */}
                 <div className="flex items-center justify-between">
                     <Link

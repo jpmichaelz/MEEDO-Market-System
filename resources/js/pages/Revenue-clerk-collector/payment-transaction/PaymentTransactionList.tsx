@@ -477,7 +477,7 @@ export default function PaymentTransactionList({
                                                                             }
                                                                         </span>
                                                                         <span className="text-[9.5px] px-1.5 py-0.2 rounded font-semibold bg-blue-100/70 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 shrink-0">
-                                                                            Stall #{payment.stallNumber}
+                                                                            {payment.stallNumber ? `Stall #${payment.stallNumber}` : 'Unassigned Stall'}
                                                                         </span>
                                                                     </div>
                                                                     <span className="text-[10.5px] text-slate-500 dark:text-slate-400 block truncate">

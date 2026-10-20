@@ -1,24 +1,20 @@
-import {
-    AlertCircle,
-    ArrowRight,
-    Building2,
-    Calendar,
-    CheckCircle2,
-    PartyPopper,
-    ShieldCheck,
-    Store,
-    Trophy,
-} from 'lucide-react';
-import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogFooter,
-    DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    ArrowRight,
+    Building2,
+    CheckCircle2,
+    ShieldCheck,
+    Store,
+    Trophy,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 interface WinnerCongratulationsModalProps {
     vendor?: {
@@ -139,13 +135,20 @@ export default function WinnerCongratulationsModal({
                         <p className="flex items-start gap-2">
                             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                             <span>
-                                You were chosen as the winning applicant for this stall location!
+                                You were chosen as the winning applicant for
+                                this stall location!
                             </span>
                         </p>
                         <p className="flex items-start gap-2">
                             <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
                             <span>
-                                Settle your security deposit at the Market Revenue Collector office to activate your lease and start operating your stall.
+                                Settle your required security deposit of{' '}
+                                <strong className="text-slate-900 dark:text-white font-bold">
+                                    ₱{Number(statusDetails.monthly_rent).toLocaleString()}
+                                </strong>{' '}
+                                (equivalent to 1 month rent) at the Market
+                                Revenue Collector office to activate your lease
+                                and start operating your stall.
                             </span>
                         </p>
                     </div>

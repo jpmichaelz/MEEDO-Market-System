@@ -353,13 +353,13 @@ export default function MarketRentalLedgerSheet({
                     <table className="w-full flex-1 h-full border-collapse border border-black text-[11px] sm:text-xs text-black font-sans table-fixed">
                         <thead>
                             <tr className="border-b border-black text-center font-bold bg-white">
-                                <th className="border-r border-black p-1 sm:p-1.5 w-[11%]">DATE</th>
-                                <th className="border-r border-black p-1 sm:p-1.5 w-[13%]">OR NO.</th>
-                                <th className="border-r border-black p-1 sm:p-1.5 w-[13%]">AMT. PAID</th>
-                                <th className="border-r border-black p-1 sm:p-1.5 w-[17%]">PERIOD COVERED</th>
-                                <th className="border-r border-black p-1 sm:p-1.5 w-[13%]">RENT DUE</th>
-                                <th className="border-r border-black p-1 sm:p-1.5 w-[13%]">BALANCE</th>
-                                <th className="p-1 sm:p-1.5 w-[20%]">Posted by</th>
+                                <th scope="col" className="border-r border-black p-1 sm:p-1.5 w-[11%]">DATE</th>
+                                <th scope="col" className="border-r border-black p-1 sm:p-1.5 w-[13%]">OR NO.</th>
+                                <th scope="col" className="border-r border-black p-1 sm:p-1.5 w-[13%]">AMT. PAID</th>
+                                <th scope="col" className="border-r border-black p-1 sm:p-1.5 w-[17%]">PERIOD COVERED</th>
+                                <th scope="col" className="border-r border-black p-1 sm:p-1.5 w-[13%]">RENT DUE</th>
+                                <th scope="col" className="border-r border-black p-1 sm:p-1.5 w-[13%]">BALANCE</th>
+                                <th scope="col" className="p-1 sm:p-1.5 w-[20%]">Posted by</th>
                             </tr>
                         </thead>
                         <tbody className="h-full">

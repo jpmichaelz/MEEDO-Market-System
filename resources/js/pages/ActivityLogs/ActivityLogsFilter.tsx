@@ -107,6 +107,7 @@ export const ActivityLogsFilter: React.FC<ActivityLogsFilterProps> = ({
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
                         <Input
                             type="text"
+                            aria-label="Search activity logs"
                             placeholder="Search logs by keyword, description, or subject..."
                             value={searchTerm}
                             onChange={(e) => onSearchChange(e.target.value)}

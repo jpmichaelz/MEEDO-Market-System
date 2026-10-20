@@ -44,7 +44,24 @@ export default function StallUtilization({
                 </div>
 
                 {/* Donut Chart */}
-                <div className="relative h-40 md:h-44">
+                <div
+                    className="relative h-40 md:h-44"
+                    role="img"
+                    aria-label={`Stall Utilization chart: ${occupancyRate}% Occupied Rate`}
+                >
+                    <div className="sr-only">
+                        <p>
+                            Stall utilization: {occupancyRate}% occupied rate across{' '}
+                            {total} total market stalls.
+                        </p>
+                        <ul>
+                            {data.map((item) => (
+                                <li key={item.name}>
+                                    {item.name}: {item.value} stalls
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <defs>
@@ -110,7 +127,7 @@ export default function StallUtilization({
                         <p className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white tracking-tight">
                             {occupancyRate}%
                         </p>
-                        <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                        <p className="text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
                             Occupied Rate
                         </p>
                     </div>

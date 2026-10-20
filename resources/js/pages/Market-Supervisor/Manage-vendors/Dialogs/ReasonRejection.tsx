@@ -71,8 +71,14 @@ export default function ReasonRejection({
                                 >
                                     Rejection Reason <span className="text-red-500">*</span>
                                 </Label>
-                                <span className="text-[11px] text-slate-400">
-                                    Min 5 characters
+                                <span className={`text-[11px] font-medium ${
+                                    rejectionReason.trim().length < 10
+                                        ? 'text-amber-500'
+                                        : 'text-emerald-600 dark:text-emerald-400'
+                                }`}>
+                                    {rejectionReason.trim().length < 10
+                                        ? `${rejectionReason.trim().length}/10 chars minimum`
+                                        : 'Meets minimum requirement'}
                                 </span>
                             </div>
                             <div className="relative group">
@@ -82,7 +88,7 @@ export default function ReasonRejection({
                                     onChange={(
                                         e: React.ChangeEvent<HTMLTextAreaElement>,
                                     ) => setRejectionReason(e.target.value)}
-                                    placeholder="Explain why the Letter of Intent was rejected (required for the vendor)..."
+                                    placeholder="Explain clearly why this Letter of Intent was rejected (minimum 10 characters required)..."
                                     className="w-full min-h-[140px] p-4 text-sm bg-slate-50 border border-slate-200 rounded-xl transition-all duration-200 
                                  focus:bg-white focus:ring-4 focus:ring-red-500/10 focus:border-red-500 outline-none resize-none placeholder:text-slate-400"
                                     maxLength={1000}
@@ -99,8 +105,15 @@ export default function ReasonRejection({
                             </div>
                         </div>
 
+                        {/* Confirmation Step Notice */}
+                        {rejectionReason.trim().length >= 10 && (
+                            <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-[11px] text-red-700 dark:text-red-300">
+                                <strong>Warning:</strong> Rejection will officially notify the vendor and remove the LOI document from consideration.
+                            </div>
+                        )}
+
                         {/* Actions */}
-                        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                             <Button
                                 variant="ghost"
                                 onClick={() => {
@@ -109,12 +122,12 @@ export default function ReasonRejection({
                                 }}
                                 className="text-slate-500 hover:text-slate-700 hover:bg-slate-100 font-medium px-5"
                             >
-                                Keep Letter
+                                Cancel
                             </Button>
                             <Button
-                                disabled={rejectionReason.trim().length < 5}
+                                disabled={rejectionReason.trim().length < 10}
                                 onClick={() => {
-                                    if (handleRejectLetter && vendor && rejectionReason.trim().length >= 5) {
+                                    if (handleRejectLetter && vendor && rejectionReason.trim().length >= 10) {
                                         handleRejectLetter(
                                             vendor,
                                             rejectionReason.trim(),
