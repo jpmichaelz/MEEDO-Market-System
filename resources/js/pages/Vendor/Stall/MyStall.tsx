@@ -23,9 +23,16 @@ const breadcrumbs = [
 
 function MyStall() {
     const stalls = useStallsData();
-    const { qr_code, vendor_name } = usePage().props as {
+    const { qr_code, vendor_name, auth } = usePage().props as {
         qr_code?: string | null;
         vendor_name?: string;
+        auth?: {
+            user?: {
+                first_name?: string;
+                last_name?: string;
+                name?: string;
+            };
+        };
     };
     const [activeTab, setActiveTab] = useState<'active' | 'history'>('active');
     const [isQrModalOpen, setIsQrModalOpen] = useState(false);
@@ -111,7 +118,7 @@ function MyStall() {
 
     return (
         <>
-            <Head title="My Stall Workspace" />
+            <Head title="My Rented Stalls" />
 
             <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-4 sm:space-y-6">
@@ -195,8 +202,14 @@ function MyStall() {
                 onOpenChange={setIsQrModalOpen}
                 qrCodeUrl={selectedStallForQr?.qr_code || qr_code}
                 vendor={{
-                    first_name: vendor_name?.split(' ')[0] || 'Vendor',
-                    last_name: vendor_name?.split(' ').slice(1).join(' ') || '',
+                    first_name:
+                        vendor_name?.split(' ')[0] ||
+                        auth?.user?.first_name ||
+                        'Vendor',
+                    last_name:
+                        vendor_name?.split(' ').slice(1).join(' ') ||
+                        auth?.user?.last_name ||
+                        '',
                 }}
                 statusDetails={{
                     stall_number: selectedStallForQr?.stall_number
@@ -206,7 +219,11 @@ function MyStall() {
                     section_name: selectedStallForQr?.location,
                     rental_status: selectedStallForQr?.rental_status,
                 }}
-                userFirstName={vendor_name?.split(' ')[0] || 'Vendor'}
+                userFirstName={
+                    vendor_name?.split(' ')[0] ||
+                    auth?.user?.first_name ||
+                    'Vendor'
+                }
             />
 
             {/* Delinquency / Kick Policy Warning Modal */}

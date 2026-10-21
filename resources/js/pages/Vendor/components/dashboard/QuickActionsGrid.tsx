@@ -101,10 +101,10 @@ export default function QuickActionsGrid({ currentStatus, isApproved }: QuickAct
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="font-bold text-slate-900 dark:text-white text-xs truncate">
-                                Maintenance
+                                Stall Repairs
                             </p>
                             <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate font-medium">
-                                Report stall issues
+                                Report stall problems
                             </p>
                         </div>
                     </Link>

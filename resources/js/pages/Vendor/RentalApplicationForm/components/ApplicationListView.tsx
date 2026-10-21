@@ -195,7 +195,7 @@ export default function ApplicationListView({
                         </div>
                         <div>
                             <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                                Rental Applications
+                                My Rental application lists
                             </h1>
                             <p className="text-xs text-blue-100/90 mt-0.5">
                                 View and manage your stall rental application

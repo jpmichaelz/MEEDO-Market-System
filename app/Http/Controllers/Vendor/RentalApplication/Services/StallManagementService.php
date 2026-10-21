@@ -11,8 +11,20 @@ class StallManagementService
      */
     public function getAvailableStalls(): array
     {
-        $stalls = Stall::with(['establishment', 'section'])->get()
+        $stalls = Stall::with([
+            'establishment',
+            'section',
+            'stallRentals' => function ($query) {
+                $query->where('rental_status', 'pending')->latest('start_date');
+            },
+        ])->get()
             ->map(function ($stall) {
+                $pendingRental = $stall->status === 'reserved'
+                    ? $stall->stallRentals->first()
+                    : null;
+                $depositDueAt = $pendingRental?->security_deposit_due_at;
+                $daysLeft = $depositDueAt ? max(0, (int) now()->diffInDays($depositDueAt, false)) : null;
+
                 return [
                     'id' => $stall->stall_id,
                     'name' => $stall->stall_number,
@@ -24,6 +36,7 @@ class StallManagementService
                     'available' => $stall->status === 'available',
                     'section_id' => $stall->section_id,
                     'section_name' => $stall->section?->section_name,
+                    'deposit_expiry_days' => $daysLeft,
                 ];
             })
             ->toArray();

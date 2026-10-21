@@ -11,7 +11,7 @@ These defects remain open after the retest.
 - [x] Send security headers on `404`, `405`, and `419` responses as well.
 - [ ] Send `Cache-Control: no-store` on logged-in pages so pressing Back after logout does not display the previous page.
 - [x] Make the password-reset page display the same message whether or not the email address is registered.
-- [ ] Remove `'unsafe-inline'` from `style-src`.
+- [ ] Remove `'unsafe-inline'` from `style-src`.s
 - [ ] Shorten the idle session timeout to 30 minutes or less. It is currently 120 minutes.
 
 ### 1.2 Payments and Reports

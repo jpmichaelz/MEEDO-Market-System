@@ -64,7 +64,7 @@ export function AppSidebar() {
                     icon: FileText,
                 },
                 {
-                    label: 'Maintenance',
+                    label: 'Stall Repairs',
                     href: '/vendor/maintenance-tickets',
                     icon: Wrench,
                     badgeKey: 'maintenanceTickets',

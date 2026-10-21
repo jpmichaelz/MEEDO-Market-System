@@ -32,11 +32,11 @@ export const MyStallHeader: React.FC<MyStallHeaderProps> = ({
                             <Store className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                         </div>
                         <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight truncate">
-                            My Stall Workspace
+                            My Rented Stalls
                         </h1>
                     </div>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-1 font-medium">
-                        Overview of active stall rentals, lease terms, maintenance requests, and digital payment QR passes.
+                        Overview of active stall rentals, lease terms, repair requests, and digital payment QR passes.
                     </p>
                 </div>
 

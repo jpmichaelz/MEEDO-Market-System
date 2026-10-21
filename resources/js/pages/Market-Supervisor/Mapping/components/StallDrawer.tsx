@@ -21,6 +21,19 @@ function formatStatusLabel(status: string): string {
     return status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+function formatDate(dateStr?: string | null): string {
+    if (!dateStr) return 'N/A';
+    try {
+        return new Date(dateStr).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+        });
+    } catch {
+        return dateStr;
+    }
+}
+
 export default function StallDrawer({
     stall,
     isFetchingStall = false,
@@ -103,6 +116,7 @@ export default function StallDrawer({
         stall.status === 'occupied' ||
         stall.status === 'missed_payments' ||
         (stall as any).raw_status === 'occupied';
+    const isReserved = stall.status === 'reserved';
     const vendorDetails = stall.vendor ?? null;
     const vendorUserId = stall.vendor_user_id || (vendorDetails as any)?.id;
     const qrCodeUrl = vendorDetails?.qr_code
@@ -445,26 +459,7 @@ export default function StallDrawer({
                                             </span>
                                         </div>
                                     </>
-                                ) : stall.status === 'reserved' || stall.payment_status === 'pending_deposit' ? (
-                                    <>
-                                        <div className="flex items-baseline justify-between">
-                                            <span className="text-xs font-semibold text-amber-900 dark:text-amber-200">
-                                                Security Deposit Due:
-                                            </span>
-                                            <span className="text-base font-extrabold text-amber-600 dark:text-amber-400">
-                                                ₱
-                                                {Number(
-                                                    stall.rental_rate || 0,
-                                                ).toLocaleString('en-PH', {
-                                                    minimumFractionDigits: 2,
-                                                })}
-                                            </span>
-                                        </div>
-                                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                                            Requires 1-month advance deposit payment prior to contract activation.
-                                        </p>
-                                    </>
-                                ) : (
+                                 ) : (
                                     <>
                                         <div className="flex items-baseline justify-between">
                                             <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
@@ -556,19 +551,324 @@ export default function StallDrawer({
                             </button>
                         </div>
                     </div>
+                ) : isReserved ? (
+                    /* Dedicated Reserved Stall Management Section */
+                    <div className="space-y-4">
+                        {vendorDetails ? (
+                            <>
+                                {/* Reserving Applicant Card */}
+                                <div className="overflow-hidden rounded-xl border border-amber-300/80 bg-white shadow-xs dark:border-amber-700/60 dark:bg-gray-800">
+                                    <div className="flex items-center justify-between border-b border-amber-100 bg-amber-50/90 px-3.5 py-2.5 dark:border-amber-900/40 dark:bg-amber-950/40">
+                                        <div className="flex items-center gap-2">
+                                            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                                            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">
+                                                Reserved Applicant
+                                            </p>
+                                        </div>
+                                        <span className="inline-flex items-center rounded-md bg-amber-100/90 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 border border-amber-300/60 dark:border-amber-700/60 font-mono">
+                                            {stall.application_ref || (stall.application_id ? `#APP-${stall.application_id}` : `REF-${stall.id}`)}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex items-start gap-3.5 p-3.5">
+                                        <div className="shrink-0 rounded-xl border border-amber-200 bg-amber-50/70 p-1.5 dark:border-amber-800/60 dark:bg-amber-950/30">
+                                            {qrCodeUrl ? (
+                                                <img
+                                                    src={qrCodeUrl}
+                                                    alt={`QR code for ${vendorDetails.name}`}
+                                                    className="h-14 w-14 object-contain"
+                                                    onError={(e) => {
+                                                        if (vendorUserId) {
+                                                            const target = e.currentTarget;
+                                                            const fallback = `/staff/vendors/${vendorUserId}/qr-image`;
+                                                            if (!target.src.includes('/staff/vendors/')) {
+                                                                target.src = fallback;
+                                                            }
+                                                        }
+                                                    }}
+                                                />
+                                            ) : (
+                                                <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 font-extrabold text-base">
+                                                    {vendorDetails.first_name?.[0] || 'V'}
+                                                    {vendorDetails.last_name?.[0] || 'A'}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="min-w-0 flex-1 space-y-2">
+                                            <div>
+                                                <p className="truncate text-sm font-bold text-gray-900 dark:text-white">
+                                                    {vendorDetails.name}
+                                                </p>
+                                                {vendorDetails.business_name && vendorDetails.business_name !== 'N/A' && (
+                                                    <p className="truncate text-xs font-medium text-gray-500 dark:text-gray-400">
+                                                        {vendorDetails.business_name}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-2 text-xs">
+                                                <div>
+                                                    <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wide block">
+                                                        Contact
+                                                    </span>
+                                                    {vendorDetails.contact && vendorDetails.contact !== 'N/A' ? (
+                                                        <a
+                                                            href={`tel:${vendorDetails.contact}`}
+                                                            className="font-medium text-blue-600 hover:underline dark:text-blue-400 truncate block"
+                                                        >
+                                                            {vendorDetails.contact}
+                                                        </a>
+                                                    ) : (
+                                                        <span className="text-gray-500">Not provided</span>
+                                                    )}
+                                                </div>
+
+                                                <div>
+                                                    <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wide block">
+                                                        Status
+                                                    </span>
+                                                    <span
+                                                        className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${getAccountStatusClasses(vendorDetails.account_status)}`}
+                                                    >
+                                                        {formatStatusLabel(
+                                                            vendorDetails.account_status ?? 'approved',
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {stall.intended_start_date && (
+                                                <div className="text-[11px] text-gray-600 dark:text-gray-300 pt-1 border-t border-gray-100 dark:border-gray-700/60">
+                                                    <span className="text-gray-400 font-semibold">Target Move-in:</span>{' '}
+                                                    <span className="font-bold text-gray-800 dark:text-gray-200">
+                                                        {formatDate(stall.intended_start_date)}
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Security Deposit & Deadline Card */}
+                                <div className="overflow-hidden rounded-xl border border-amber-300/80 bg-amber-50/40 shadow-xs dark:border-amber-700/60 dark:bg-amber-950/20">
+                                    <div className="flex items-center justify-between border-b border-amber-200/80 bg-amber-100/60 px-3.5 py-2.5 dark:border-amber-800/60 dark:bg-amber-900/30">
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-amber-950 dark:text-amber-200">
+                                            Security Deposit Hold
+                                        </p>
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs">
+                                            <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                                            Pending Deposit
+                                        </span>
+                                    </div>
+
+                                    <div className="p-3.5 space-y-3">
+                                        <div className="flex items-baseline justify-between">
+                                            <div>
+                                                <span className="text-xs font-semibold text-amber-950 dark:text-amber-200">
+                                                    Required Security Deposit:
+                                                </span>
+                                                <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                                                    1 month advance rental rate
+                                                </p>
+                                            </div>
+                                            <span className="text-lg font-black text-amber-700 dark:text-amber-300">
+                                                ₱
+                                                {Number(
+                                                    stall.rental_rate || 0,
+                                                ).toLocaleString('en-PH', {
+                                                    minimumFractionDigits: 2,
+                                                })}
+                                            </span>
+                                        </div>
+
+                                        {/* Countdown / Expiration Alert */}
+                                        {stall.security_deposit_due_at ? (
+                                            <div
+                                                className={`rounded-lg p-2.5 border text-xs flex items-start gap-2.5 ${
+                                                    stall.is_deposit_expired
+                                                        ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60 text-red-800 dark:text-red-200'
+                                                        : 'bg-amber-100/70 dark:bg-amber-900/40 border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200'
+                                                }`}
+                                            >
+                                                <svg
+                                                    className="w-4 h-4 mt-0.5 shrink-0"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    viewBox="0 0 24 24"
+                                                >
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        strokeWidth={2}
+                                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                                    />
+                                                </svg>
+                                                <div className="min-w-0 flex-1">
+                                                    {stall.is_deposit_expired ? (
+                                                        <>
+                                                            <p className="font-bold">
+                                                                Deposit Window Expired
+                                                            </p>
+                                                            <p className="text-[11px] opacity-90">
+                                                                Was due on {formatDate(stall.security_deposit_due_at)}. Applicant has exceeded the reservation window.
+                                                            </p>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <p className="font-bold">
+                                                                Deposit Due Date
+                                                            </p>
+                                                            <p className="text-[11px] opacity-90">
+                                                                Due on {formatDate(stall.security_deposit_due_at)} ({stall.deposit_expiry_days ?? '7'} day{stall.deposit_expiry_days === 1 ? '' : 's'} remaining).
+                                                            </p>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="rounded-lg p-2.5 border border-amber-200/80 bg-amber-50/70 dark:border-amber-800/60 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200">
+                                                Standard 7-day deposit window applies upon application approval.
+                                            </div>
+                                        )}
+
+                                        {/* Progress Stepper */}
+                                        <div className="pt-2 border-t border-amber-200/70 dark:border-amber-800/50 space-y-1.5">
+                                            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                                Onboarding Stage
+                                            </p>
+                                            <div className="flex items-center gap-1.5 text-[11px]">
+                                                <span className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
+                                                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                                    </svg>
+                                                    Approved
+                                                </span>
+                                                <span className="text-gray-400">→</span>
+                                                <span className="flex items-center gap-1 font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/60 px-1.5 py-0.5 rounded">
+                                                    Deposit Hold
+                                                </span>
+                                                <span className="text-gray-400">→</span>
+                                                <span className="text-gray-400">
+                                                    Active Tenancy
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Supervisor Quick Actions */}
+                                <div className="space-y-2">
+                                    <button
+                                        onClick={() =>
+                                            router.visit(
+                                                route('market-supervisor.rental-applications.index'),
+                                                {
+                                                    data: {
+                                                        search: vendorDetails.name || stall.stall_number,
+                                                    },
+                                                },
+                                            )
+                                        }
+                                        className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 cursor-pointer shadow-xs"
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                        View Rental Application
+                                    </button>
+
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <button
+                                            onClick={() =>
+                                                router.visit(
+                                                    route('market-supervisor.manage-vendors.index'),
+                                                    {
+                                                        data: {
+                                                            viewVendorId: stall.vendor_user_id,
+                                                        },
+                                                    },
+                                                )
+                                            }
+                                            className="flex items-center justify-center gap-1.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 transition hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer shadow-2xs"
+                                        >
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                            </svg>
+                                            Vendor Profile
+                                        </button>
+
+                                        <button
+                                            onClick={() => {
+                                                if (stall.rental_id) {
+                                                    router.visit(
+                                                        route('market-supervisor.payment.ledger', stall.rental_id),
+                                                    );
+                                                } else {
+                                                    router.visit(
+                                                        route('market-supervisor.payment.index'),
+                                                        {
+                                                            data: {
+                                                                viewVendorId: stall.vendor_user_id,
+                                                            },
+                                                        },
+                                                    );
+                                                }
+                                            }}
+                                            className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 cursor-pointer shadow-2xs"
+                                        >
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                                            </svg>
+                                            Record Deposit
+                                        </button>
+                                    </div>
+                                </div>
+                            </>
+                        ) : (
+                            /* Reserved without vendor record attached */
+                            <div className="border border-amber-200 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/30 rounded-xl p-5 text-center space-y-3">
+                                <div className="w-12 h-12 mx-auto rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300 flex items-center justify-center">
+                                    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                                        <path fillRule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H6a2 2 0 00-2 2v6a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-1a1 1 0 100-2 2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V5z" clipRule="evenodd" />
+                                    </svg>
+                                </div>
+                                <h4 className="text-sm font-bold text-amber-950 dark:text-amber-100">
+                                    Reserved Stall (Pending Deposit)
+                                </h4>
+                                <p className="text-xs text-amber-800/90 dark:text-amber-300">
+                                    This stall is marked reserved. Check the rental applications queue to review or confirm applicant details.
+                                </p>
+                                <button
+                                    onClick={() =>
+                                        router.visit(
+                                            route('market-supervisor.rental-applications.index'),
+                                            {
+                                                data: {
+                                                    search: stall.stall_number,
+                                                },
+                                            },
+                                        )
+                                    }
+                                    className="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
+                                >
+                                    Review Rental Applications
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 ) : (
-                    /* Available/Non-occupied Stall - Show Status-specific Message */
+                    /* Available/Maintenance Stall - Show Status-specific Message */
                     <div className="space-y-4">
                         <div
-                            className={`${stall.status === 'available' ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' : stall.status === 'reserved' ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800' : 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800'} border rounded-lg p-6 text-center`}
+                            className={`${stall.status === 'available' ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' : 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800'} border rounded-lg p-6 text-center`}
                         >
                             <div
                                 className={`w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center ${
                                     stall.status === 'available'
                                         ? 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-400'
-                                        : stall.status === 'reserved'
-                                          ? 'bg-amber-100 text-amber-600 dark:bg-amber-800 dark:text-amber-400'
-                                          : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                        : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
                                 }`}
                             >
                                 {stall.status === 'available' && (
@@ -580,20 +880,6 @@ export default function StallDrawer({
                                         <path
                                             fillRule="evenodd"
                                             d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                            clipRule="evenodd"
-                                        />
-                                    </svg>
-                                )}
-                                {stall.status === 'reserved' && (
-                                    <svg
-                                        className="w-6 h-6"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                    >
-                                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
-                                        <path
-                                            fillRule="evenodd"
-                                            d="M4 5a2 2 0 012-2 1 1 0 000 2H6a2 2 0 00-2 2v6a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-1a1 1 0 100-2 2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V5z"
                                             clipRule="evenodd"
                                         />
                                     </svg>
@@ -616,15 +902,11 @@ export default function StallDrawer({
                                 className={`text-base font-semibold ${
                                     stall.status === 'available'
                                         ? 'text-green-800 dark:text-green-200'
-                                        : stall.status === 'reserved'
-                                          ? 'text-amber-800 dark:text-amber-200'
-                                          : 'text-gray-800 dark:text-gray-200'
+                                        : 'text-gray-800 dark:text-gray-200'
                                 }`}
                             >
                                 {stall.status === 'available' &&
                                     'No vendor is currently renting this stall.'}
-                                {stall.status === 'reserved' &&
-                                    'This stall is currently reserved.'}
                                 {stall.status === 'maintenance' &&
                                     'This stall is under maintenance.'}
                             </p>
@@ -632,15 +914,11 @@ export default function StallDrawer({
                                 className={`text-sm mt-1 ${
                                     stall.status === 'available'
                                         ? 'text-green-600 dark:text-green-400'
-                                        : stall.status === 'reserved'
-                                          ? 'text-amber-600 dark:text-amber-400'
-                                          : 'text-gray-600 dark:text-gray-400'
+                                        : 'text-gray-600 dark:text-gray-400'
                                 }`}
                             >
                                 {stall.status === 'available' &&
                                     'This stall is available for assignment.'}
-                                {stall.status === 'reserved' &&
-                                    'It may become available soon.'}
                                 {stall.status === 'maintenance' &&
                                     'Please check back later for availability.'}
                             </p>
@@ -676,8 +954,18 @@ export default function StallDrawer({
                     </div>
                 )}
 
-                {/* Show disabled button for non-available stalls */}
-                {!canEditStall && (
+                {/* Status Action Notice */}
+                {isReserved ? (
+                    <div className="w-full px-3.5 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-xs flex items-center gap-2.5 shadow-2xs">
+                        <svg className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <div className="min-w-0 flex-1">
+                            <p className="font-bold">Reservation Hold Active</p>
+                            <p className="text-[11px] text-amber-700 dark:text-amber-300">Stall configuration is locked while pending applicant security deposit.</p>
+                        </div>
+                    </div>
+                ) : !canEditStall ? (
                     <div className="w-full px-4 py-3 bg-gray-400 text-gray-200 rounded-lg cursor-not-allowed opacity-60 text-sm font-semibold flex items-center justify-center gap-2">
                         <svg
                             className="w-4 h-4"
@@ -697,11 +985,9 @@ export default function StallDrawer({
                             ? 'Occupied'
                             : stall.status === 'missed_payments'
                               ? 'Missed Payments'
-                              : stall.status === 'reserved'
-                                ? 'Reserved'
-                                : 'Under Maintenance'}
+                              : 'Under Maintenance'}
                     </div>
-                )}
+                ) : null}
 
                 {/* Stall Info */}
                 <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">

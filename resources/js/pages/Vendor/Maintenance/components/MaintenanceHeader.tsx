@@ -35,7 +35,7 @@ export const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                         <h1 className="text-base sm:text-xl font-bold text-white tracking-tight">
-                            Stall Maintenance & Issues
+                            Stall Repairs & Problems
                         </h1>
                         <p className="text-xs text-blue-100/90 mt-0.5 leading-snug">
                             Report stall problems, attach photos, and track
@@ -50,7 +50,7 @@ export const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
                     className="w-full sm:w-auto bg-white hover:bg-blue-50 active:scale-98 text-blue-700 font-bold rounded-xl shadow-xs px-4 py-2.5 h-10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed relative z-10"
                 >
                     <Plus className="w-4 h-4" />
-                    <span>Report New Issue</span>
+                    <span>Report Stall Problem</span>
                 </Button>
             </div>
 

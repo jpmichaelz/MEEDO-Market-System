@@ -602,7 +602,7 @@ function LedgerPage() {
     return (
         <>
             <Head
-                title={`${rental.stall.stall_number} - Payment Ledger`}
+                title={`${rental.stall.stall_number} - Payment Records & Receipts`}
             />
 
             <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300">
@@ -614,7 +614,7 @@ function LedgerPage() {
                             className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200/80 dark:border-slate-800 transition-all shadow-sm sm:shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-md"
                         >
                             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-                            <span>Back to All Rentals</span>
+                            <span>Back to All Stalls</span>
                         </Link>
 
                         <div className="flex items-center gap-2">
@@ -899,13 +899,11 @@ function LedgerPage() {
                                                 <Receipt className="w-4 h-4" />
                                             </div>
                                             <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                                                Rental & Payment Ledger
+                                                Official Receipts & Payment Records
                                             </h2>
                                         </div>
                                         <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug">
-                                            Complete chronological audit trail
-                                            of all official receipts,
-                                            collections, and billing records.
+                                            Complete history of all official receipts, collections, and payment records.
                                         </p>
                                         <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                                             Showing {filteredEntries.length} of{' '}
@@ -1496,8 +1494,8 @@ function LedgerPage() {
 }
 
 const breadcrumbs = [
-    { title: 'Payment History', href: '/vendor/payment-history' },
-    { title: 'Ledger', href: '#' },
+    { title: 'Payment Records & Receipts', href: '/vendor/payment-history' },
+    { title: 'Stall Records', href: '#' },
 ];
 
 LedgerPage.layout = (page: React.ReactNode) => (

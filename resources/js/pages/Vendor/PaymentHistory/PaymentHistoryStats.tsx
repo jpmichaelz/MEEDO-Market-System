@@ -43,7 +43,7 @@ export default function PaymentHistoryStats({
                 <div className="absolute top-0 left-0 right-0 h-1 bg-blue-600 rounded-t-xl" />
                 <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-blue-950 dark:text-blue-200 truncate">
-                        Active Rentals
+                        Active Stalls
                     </span>
                     <div className="p-1 sm:p-1.5 rounded-lg bg-blue-200/80 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-300/70 dark:border-blue-800/50 shadow-2xs shrink-0">
                         <Store className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -54,7 +54,7 @@ export default function PaymentHistoryStats({
                         {total}
                     </p>
                     <span className="text-[10px] sm:text-[11px] font-semibold text-blue-800 dark:text-blue-300">
-                        Units / Stalls
+                        Rented Stalls
                     </span>
                 </div>
             </div>

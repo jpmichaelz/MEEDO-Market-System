@@ -23,7 +23,7 @@ import type {
 
 // Constants
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Rental Applications', href: '/vendor/rental-application' },
+    { title: 'My Rental application lists', href: '/vendor/rental-application' },
 ];
 
 interface RentalApplicationPageProps {
@@ -98,7 +98,7 @@ export default function RentalApplicationPage({
     // Default view - show application list
     return (
         <>
-            <Head title="Rental Applications" />
+            <Head title="My Rental application lists" />
 
             <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">

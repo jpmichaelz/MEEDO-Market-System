@@ -90,7 +90,7 @@ function PaymentHistory() {
 
     return (
         <>
-            <Head title="Payment History" />
+            <Head title="Payment Records & Receipts" />
             <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-4 sm:space-y-6">
                     {/* Top Section: Header Banner & Summary KPI Metrics */}
@@ -99,14 +99,14 @@ function PaymentHistory() {
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div>
                                     <h1 className="text-xl sm:text-2xl font-black text-blue-950 dark:text-blue-100 tracking-tight">
-                                        Payment History
+                                        Payment Records & Receipts
                                     </h1>
                                     <p className="text-xs sm:text-sm text-blue-700 dark:text-blue-300 mt-1 font-medium">
-                                        Select an active rented unit to view its complete payment ledger and transactions
+                                        Select an active rented stall to view its official receipts and payment records
                                     </p>
                                 </div>
                                 <span className="px-3 py-1 bg-blue-600 text-white rounded-full text-xs font-bold shadow-xs w-fit sm:w-auto text-center shrink-0">
-                                    {(active_stalls || []).length} Active Rental
+                                    {(active_stalls || []).length} Active Stall
                                     {(active_stalls || []).length === 1
                                         ? ''
                                         : 's'}
@@ -136,7 +136,7 @@ function PaymentHistory() {
 }
 
 const breadcrumbs = [
-    { title: 'Payment History', href: '/vendor/payment-history' },
+    { title: 'Payment Records & Receipts', href: '/vendor/payment-history' },
 ];
 
 PaymentHistory.layout = (page: React.ReactNode) => (

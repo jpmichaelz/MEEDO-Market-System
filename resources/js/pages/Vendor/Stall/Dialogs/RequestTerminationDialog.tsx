@@ -171,11 +171,11 @@ export function RequestTerminationDialog({
                             Request Submitted Successfully!
                         </DialogTitle>
                         <DialogDescription className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md leading-relaxed">
-                            Your contract termination request for{' '}
+                            Your request to end the lease for{' '}
                             <strong className="text-slate-800 dark:text-slate-200">
                                 Stall #{stallNumber}
                             </strong>{' '}
-                            has been transmitted and is currently{' '}
+                            has been sent and is currently{' '}
                             <strong className="text-amber-600 dark:text-amber-400">
                                 waiting for the Market Supervisor's review
                             </strong>
@@ -255,11 +255,10 @@ export function RequestTerminationDialog({
                                     </div>
                                     <div>
                                         <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                                            Request Contract Termination
+                                            End Stall Lease Request
                                         </DialogTitle>
                                         <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                            Formal lease closure submission for
-                                            review by Market Supervisor.
+                                            Request to end your stall contract and surrender the stall.
                                         </DialogDescription>
                                     </div>
                                 </div>

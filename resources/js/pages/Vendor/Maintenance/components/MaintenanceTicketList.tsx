@@ -39,19 +39,19 @@ export const MaintenanceTicketList: React.FC<MaintenanceTicketListProps> = ({
                     <Wrench className="h-6 w-6 sm:h-7 sm:w-7" />
                 </div>
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                    No Maintenance Tickets Found
+                    No Repair Requests Found
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1 leading-relaxed">
                     {filters.search || filters.status || filters.priority
-                        ? 'No incident reports match your current search or filters. Try resetting your filter selections.'
-                        : 'You currently have no active or historical maintenance reports filed. Everything is in order!'}
+                        ? 'No repair requests match your current search or filters. Try resetting your filter selections.'
+                        : 'You currently have no active or past repair requests filed. Everything is in order!'}
                 </p>
                 {rentedStalls.length > 0 && !filters.search && !filters.status && (
                     <Button
                         onClick={onOpenCreateModal}
                         className="mt-4 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white rounded-xl text-xs sm:text-sm font-semibold h-10 px-4 cursor-pointer"
                     >
-                        <Plus className="mr-1.5 h-4 w-4" /> Report an Issue
+                        <Plus className="mr-1.5 h-4 w-4" /> Report Stall Problem
                     </Button>
                 )}
             </div>

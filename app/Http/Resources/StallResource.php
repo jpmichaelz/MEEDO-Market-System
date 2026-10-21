@@ -18,13 +18,16 @@ class StallResource extends JsonResource
         $vendorUserId = null;
         $vendorData = null;
 
+        $stallRental = null;
+        $rentalApplication = null;
+
         if (($this->status === 'occupied' || $this->status === 'reserved') && $this->relationLoaded('rentalApplications')) {
             $rentalApplication = $this->rentalApplications->first();
 
             if ($rentalApplication && $rentalApplication->vendor) {
                 $vendorUserId = $rentalApplication->vendor->user_id;
                 $stallRental = StallRental::where('vendor_id', $rentalApplication->vendor->vendor_id)
-                    ->where('rental_status', 'active')
+                    ->whereIn('rental_status', ['active', 'pending'])
                     ->first();
 
                 $vendorData = [
@@ -47,6 +50,16 @@ class StallResource extends JsonResource
             }
         }
 
+        $securityDepositDueAt = $stallRental?->security_deposit_due_at;
+        $depositExpiryDays = null;
+        $isDepositExpired = false;
+        if ($securityDepositDueAt) {
+            $depositExpiryDays = max(0, (int) now()->diffInDays($securityDepositDueAt, false));
+            $isDepositExpired = $securityDepositDueAt < now();
+        }
+        $applicationId = $rentalApplication?->application_id ?? $stallRental?->application_id;
+        $applicationRef = $applicationId ? '#APP-'.str_pad((string) $applicationId, 4, '0', STR_PAD_LEFT) : null;
+
         return [
             'id' => $this->stall_id,
             'stall_number' => $this->stall_number,
@@ -55,6 +68,7 @@ class StallResource extends JsonResource
             'rental_rate' => (float) $this->rental_rate,
             'svg_cell_id' => $this->svg_cell_id,
             'section_id' => $this->section_id,
+            'rental_id' => $stallRental?->rental_id,
             'establishment' => $this->whenLoaded('establishment', function () {
                 return $this->establishment->name;
             }),
@@ -67,6 +81,12 @@ class StallResource extends JsonResource
             }),
             'vendor' => $vendorData,
             'vendor_user_id' => $vendorUserId,
+            'security_deposit_due_at' => $securityDepositDueAt?->toIso8601String(),
+            'deposit_expiry_days' => $depositExpiryDays,
+            'is_deposit_expired' => $isDepositExpired,
+            'application_id' => $applicationId,
+            'application_ref' => $applicationRef,
+            'intended_start_date' => $stallRental?->intended_start_date?->format('Y-m-d') ?? $stallRental?->start_date?->format('Y-m-d'),
             'current_rental' => $this->when($this->status === 'occupied', function () {
                 return $this->current_rental ? [
                     'id' => $this->current_rental->rental_id,

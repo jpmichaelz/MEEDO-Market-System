@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { ArrowLeft, Layers, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactZoomPanPinchContentRef } from 'react-zoom-pan-pinch';
 import {
     TransformComponent,
@@ -54,7 +54,7 @@ interface MapContentProps {
     isMultiSelectMode?: boolean;
 }
 
-const MapContent: React.FC<MapContentProps> = ({
+const MapContent = memo<MapContentProps>(({
     svgContainerRef,
     svgMarkup,
     svgLoading,
@@ -76,7 +76,6 @@ const MapContent: React.FC<MapContentProps> = ({
                 resetTransform={resetTransform}
             />
 
-
             <TransformComponent
                 wrapperStyle={{
                     width: '100%',
@@ -87,12 +86,14 @@ const MapContent: React.FC<MapContentProps> = ({
                     width: svgNaturalWidth ? `${svgNaturalWidth}px` : '100%',
                     height: svgNaturalHeight ? `${svgNaturalHeight}px` : '100%',
                     position: 'relative',
+                    willChange: 'transform',
+                    transform: 'translateZ(0)',
                 }}
             >
                 {/* Inline SVG floor plan — events live in parent DOM, RZPP pans and pinches natively */}
                 <div
                     ref={svgContainerRef}
-                    className="select-none"
+                    className="select-none [&_svg_*]:[filter:none!important]"
                     style={{
                         display: 'block',
                         width: svgNaturalWidth
@@ -124,7 +125,8 @@ const MapContent: React.FC<MapContentProps> = ({
             </TransformComponent>
         </>
     );
-};
+});
+MapContent.displayName = 'MapContent';
 
 const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
     stalls,
@@ -357,6 +359,30 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
 
         const svgEl = svgContainerRef.current.querySelector('svg');
         if (svgEl) {
+            // Unwrap dummy draw.io layer wrappers (data-cell-id="0" and data-cell-id="1")
+            ['1', '0'].forEach((layerId) => {
+                const layer = svgEl.querySelector(
+                    `[data-cell-id="${layerId}"]`,
+                );
+                if (layer && layer.parentNode) {
+                    while (layer.firstChild) {
+                        layer.parentNode.insertBefore(layer.firstChild, layer);
+                    }
+                    layer.remove();
+                }
+            });
+
+            // Strip any remaining draw.io drop-shadow filters that cause drag lag
+            svgEl.querySelectorAll('*').forEach((node) => {
+                const el = node as HTMLElement;
+                if (
+                    el.style?.filter &&
+                    el.style.filter.includes('drop-shadow')
+                ) {
+                    el.style.filter = 'none';
+                }
+            });
+
             svgEl.style.display = 'block';
             svgEl.style.width = '100%';
             svgEl.style.height = '100%';
@@ -405,6 +431,26 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
     const currentlySelectedStallObj = useMemo(() => {
         return selectedStallObjects[0] || null;
     }, [selectedStallObjects]);
+
+    const availableAlternatives = useMemo(() => {
+        if (!selectedStallData || selectedStallData.status === 'available') {
+            return [];
+        }
+        return filteredStalls
+            .filter(
+                (s) =>
+                    s.status === 'available' &&
+                    s.id !== selectedStallData.id &&
+                    (selectedStallData.section_id
+                        ? s.section_id === selectedStallData.section_id
+                        : true),
+            )
+            .slice(0, 3);
+    }, [filteredStalls, selectedStallData]);
+
+    const handleSelectAlternative = (altStall: Stall) => {
+        setSelectedStallData(altStall);
+    };
 
     const handleRemoveStall = (stallToRemove: Stall) => {
         const identifier =
@@ -491,28 +537,26 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                 // Normal state - all stalls visible at standard appearance
                 svgEl.style.opacity = '1';
                 svgEl.style.filter = '';
-                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
+                svgEl.style.transition = 'opacity 0.2s ease';
                 rect.style.opacity = '1';
                 rect.style.filter = '';
                 rect.style.stroke = '#374151';
                 rect.style.strokeWidth = '1';
             } else if (isMatch && isAssigned) {
-                // Matched stall - clearly highlight it with bright glow and vivid pop!
+                // Matched stall - clearly highlight it with bright outline and subtle single-pass glow
                 svgEl.style.opacity = '1';
-                svgEl.style.filter =
-                    'drop-shadow(0 0 10px rgba(59, 130, 246, 0.95)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)) brightness(1.2) contrast(1.1)';
-                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
+                svgEl.style.filter = '';
+                svgEl.style.transition = 'opacity 0.2s ease';
                 rect.style.opacity = '1';
                 rect.style.stroke = '#3b82f6';
                 rect.style.strokeWidth = '2.5px';
-                rect.style.filter = '';
+                rect.style.filter = 'drop-shadow(0 0 6px rgba(59, 130, 246, 0.75))';
             } else {
-                // Non-matching stall - clearly darkened without washing out against white floorplan
-                svgEl.style.opacity = '0.65';
-                svgEl.style.filter =
-                    'brightness(0.35) contrast(1.05) grayscale(60%)';
-                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
-                rect.style.opacity = '0.65';
+                // Non-matching stall - cleanly dimmed via GPU composite opacity (no multi-pass filter thrashing)
+                svgEl.style.opacity = '0.35';
+                svgEl.style.filter = '';
+                svgEl.style.transition = 'opacity 0.2s ease';
+                rect.style.opacity = '0.35';
                 rect.style.stroke = 'rgba(30, 41, 59, 0.7)';
                 rect.style.strokeWidth = '1px';
                 rect.style.filter = '';
@@ -952,6 +996,8 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                         selectedStalls={selectedStalls}
                         isMultiSelectMode={isMultiSelectMode}
                         onClose={clearSelection}
+                        availableAlternatives={availableAlternatives}
+                        onSelectAlternative={handleSelectAlternative}
                     />
                 )}
             </VendorDrawer>

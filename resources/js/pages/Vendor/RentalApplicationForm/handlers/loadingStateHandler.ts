@@ -421,6 +421,17 @@ export function useSvgLoadHandler({
                     }
                 });
 
+                // Strip any remaining draw.io drop-shadow filters that cause drag lag
+                svgDoc.querySelectorAll('*').forEach((node) => {
+                    const el = node as HTMLElement;
+                    if (
+                        el.style?.filter &&
+                        el.style.filter.includes('drop-shadow')
+                    ) {
+                        el.style.filter = 'none';
+                    }
+                });
+
                 // Process and cache all clickable stall elements
                 svgElementsRef.current?.clear();
                 let processedCount = 0;
@@ -522,6 +533,7 @@ export function useSvgLoadHandler({
             let hasDragged = false;
             let startX = 0;
             let startY = 0;
+            let currentHoveredCellId: string | null = null;
 
             const onPointerDown = (e: PointerEvent) => {
                 if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -535,7 +547,10 @@ export function useSvgLoadHandler({
                 const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
                 if (dist > 5) {
                     hasDragged = true;
-                    if (setHoveredCellId) setHoveredCellId(null);
+                    if (currentHoveredCellId !== null) {
+                        currentHoveredCellId = null;
+                        if (setHoveredCellId) setHoveredCellId(null);
+                    }
                 }
             };
 
@@ -543,26 +558,50 @@ export function useSvgLoadHandler({
 
             // Hover listener
             const onMouseMove = (event: MouseEvent) => {
+                // If user is currently dragging/panning the map, suppress all hover calculations & React re-renders!
+                if (hasDragged || event.buttons !== 0) {
+                    if (currentHoveredCellId !== null) {
+                        currentHoveredCellId = null;
+                        if (setHoveredCellId) setHoveredCellId(null);
+                    }
+                    return;
+                }
+
                 const target = event.target as SVGElement;
                 if (target.tagName.toLowerCase() !== 'rect') {
-                    if (setHoveredCellId) setHoveredCellId(null);
+                    if (currentHoveredCellId !== null) {
+                        currentHoveredCellId = null;
+                        if (setHoveredCellId) setHoveredCellId(null);
+                    }
                     return;
                 }
 
                 const cellElement = target.closest('[data-cell-id]');
                 if (!cellElement) {
-                    if (setHoveredCellId) setHoveredCellId(null);
+                    if (currentHoveredCellId !== null) {
+                        currentHoveredCellId = null;
+                        if (setHoveredCellId) setHoveredCellId(null);
+                    }
                     return;
                 }
 
                 const rect = cellElement.querySelector('rect');
                 if (!rect) {
-                    if (setHoveredCellId) setHoveredCellId(null);
+                    if (currentHoveredCellId !== null) {
+                        currentHoveredCellId = null;
+                        if (setHoveredCellId) setHoveredCellId(null);
+                    }
                     return;
                 }
 
                 const svgCellId = cellElement.getAttribute('data-cell-id');
-                if (svgCellId && setHoveredCellId && setHoverPosition) {
+                if (!svgCellId) return;
+
+                // Deduplicate: If cursor is still inside the same stall, avoid layout measurement & React re-render!
+                if (svgCellId === currentHoveredCellId) return;
+
+                currentHoveredCellId = svgCellId;
+                if (setHoveredCellId && setHoverPosition) {
                     const stallRect = rect.getBoundingClientRect();
                     setHoveredCellId(svgCellId);
                     setHoverPosition({
@@ -573,6 +612,7 @@ export function useSvgLoadHandler({
             };
 
             const onMouseLeave = () => {
+                currentHoveredCellId = null;
                 if (setHoveredCellId) setHoveredCellId(null);
             };
 
@@ -612,6 +652,17 @@ export function useSvgLoadHandler({
                         layer.parentNode.insertBefore(layer.firstChild, layer);
                     }
                     layer.remove();
+                }
+            });
+
+            // Strip any remaining draw.io drop-shadow filters that cause drag lag
+            svgEl.querySelectorAll('*').forEach((node) => {
+                const el = node as HTMLElement;
+                if (
+                    el.style?.filter &&
+                    el.style.filter.includes('drop-shadow')
+                ) {
+                    el.style.filter = 'none';
                 }
             });
 

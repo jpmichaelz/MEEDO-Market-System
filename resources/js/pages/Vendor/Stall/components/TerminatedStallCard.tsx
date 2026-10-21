@@ -24,7 +24,7 @@ export const TerminatedStallCard: React.FC<TerminatedStallCardProps> = ({
             {/* Status Badge sticking to Top-Right Corner */}
             <div className="absolute top-0 right-0 z-10">
                 <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-rose-100 text-rose-950 border-rose-300 dark:bg-rose-950/90 dark:text-rose-200 dark:border-rose-800">
-                    Terminated
+                    Closed Lease
                 </span>
             </div>
 
@@ -66,7 +66,7 @@ export const TerminatedStallCard: React.FC<TerminatedStallCardProps> = ({
                     />
                     <div>
                         <span className="font-bold text-rose-900 dark:text-rose-300">
-                            Termination Ground:{' '}
+                            Reason for Ending Lease:{' '}
                         </span>
                         <span className="font-semibold text-rose-800 dark:text-rose-200">
                             {formatTerminationReason(stall.termination_reason)}
@@ -91,7 +91,7 @@ export const TerminatedStallCard: React.FC<TerminatedStallCardProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-white/80 dark:bg-zinc-900/60 border border-rose-200/60 dark:border-rose-900/40 text-xs shadow-2xs">
                 <div>
                     <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-zinc-400 block font-bold uppercase tracking-wider mb-0.5 truncate">
-                        Past Monthly Rate
+                        Previous Monthly Rent
                     </span>
                     <span className="font-black text-slate-900 dark:text-white font-mono text-xs sm:text-base truncate block">
                         {formatRentalRate(stall.rental_rate)}

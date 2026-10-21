@@ -51,6 +51,7 @@ export interface Stall {
     svg_cell_id?: string;
     section_id?: number;
     section_name?: string;
+    deposit_expiry_days?: number | null;
 }
 
 export interface RentalApplicationData {

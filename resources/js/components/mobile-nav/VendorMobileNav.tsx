@@ -60,15 +60,15 @@ export default function VendorMobileNav() {
     const vendorSections: ActionSheetSection[] = useMemo(
         () => [
             {
-                title: 'Stall & Maintenance',
+                title: 'Stall Repairs & Problems',
                 items: [
                     {
-                        label: 'Maintenance & Reports',
+                        label: 'Stall Repairs & Problem Reports',
                         href: '/vendor/maintenance-tickets',
                         icon: Wrench,
                         badgeCount: ticketBadgeCount,
                         badgeVariant: 'warning',
-                        description: 'Report stall issues, repairs & track status',
+                        description: 'Report stall damage or repair requests & track status',
                     },
                 ],
             },
@@ -274,10 +274,10 @@ export default function VendorMobileNav() {
                                                     <Receipt className="size-6 shrink-0 stroke-[2] text-blue-600 dark:text-blue-400" />
                                                     <div className="flex flex-col min-w-0 text-left">
                                                         <span className="text-xs font-bold leading-tight truncate text-slate-900 dark:text-white">
-                                                            Bills & Invoices
+                                                            Monthly Rent Bills
                                                         </span>
                                                         <span className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight truncate mt-0.5">
-                                                            View dues & rental fees
+                                                            View monthly rent & dues
                                                         </span>
                                                     </div>
                                                 </div>
@@ -293,7 +293,7 @@ export default function VendorMobileNav() {
                                             </Link>
                                         </DropdownMenuItem>
 
-                                        {/* Option 2: Payment History */}
+                                        {/* Option 2: Payment Records & Receipts */}
                                         <DropdownMenuItem
                                             asChild
                                             className="p-0 focus:bg-transparent cursor-pointer"
@@ -314,10 +314,10 @@ export default function VendorMobileNav() {
                                                     <History className="size-6 shrink-0 stroke-[2] text-emerald-600 dark:text-emerald-400" />
                                                     <div className="flex flex-col min-w-0 text-left">
                                                         <span className="text-xs font-bold leading-tight truncate text-slate-900 dark:text-white">
-                                                            Payment History
+                                                            Payment Records & Receipts
                                                         </span>
                                                         <span className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight truncate mt-0.5">
-                                                            Official receipts & ledger
+                                                            Official receipts & payment records
                                                         </span>
                                                     </div>
                                                 </div>

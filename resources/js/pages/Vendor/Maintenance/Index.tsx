@@ -33,7 +33,7 @@ interface Props {
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/vendor/dashboard' },
-    { title: 'Stall Maintenance', href: '/vendor/maintenance-tickets' },
+    { title: 'Stall Repairs', href: '/vendor/maintenance-tickets' },
 ];
 
 function VendorMaintenanceIndex({ tickets, counts, rentedStalls }: Props) {
@@ -131,7 +131,7 @@ function VendorMaintenanceIndex({ tickets, counts, rentedStalls }: Props) {
 
     return (
         <>
-            <Head title="Stall Maintenance & Incident Reports" />
+            <Head title="Stall Repairs & Problem Reports" />
 
             <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2.5 sm:space-y-3">

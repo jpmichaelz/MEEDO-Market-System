@@ -75,14 +75,14 @@ class StallService
 
             $activeRentalsByStallId = (clone $rentalsWithBillsQuery())
                 ->whereIn('stall_id', $occupiedStallIds)
-                ->get(['rental_id', 'stall_id', 'vendor_id', 'start_date', 'end_date', 'monthly_rent', 'rental_status', 'payment_status'])
+                ->get(['rental_id', 'stall_id', 'vendor_id', 'start_date', 'end_date', 'monthly_rent', 'rental_status', 'payment_status', 'security_deposit_due_at', 'intended_start_date', 'application_id'])
                 ->unique('stall_id')
                 ->keyBy('stall_id');
 
             if ($vendorIds->isNotEmpty()) {
                 $activeRentalsByVendorId = (clone $rentalsWithBillsQuery())
                     ->whereIn('vendor_id', $vendorIds)
-                    ->get(['rental_id', 'stall_id', 'vendor_id', 'start_date', 'end_date', 'monthly_rent', 'rental_status', 'payment_status'])
+                    ->get(['rental_id', 'stall_id', 'vendor_id', 'start_date', 'end_date', 'monthly_rent', 'rental_status', 'payment_status', 'security_deposit_due_at', 'intended_start_date', 'application_id'])
                     ->unique('vendor_id')
                     ->keyBy('vendor_id');
             }
@@ -445,6 +445,16 @@ class StallService
             $paymentStatus = 'pending_deposit';
         }
 
+        $securityDepositDueAt = $stallRental?->security_deposit_due_at;
+        $depositExpiryDays = null;
+        $isDepositExpired = false;
+        if ($securityDepositDueAt) {
+            $depositExpiryDays = max(0, (int) now()->diffInDays($securityDepositDueAt, false));
+            $isDepositExpired = $securityDepositDueAt < now();
+        }
+        $applicationId = $rentalApplication?->application_id ?? $stallRental?->application_id;
+        $applicationRef = $applicationId ? '#APP-'.str_pad((string) $applicationId, 4, '0', STR_PAD_LEFT) : null;
+
         return [
             'id' => $stall->stall_id,
             'stall_number' => $stall->stall_number,
@@ -463,6 +473,12 @@ class StallService
             'svg_cell_id' => $stall->svg_cell_id,
             'section_id' => $stall->section_id,
             'section_name' => $stall->section?->section_name,
+            'security_deposit_due_at' => $securityDepositDueAt?->toIso8601String(),
+            'deposit_expiry_days' => $depositExpiryDays,
+            'is_deposit_expired' => $isDepositExpired,
+            'application_id' => $applicationId,
+            'application_ref' => $applicationRef,
+            'intended_start_date' => $stallRental?->intended_start_date?->format('Y-m-d') ?? $stallRental?->start_date?->format('Y-m-d'),
         ];
     }
 
@@ -477,7 +493,7 @@ class StallService
             } else {
                 $stallRental = StallRental::query()
                     ->where('vendor_id', $vendor->vendor_id)
-                    ->where('rental_status', 'active')
+                    ->whereIn('rental_status', ['active', 'pending'])
                     ->first();
             }
         }

@@ -231,7 +231,7 @@ function BillingDashboard() {
                                 }`}
                             >
                                 <History className="w-4 h-4" />
-                                <span>Payment History</span>
+                                <span>Payment Records & Receipts</span>
                                 {(active_stalls || []).length > 0 && (
                                     <span
                                         className={`ml-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
@@ -254,7 +254,7 @@ function BillingDashboard() {
                                 }`}
                             >
                                 <Receipt className="w-4 h-4" />
-                                <span>Bills & Invoices</span>
+                                <span>Monthly Rent Bills</span>
                                 {summary.overdue_bills_count > 0 && (
                                     <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white animate-pulse">
                                         {summary.overdue_bills_count} Overdue
@@ -271,11 +271,10 @@ function BillingDashboard() {
                                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                         <div>
                                             <h1 className="text-lg sm:text-xl font-bold text-blue-900 dark:text-blue-100">
-                                                Payment History
+                                                Payment Records & Receipts
                                             </h1>
                                             <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                                Select an active rented unit to
-                                                view its complete payment ledger
+                                                Select an active rented stall to view its official receipts and payment records.
                                             </p>
                                         </div>
                                         <span className="px-2.5 py-1 bg-blue-600 text-white rounded-full text-xs font-semibold shadow-xs w-fit sm:w-auto text-center">

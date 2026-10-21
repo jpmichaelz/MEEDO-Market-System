@@ -20,6 +20,12 @@ export interface Stall {
     svg_cell_id: string;
     section_id?: number;
     section_name?: string;
+    security_deposit_due_at?: string | null;
+    deposit_expiry_days?: number | null;
+    is_deposit_expired?: boolean;
+    application_id?: number | null;
+    application_ref?: string | null;
+    intended_start_date?: string | null;
     section?: {
         id?: number;
         section_id?: number;

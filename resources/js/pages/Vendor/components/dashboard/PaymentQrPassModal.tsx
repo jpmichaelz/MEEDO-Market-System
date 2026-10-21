@@ -59,9 +59,10 @@ export default function PaymentQrPassModal({
                 ? qrFileName
                 : `/storage/qrcodes/${qrFileName}`
             : null);
-    const fullName = vendor
-        ? `${vendor.first_name} ${vendor.last_name}`
-        : userFirstName;
+    const vendorFullName = vendor
+        ? `${vendor.first_name || ''} ${vendor.last_name || ''}`.trim()
+        : '';
+    const fullName = vendorFullName || userFirstName || 'Vendor';
 
     const handleDownloadQr = async () => {
         if (!qrCodeUrl) return;
@@ -169,10 +170,22 @@ export default function PaymentQrPassModal({
                                     : 'bg-slate-50 dark:bg-[#161C2A] border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-slate-100'
                             }`}
                         >
-                            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
+                            <span
+                                className={`text-[10px] font-medium block uppercase tracking-wider ${
+                                    isHighBrightness
+                                        ? 'text-slate-400'
+                                        : 'text-slate-500 dark:text-slate-400'
+                                }`}
+                            >
                                 Vendor Name
                             </span>
-                            <p className="text-xs sm:text-sm font-bold truncate mt-0.5 text-slate-900 dark:text-slate-100">
+                            <p
+                                className={`text-xs sm:text-sm font-bold truncate mt-0.5 ${
+                                    isHighBrightness
+                                        ? 'text-white'
+                                        : 'text-slate-900 dark:text-white'
+                                }`}
+                            >
                                 {fullName}
                             </p>
                         </div>
@@ -184,7 +197,13 @@ export default function PaymentQrPassModal({
                                     : 'bg-slate-50 dark:bg-[#161C2A] border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-slate-100'
                             }`}
                         >
-                            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
+                            <span
+                                className={`text-[10px] font-medium block uppercase tracking-wider ${
+                                    isHighBrightness
+                                        ? 'text-slate-400'
+                                        : 'text-slate-500 dark:text-slate-400'
+                                }`}
+                            >
                                 Stall Assignment
                             </span>
                             <p className="text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 truncate mt-0.5 flex items-center gap-1">

@@ -411,3 +411,69 @@ test('allows same stall number in different sections of public market but reject
     $duplicateResponse->assertStatus(422)
         ->assertJsonValidationErrors(['stall_number']);
 });
+
+test('stall mapping returns reservation and deposit details for reserved stalls', function () {
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    actingAs($user);
+
+    $establishment = Establishment::factory()->create(['name' => 'public_gymnasium']);
+    $section = Section::factory()->create();
+    $vendorUser = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->create([
+        'user_id' => $vendorUser->user_id,
+        'first_name' => 'Juan',
+        'last_name' => 'Dela Cruz',
+    ]);
+
+    $stall = Stall::factory()->create([
+        'stall_number' => 'GYM-27',
+        'establishment_id' => $establishment->id,
+        'section_id' => $section->section_id,
+        'status' => 'reserved',
+        'rental_rate' => 5000.00,
+        'svg_cell_id' => 'cell_gym_27',
+    ]);
+
+    $application = RentalApplication::create([
+        'stall_id' => $stall->stall_id,
+        'vendor_id' => $vendor->vendor_id,
+        'application_status' => 'approved',
+        'submitted_at' => now(),
+    ]);
+
+    $rental = StallRental::create([
+        'stall_id' => $stall->stall_id,
+        'vendor_id' => $vendor->vendor_id,
+        'application_id' => $application->application_id,
+        'start_date' => now(),
+        'end_date' => now()->addMonth(),
+        'rental_status' => 'pending',
+        'monthly_rent' => 5000.00,
+        'total_amount' => 5000.00,
+        'security_deposit_due_at' => now()->addDays(5),
+    ]);
+
+    $response = get("/api/stalls/by-svg-cell/{$stall->svg_cell_id}");
+
+    $response->assertStatus(200)
+        ->assertJsonPath('stall_number', 'GYM-27')
+        ->assertJsonPath('status', 'reserved')
+        ->assertJsonPath('vendor.name', 'Juan Dela Cruz')
+        ->assertJsonPath('application_id', $application->application_id)
+        ->assertJsonPath('is_deposit_expired', false);
+
+    expect($response->json('deposit_expiry_days'))->toBeGreaterThanOrEqual(4);
+
+    // Also verify StallService::getStallsForMapping
+    $service = app(StallService::class);
+    $mappingData = $service->getStallsForMapping();
+    $mappedStall = $mappingData->firstWhere('stall_number', 'GYM-27');
+
+    expect($mappedStall)->not->toBeNull();
+    expect($mappedStall['status'])->toBe('reserved');
+    expect($mappedStall['payment_status'])->toBe('pending_deposit');
+    expect($mappedStall['vendor']['name'])->toBe('Juan Dela Cruz');
+    expect($mappedStall['application_id'])->toBe($application->application_id);
+    expect($mappedStall['deposit_expiry_days'])->toBeGreaterThanOrEqual(4);
+});
+

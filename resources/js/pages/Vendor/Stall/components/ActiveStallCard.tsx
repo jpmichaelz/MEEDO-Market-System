@@ -236,10 +236,10 @@ export const ActiveStallCard: React.FC<ActiveStallCardProps> = ({
                             <div className="space-y-0.5 min-w-0">
                                 <span className="font-bold text-xs block">
                                     {isKickStall
-                                        ? '3 Months Overdue Notice'
+                                        ? '3 Months Unpaid Notice (Final)'
                                         : isViolationStall
-                                          ? '2 Months Overdue Violation'
-                                          : '1 Month Past Due'}
+                                          ? '2 Months Unpaid Notice'
+                                          : '1 Month Unpaid (Reminder)'}
                                 </span>
                                 <p className="text-[11px] leading-snug opacity-90">
                                     Total due: ₱
@@ -286,7 +286,7 @@ export const ActiveStallCard: React.FC<ActiveStallCardProps> = ({
                             <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                             <div className="space-y-0.5">
                                 <p className="font-bold text-rose-950 dark:text-rose-100 text-[11px]">
-                                    Termination Request Rejected
+                                    End Lease Request Rejected
                                 </p>
                                 <p className="text-rose-800 dark:text-rose-300 text-[11px] leading-snug">
                                     {stall.termination_request_rejection_reason}
@@ -309,7 +309,7 @@ export const ActiveStallCard: React.FC<ActiveStallCardProps> = ({
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="w-full sm:w-auto h-9 px-3 text-xs font-semibold rounded-xl border-slate-300 dark:border-zinc-700 bg-white/80 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-700 gap-1.5 shadow-2xs cursor-pointer active:scale-95 transition-all justify-center"
+                                className="w-full sm:w-auto h-9 px-3 text-xs font-semibold rounded-xl border-slate-300 dark:border-zinc-700 bg-white/80 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300 dark:hover:bg-amber-950/40 dark:hover:text-amber-300 dark:hover:border-amber-800 gap-1.5 shadow-2xs cursor-pointer active:scale-95 transition-all justify-center"
                             >
                                 <Wrench
                                     size={13}
@@ -338,7 +338,7 @@ export const ActiveStallCard: React.FC<ActiveStallCardProps> = ({
                     {stall.termination_request_status === 'pending' ? (
                         <span className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50">
                             <Clock className="w-3 h-3" />
-                            Termination Pending
+                            End Lease Pending
                         </span>
                     ) : (
                         stall.rental_id && (
@@ -352,7 +352,7 @@ export const ActiveStallCard: React.FC<ActiveStallCardProps> = ({
                                 }
                                 className="text-[11px] font-medium text-slate-400 hover:text-red-600 dark:text-zinc-500 dark:hover:text-red-400 transition-colors py-1 px-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer inline-flex items-center gap-1"
                             >
-                                Request Termination
+                                End Stall Lease
                             </button>
                         )
                     )}
