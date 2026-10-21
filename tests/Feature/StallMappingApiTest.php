@@ -476,4 +476,3 @@ test('stall mapping returns reservation and deposit details for reserved stalls'
     expect($mappedStall['application_id'])->toBe($application->application_id);
     expect($mappedStall['deposit_expiry_days'])->toBeGreaterThanOrEqual(4);
 });
-
