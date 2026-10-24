@@ -489,13 +489,32 @@ export default function LoiGenerator() {
                                     </span>
                                 </button>
                             ) : hasDownloaded ? (
-                                <Link
-                                    href="/register"
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-all duration-150 shadow-xs hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 min-h-[44px] cursor-pointer"
-                                >
-                                    <span>Proceed to Registration</span>
-                                    <ArrowRight className="h-4 w-4" />
-                                </Link>
+                                <div className="flex items-center gap-2 sm:gap-2.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDownload('pdf')}
+                                        disabled={isPrinting}
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 active:scale-[0.99] text-slate-700 font-semibold px-3 sm:px-4 py-2.5 text-xs sm:text-sm shadow-2xs hover:shadow-xs transition-all min-h-[44px] cursor-pointer disabled:opacity-50"
+                                    >
+                                        <Download className="h-4 w-4 text-slate-500" />
+                                        <span className="hidden sm:inline">
+                                            {isPrinting
+                                                ? 'Downloading...'
+                                                : 'Download Again'}
+                                        </span>
+                                        <span className="sm:hidden">
+                                            {isPrinting ? '...' : 'Download'}
+                                        </span>
+                                    </button>
+
+                                    <Link
+                                        href="/register"
+                                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition-all duration-150 shadow-xs hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 min-h-[44px] cursor-pointer"
+                                    >
+                                        <span>Proceed to Registration</span>
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                </div>
                             ) : (
                                 <button
                                     type="button"
