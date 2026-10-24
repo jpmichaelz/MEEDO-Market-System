@@ -7,7 +7,6 @@ import {
     Mail,
     Phone,
     Sparkles,
-    Store,
     XCircle,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -39,6 +38,27 @@ function VendorStallsPage() {
             'Vendor'
         );
     }, [vendor]);
+
+    const { totalBalance, yearlyTotal } = useMemo(() => {
+        const yearly = active_stalls.reduce(
+            (sum, s) => sum + s.monthly_rent * 12,
+            0,
+        );
+        const paid = active_stalls.reduce(
+            (sum, s) =>
+                sum +
+                (s.payments || []).reduce(
+                    (ps, p) =>
+                        ps + (p.payment_status !== 'voided' ? p.amount : 0),
+                    0,
+                ),
+            0,
+        );
+        return {
+            totalBalance: yearly - paid,
+            yearlyTotal: yearly,
+        };
+    }, [active_stalls]);
 
     const handleSelectStall = (stall: ActiveStall) => {
         router.visit(`/rcc/payments-history/rental/${stall.rental_id}`);
@@ -179,11 +199,28 @@ function VendorStallsPage() {
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2 self-start md:self-auto">
-                                <span className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5">
-                                    <Store className="w-3.5 h-3.5" />
-                                    {active_stalls.length} Active Stall
-                                    {active_stalls.length === 1 ? '' : 's'}
+                            <div className="flex flex-col items-start md:items-end self-start md:self-auto">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    Total Balance
+                                </span>
+                                <span
+                                    className={`text-lg sm:text-xl font-bold ${
+                                        totalBalance > 0
+                                            ? 'text-red-600 dark:text-red-400'
+                                            : 'text-emerald-600 dark:text-emerald-400'
+                                    }`}
+                                >
+                                    ₱
+                                    {totalBalance.toLocaleString('en-PH', {
+                                        minimumFractionDigits: 2,
+                                    })}
+                                </span>
+                                <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                                    of ₱
+                                    {yearlyTotal.toLocaleString('en-PH', {
+                                        minimumFractionDigits: 2,
+                                    })}
+                                    /yr
                                 </span>
                             </div>
                         </div>

@@ -98,8 +98,8 @@ const statusChips = [
 
 const dateSortOptions = [
     { value: '', label: 'Default Date' },
-    { value: 'asc', label: 'Oldest First' },
-    { value: 'desc', label: 'Newest First' },
+    { value: 'asc', label: 'Newest First' },
+    { value: 'desc', label: 'Oldest First' },
 ];
 
 const alphabeticalSortOptions = [

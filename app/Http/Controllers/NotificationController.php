@@ -44,7 +44,7 @@ class NotificationController extends Controller
         $dbNotifications = $this->notificationService->getUserNotifications($user, $limit, $filters);
 
         // Transform database notifications for frontend
-        $transformedDbNotifications = $dbNotifications->map(function ($notification) {
+        $transformedDbNotifications = $dbNotifications->map(function ($notification) use ($user) {
             $data = is_array($notification->data)
                 ? $notification->data
                 : (json_decode($notification->data ?? '', true) ?: []);
@@ -55,14 +55,7 @@ class NotificationController extends Controller
                 'title' => $data['title'] ?? 'Notification',
                 'message' => $data['message'] ?? 'You have a ne w notification.',
                 'icon' => $data['icon'] ?? 'bell',
-                'url' => isset($data['url'])
-                    ? strtr($data['url'], [
-                        '/vendor/payments' => '/vendor/payment-history',
-                        '/vendor/letter-of-intent' => '/vendor/documents',
-                        '/vendor/stalls' => '/vendor/mystall',
-                        '/vendor/rental-applications' => '/vendor/rental-application',
-                    ])
-                    : null,
+                'url' => \App\Services\NotificationService::resolveUrl($data['url'] ?? null, $user->role),
                 'priority' => $data['priority'] ?? 'normal',
                 'origin_role' => $notification->origin_role ?? ($data['origin_role'] ?? null),
                 'vendor_id' => $data['vendor_id'] ?? null,

@@ -3,6 +3,7 @@ import { useConnectionState } from '@/hooks/useOnlineStatus';
 import {
     getAllOutboxItems,
     getOutboxCount,
+    resetSyncingItems,
     type OutboxItem,
 } from '@/services/offlineDb';
 import {
@@ -39,7 +40,9 @@ export function useSyncManager(): UseSyncManagerReturn {
 
     // Initial load and listen for outbox mutations
     useEffect(() => {
-        loadOutboxState();
+        resetSyncingItems().finally(() => {
+            loadOutboxState();
+        });
 
         const handleOutboxUpdated = () => {
             loadOutboxState();

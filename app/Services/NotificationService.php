@@ -47,6 +47,46 @@ class NotificationService
         $this->send($notification, $users);
     }
 
+    /** Role => [URL prefix, fallback landing page]. */
+    protected const ROLE_HOME = [
+        'vendor' => ['/vendor/', '/vendor/dashboard'],
+        'market_supervisor' => ['/market-supervisor/', '/market-supervisor/dashboard'],
+        'revenue_clerk_collector' => ['/rcc/', '/rcc/dashboard'],
+        'head' => ['/head/', '/head/dashboard'],
+    ];
+
+    /**
+     * Make a stored notification URL safe for the recipient: fix legacy paths and
+     * fall back to the role's dashboard when the URL belongs to another role (avoids 403/404).
+     */
+    public static function resolveUrl(?string $url, \App\Enums\UserRole|string|null $role): ?string
+    {
+        if (! $url) {
+            return null;
+        }
+
+        $roleValue = $role instanceof \App\Enums\UserRole ? $role->value : (string) $role;
+
+        $url = strtr($url, [
+            '/vendor/payments' => '/vendor/payment-history',
+            '/vendor/letter-of-intent' => '/vendor/documents',
+            '/vendor/stalls' => '/vendor/mystall',
+            '/vendor/rental-applications' => '/vendor/rental-application',
+        ]);
+
+        [$prefix, $home] = self::ROLE_HOME[$roleValue] ?? [null, null];
+
+        if ($prefix === null || str_starts_with($url, $prefix)) {
+            return $url;
+        }
+
+        if ($roleValue === 'head' && preg_match('#payment|bill|deposit#', $url)) {
+            return '/head/reports';
+        }
+
+        return $home;
+    }
+
     /**
      * Cache TTL for notifications (3 minutes = 180 seconds).
      * Automatically invalidated when new notifications are sent or marked as read.
@@ -71,7 +111,7 @@ class NotificationService
         return Cache::remember("user_pending_toasts_{$user->user_id}", self::NOTIF_CACHE_TTL, function () use ($user, $limit) {
             $unreads = $user->unreadNotifications()->latest()->limit($limit)->get();
 
-            return $unreads->map(function ($notification) {
+            return $unreads->map(function ($notification) use ($user) {
                 $data = is_array($notification->data)
                     ? $notification->data
                     : (json_decode($notification->data ?? '', true) ?: []);
@@ -81,7 +121,7 @@ class NotificationService
                     'type' => (string) $notification->type,
                     'title' => (string) ($data['title'] ?? 'Notification'),
                     'message' => (string) ($data['message'] ?? 'You have a pending notification.'),
-                    'url' => isset($data['url']) ? (string) $data['url'] : null,
+                    'url' => self::resolveUrl($data['url'] ?? null, $user->role),
                     'priority' => (string) ($data['priority'] ?? 'normal'),
                 ];
             })->all();

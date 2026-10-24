@@ -44,6 +44,8 @@ class BatchSyncRequest extends FormRequest
             'items.*.action_type' => ['required', 'string', 'max:64'],
             'items.*.payload' => ['required', 'array'],
             'items.*.client_timestamp' => ['nullable', 'string'],
+            'items.*.user_id' => ['nullable', 'integer'],
+            'items.*.entity_key' => ['nullable', 'string', 'max:64'],
         ];
     }
 

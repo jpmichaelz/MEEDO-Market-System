@@ -8,7 +8,7 @@ use App\Http\Requests\Offline\BatchSyncRequest;
 use App\Models\LetterOfIntent;
 use App\Models\RentalApplication;
 use App\Models\Stall;
-use App\Models\StallMaintenanceTicket;
+use App\Models\MaintenanceTicket;
 use App\Models\StallRental;
 use App\Services\OfficialReceiptService;
 use App\Services\OfflineSyncService;
@@ -76,7 +76,7 @@ class OfflineSyncController extends Controller
             $data['next_or_number'] = OfficialReceiptService::getNextOrNumber();
         }
 
-        if (in_array($role, ['market_supervisor', 'supervisor', 'head', 'admin'])) {
+        if (in_array($roleValue, ['market_supervisor', 'supervisor', 'head', 'admin'])) {
             // Fetch stalls and tenant directory for Supervisor
             $stalls = Stall::with(['section', 'establishment', 'activeRental.vendor'])
                 ->get()
@@ -128,17 +128,17 @@ class OfflineSyncController extends Controller
                 });
 
             // Open Maintenance Tickets
-            $openTickets = StallMaintenanceTicket::with(['stall', 'vendor'])
+            $openTickets = MaintenanceTicket::with(['stall', 'vendor'])
                 ->whereIn('status', ['pending', 'in_progress'])
                 ->get()
-                ->map(function (StallMaintenanceTicket $t) {
+                ->map(function (MaintenanceTicket $t) {
                     return [
                         'ticket_id' => $t->ticket_id,
                         'ticket_number' => $t->ticket_number,
                         'stall_number' => $t->stall?->stall_number,
                         'vendor_name' => $t->vendor?->full_name,
                         'issue_type' => $t->issue_type,
-                        'urgency' => $t->urgency,
+                        'urgency' => $t->priority,
                         'status' => $t->status,
                         'description' => $t->description,
                         'created_at' => $t->created_at->toISOString(),

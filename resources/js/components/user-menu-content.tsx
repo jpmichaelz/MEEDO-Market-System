@@ -9,6 +9,7 @@ import { UserInfo } from '@/components/user-info';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
+import { clearOfflineData } from '@/services/offlineDb';
 import type { User } from '@/types';
 
 type Props = {
@@ -181,6 +182,9 @@ export function UserMenuContent({ user }: Props) {
                         href={logout()}
                         as="button"
                         method="post"
+                        onClick={() => {
+                            clearOfflineData();
+                        }}
                         className="
                             group
                             flex

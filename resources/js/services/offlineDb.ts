@@ -9,6 +9,7 @@ export interface OutboxItem {
     client_uuid: string;
     action_type:
         | 'rcc_payment'
+        | 'rcc_security_deposit'
         | 'supervisor_loi_approval'
         | 'supervisor_application_approval'
         | 'supervisor_ticket_status'
@@ -17,9 +18,13 @@ export interface OutboxItem {
     subtitle?: string;
     payload: Record<string, any>;
     client_timestamp: string;
-    status: 'pending' | 'syncing' | 'failed';
+    status: 'pending' | 'syncing' | 'failed' | 'conflict' | 'needs_review';
     error_msg?: string;
     retry_count?: number;
+    next_retry_at?: string;
+    user_id?: number;
+    entity_key?: string;
+    seq?: number;
 }
 
 export interface MasterlistCacheItem<T = any> {
@@ -86,7 +91,7 @@ export function generateClientUuid(): string {
 export async function enqueueOutboxItem(
     item: Omit<OutboxItem, 'client_timestamp' | 'status' | 'retry_count'> & {
         client_timestamp?: string;
-        status?: 'pending' | 'syncing' | 'failed';
+        status?: 'pending' | 'syncing' | 'failed' | 'conflict' | 'needs_review';
     }
 ): Promise<OutboxItem> {
     const db = await getDb();
@@ -95,6 +100,7 @@ export async function enqueueOutboxItem(
         client_timestamp: item.client_timestamp || new Date().toISOString(),
         status: item.status || 'pending',
         retry_count: 0,
+        seq: item.seq || Date.now(),
     };
 
     return new Promise((resolve, reject) => {
@@ -119,9 +125,44 @@ export async function getPendingOutboxItems(): Promise<OutboxItem[]> {
 
         req.onsuccess = () => {
             const all = (req.result as OutboxItem[]) || [];
-            // Sort chronologically
-            all.sort((a, b) => new Date(a.client_timestamp).getTime() - new Date(b.client_timestamp).getTime());
-            resolve(all.filter((i) => i.status === 'pending' || i.status === 'failed'));
+            const now = Date.now();
+            all.sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0) || new Date(a.client_timestamp).getTime() - new Date(b.client_timestamp).getTime());
+            resolve(
+                all.filter((i) => {
+                    if (i.status === 'pending') return true;
+                    if (i.status === 'failed') {
+                        if (!i.next_retry_at) return true;
+                        return new Date(i.next_retry_at).getTime() <= now;
+                    }
+                    return false;
+                })
+            );
+        };
+        req.onerror = () => reject(req.error);
+    });
+}
+
+export async function resetSyncingItems(): Promise<number> {
+    const db = await getDb();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_OUTBOX, 'readwrite');
+        const store = tx.objectStore(STORE_OUTBOX);
+        const req = store.getAll();
+
+        req.onsuccess = () => {
+            const all = (req.result as OutboxItem[]) || [];
+            let resetCount = 0;
+            for (const item of all) {
+                if (item.status === 'syncing') {
+                    item.status = 'pending';
+                    store.put(item);
+                    resetCount++;
+                }
+            }
+            if (resetCount > 0) {
+                window.dispatchEvent(new CustomEvent('meedo:outbox-updated'));
+            }
+            resolve(resetCount);
         };
         req.onerror = () => reject(req.error);
     });
@@ -136,7 +177,7 @@ export async function getAllOutboxItems(): Promise<OutboxItem[]> {
 
         req.onsuccess = () => {
             const all = (req.result as OutboxItem[]) || [];
-            all.sort((a, b) => new Date(b.client_timestamp).getTime() - new Date(a.client_timestamp).getTime());
+            all.sort((a, b) => (b.seq ?? 0) - (a.seq ?? 0) || new Date(b.client_timestamp).getTime() - new Date(a.client_timestamp).getTime());
             resolve(all);
         };
         req.onerror = () => reject(req.error);
@@ -145,7 +186,7 @@ export async function getAllOutboxItems(): Promise<OutboxItem[]> {
 
 export async function updateOutboxItemStatus(
     client_uuid: string,
-    status: 'pending' | 'syncing' | 'failed',
+    status: 'pending' | 'syncing' | 'failed' | 'conflict' | 'needs_review',
     error_msg?: string
 ): Promise<void> {
     const db = await getDb();
@@ -157,9 +198,29 @@ export async function updateOutboxItemStatus(
         getReq.onsuccess = () => {
             const item = getReq.result as OutboxItem | undefined;
             if (item) {
-                item.status = status;
+                if (status === 'failed') {
+                    const nextCount = (item.retry_count || 0) + 1;
+                    item.retry_count = nextCount;
+                    if (nextCount >= 5) {
+                        item.status = 'needs_review';
+                        item.next_retry_at = undefined;
+                    } else {
+                        item.status = 'failed';
+                        // Exponential backoff: min(2^retry * 30s, 15m)
+                        const delayMs = Math.min(Math.pow(2, nextCount) * 30000, 15 * 60 * 1000);
+                        item.next_retry_at = new Date(Date.now() + delayMs).toISOString();
+                    }
+                } else if (status === 'conflict') {
+                    item.status = 'conflict';
+                    item.next_retry_at = undefined;
+                } else {
+                    item.status = status;
+                    if (status === 'pending') {
+                        item.next_retry_at = undefined;
+                    }
+                }
+
                 if (error_msg !== undefined) item.error_msg = error_msg;
-                if (status === 'failed') item.retry_count = (item.retry_count || 0) + 1;
                 store.put(item);
             }
         };
@@ -230,3 +291,18 @@ export async function getMasterlistCache<T = any>(key: string): Promise<Masterli
         req.onerror = () => resolve(null);
     });
 }
+
+export async function clearOfflineData(): Promise<void> {
+    const db = await getDb();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_OUTBOX, STORE_CACHE], 'readwrite');
+        tx.objectStore(STORE_OUTBOX).clear();
+        tx.objectStore(STORE_CACHE).clear();
+        tx.oncomplete = () => {
+            window.dispatchEvent(new CustomEvent('meedo:outbox-updated'));
+            resolve();
+        };
+        tx.onerror = () => reject(tx.error);
+    });
+}
+

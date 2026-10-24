@@ -1,6 +1,11 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 import {
     avatarRatingStyles,
@@ -104,22 +109,69 @@ export default function PaymentsHistoryTable({
             meta: { className: cellClass },
             cell: ({ row }) => {
                 const stalls = row.original.active_stalls;
-                const preview = stalls
-                    .slice(0, 3)
-                    .map((s) => s.stall.stall_number)
-                    .join(', ');
-                const extra = stalls.length > 3 ? ` +${stalls.length - 3}` : '';
+                if (!stalls || stalls.length === 0) {
+                    return (
+                        <div className="flex items-center gap-1.5 whitespace-nowrap text-slate-400">
+                            <Store className="h-3.5 w-3.5 shrink-0" />
+                            <span className="text-xs">—</span>
+                        </div>
+                    );
+                }
+
+                if (stalls.length === 1) {
+                    return (
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
+                            <Store className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                                {stalls[0].stall.stall_number}
+                            </span>
+                        </div>
+                    );
+                }
+
+                const remaining = stalls.length - 1;
 
                 return (
-                    <div className="flex items-center gap-1.5 whitespace-normal break-words max-w-[200px]">
-                        <Store className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                            {stalls.length === 0 ? '—' : `${preview}${extra}`}
-                        </span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                            ({stalls.length})
-                        </span>
-                    </div>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <div
+                                tabIndex={0}
+                                role="button"
+                                aria-label={`Active stalls: ${stalls.map((s) => s.stall.stall_number).join(', ')}`}
+                                className="inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-blue-500"
+                            >
+                                <Store className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                                    {stalls[0].stall.stall_number}
+                                </span>
+                                <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                    +{remaining}
+                                </span>
+                            </div>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="text-xs">
+                            <p className="font-semibold mb-1 text-[11px]">
+                                Active Stalls ({stalls.length})
+                            </p>
+                            <div className="flex flex-col gap-0.5">
+                                {stalls.map((s) => (
+                                    <div
+                                        key={s.rental_id}
+                                        className="flex items-center justify-between gap-3 text-[11px]"
+                                    >
+                                        <span className="font-medium">
+                                            {s.stall.stall_number}
+                                        </span>
+                                        {s.stall.establishment?.name && (
+                                            <span className="opacity-75 text-[10px]">
+                                                {s.stall.establishment.name}
+                                            </span>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </TooltipContent>
+                    </Tooltip>
                 );
             },
         },

@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { useConnectionState } from '@/hooks/useOnlineStatus';
 import { useRecordPaymentFlow } from '@/hooks/useRecordPaymentFlow';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { getMasterlistCache } from '@/services/offlineDb';
 import type { BreadcrumbItem } from '@/types';
 import PaymentSuccessModal from '../payment-transaction/Dialogs/PaymentSuccessModal';
 import ProcessPaymentModal from '../payment-transaction/Dialogs/ProcessPaymentModal';
@@ -64,9 +65,7 @@ export default function RecordPaymentsIndex({
     const [hasPendingSecurityDeposit, setHasPendingSecurityDeposit] =
         useState(false);
 
-    const [loadingVendorId, setLoadingVendorId] = useState<number | null>(
-        null,
-    );
+    const [loadingVendorId, setLoadingVendorId] = useState<number | null>(null);
     // ponytail: short-lived in-memory cache; upgrade to server cache if needed
     const vendorCacheRef = useRef(
         new Map<string, { t: number; p: Promise<any> }>(),
@@ -76,12 +75,72 @@ export default function RecordPaymentsIndex({
         const key = String(vendorIdentifier).trim();
         const hit = vendorCacheRef.current.get(key);
         if (hit && Date.now() - hit.t < 30000) return hit.p;
-        const p = fetch(`/rcc/vendors/${encodeURIComponent(key)}/payments`, {
-            headers: { Accept: 'application/json' },
-        }).then((res) => {
-            if (!res.ok) throw new Error('fetch failed');
-            return res.json();
-        });
+
+        const p = (async () => {
+            try {
+                const res = await fetch(
+                    `/rcc/vendors/${encodeURIComponent(key)}/payments`,
+                    {
+                        headers: { Accept: 'application/json' },
+                    },
+                );
+                if (!res.ok) throw new Error('fetch failed');
+                return await res.json();
+            } catch (err) {
+                // Offline fallback from pre-cached masterlist
+                const cached = await getMasterlistCache<any>('masterlist');
+                const roster: any[] = cached?.data?.rcc_roster || [];
+                const cleanKey = key.toLowerCase();
+
+                const matched = roster.filter(
+                    (r) =>
+                        String(r.vendor_id).toLowerCase() === cleanKey ||
+                        r.vendor_name?.toLowerCase().includes(cleanKey) ||
+                        (r.stall_number &&
+                            String(r.stall_number).toLowerCase() === cleanKey),
+                );
+
+                if (matched.length > 0) {
+                    const first = matched[0];
+                    const mappedPayments: Payment[] = matched.map((r) => ({
+                        id: r.rental_id,
+                        rentalId: r.rental_id,
+                        referenceNumber: `RNT-${r.rental_id}`,
+                        vendorId: String(r.vendor_id),
+                        vendorName: r.vendor_name,
+                        vendorEmail: '',
+                        paymentType: 'rental',
+                        amount: Number(r.monthly_rent || 0),
+                        balance: Number(r.total_due || 0),
+                        totalAmount: Number(r.total_due || 0),
+                        stallNumber: r.stall_number,
+                        establishment: r.establishment_name,
+                        sectionName: r.section_name,
+                        rentalStatus: r.rental_status || 'active',
+                        status: (r.payment_status as any) || 'pending',
+                        paymentMethod: 'cash',
+                        paymentDate: null,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                    }));
+
+                    return {
+                        vendor: {
+                            vendor_id: first.vendor_id,
+                            user_id: 0,
+                            vendor_name: first.vendor_name,
+                            contact_number: '',
+                            account_status: 'active',
+                        },
+                        payments: mappedPayments,
+                        hasPendingSecurityDeposit: false,
+                    };
+                }
+
+                throw err;
+            }
+        })();
+
         p.catch(() => vendorCacheRef.current.delete(key));
         vendorCacheRef.current.set(key, { t: Date.now(), p });
         return p;
@@ -164,7 +223,8 @@ export default function RecordPaymentsIndex({
                     Boolean(data.hasPendingSecurityDeposit),
                 );
 
-                const isSingleStall = paymentsList.length === 1 && Boolean(paymentsList[0]);
+                const isSingleStall =
+                    paymentsList.length === 1 && Boolean(paymentsList[0]);
 
                 if (!isSingleStall && data.vendor) {
                     setSelectedVendor({
@@ -189,7 +249,9 @@ export default function RecordPaymentsIndex({
                 }
 
                 if (paymentsList.length === 0) {
-                    toast.warning('No active rentals or pending payments found for this vendor.');
+                    toast.warning(
+                        'No active rentals or pending payments found for this vendor.',
+                    );
                     return;
                 }
 
@@ -231,11 +293,7 @@ export default function RecordPaymentsIndex({
     // Stale data guard: drop cache whenever a payment modal opens/closes
     useEffect(() => {
         vendorCacheRef.current.clear();
-    }, [
-        processPaymentModalOpen,
-        securityDepositModalOpen,
-        successModalOpen,
-    ]);
+    }, [processPaymentModalOpen, securityDepositModalOpen, successModalOpen]);
 
     const handleClearSelection = () => {
         setSelectedVendor(null);

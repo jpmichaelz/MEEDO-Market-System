@@ -181,9 +181,17 @@ class IndexPaymentRecordController extends Controller
             ];
         }
 
-        // Sort: newest payment date first
+        // Sort: newest payment date first, fallback to createdAt and ID desc
         usort($paymentRows, function ($a, $b) {
-            return strcmp($b['paymentDate'] ?? '', $a['paymentDate'] ?? '');
+            $cmpDate = strcmp($b['paymentDate'] ?? '', $a['paymentDate'] ?? '');
+            if ($cmpDate !== 0) {
+                return $cmpDate;
+            }
+            $cmpCreated = strcmp($b['createdAt'] ?? '', $a['createdAt'] ?? '');
+            if ($cmpCreated !== 0) {
+                return $cmpCreated;
+            }
+            return ($b['paymentId'] ?? $b['id'] ?? 0) <=> ($a['paymentId'] ?? $a['id'] ?? 0);
         });
 
         $totalCompletedAmount = array_sum(

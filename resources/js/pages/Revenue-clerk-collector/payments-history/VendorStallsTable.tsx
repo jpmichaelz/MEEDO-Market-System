@@ -16,10 +16,7 @@ import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import StatusFilter, {
     type StatusOption,
 } from '@/components/Filters/StatusFilter';
-import {
-    getPaymentStatusRowClasses,
-    normalizePaymentStatus,
-} from '@/consts/color';
+import { normalizePaymentStatus } from '@/consts/color';
 import type { ActiveStall } from './types';
 import { formatCurrency, formatFilipinoDate } from './utils';
 
@@ -177,6 +174,48 @@ function formatEstablishmentName(name?: string | null): string {
         .join(' ');
 }
 
+function getStallCardTheme(status: string | undefined | null) {
+    const normalized = normalizePaymentStatus(status);
+    switch (normalized) {
+        case 'advance':
+            return {
+                card: 'border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/75 via-purple-50/30 to-white dark:from-indigo-950/40 dark:via-[#131622] dark:to-[#11141F] hover:bg-indigo-100/50',
+                iconBox: 'bg-indigo-100 text-indigo-700 border-indigo-200/80 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800/60',
+                divider: 'border-indigo-200/60 dark:border-indigo-900/40',
+                actionText: 'text-indigo-600 dark:text-indigo-400',
+            };
+        case 'completed':
+            return {
+                card: 'border border-emerald-200/80 dark:border-emerald-900/60 bg-gradient-to-br from-emerald-50/75 via-teal-50/30 to-white dark:from-emerald-950/40 dark:via-[#131622] dark:to-[#11141F] hover:bg-emerald-100/50',
+                iconBox: 'bg-emerald-100 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/60',
+                divider: 'border-emerald-200/60 dark:border-emerald-900/40',
+                actionText: 'text-emerald-600 dark:text-emerald-400',
+            };
+        case 'partial':
+            return {
+                card: 'border border-orange-200/80 dark:border-orange-900/60 bg-gradient-to-br from-orange-50/75 via-amber-50/30 to-white dark:from-orange-950/40 dark:via-[#131622] dark:to-[#11141F] hover:bg-orange-100/50',
+                iconBox: 'bg-orange-100 text-orange-700 border-orange-200/80 dark:bg-orange-950/70 dark:text-orange-300 dark:border-orange-800/60',
+                divider: 'border-orange-200/60 dark:border-orange-900/40',
+                actionText: 'text-orange-600 dark:text-orange-400',
+            };
+        case 'overdue':
+            return {
+                card: 'border border-rose-200/80 dark:border-rose-900/60 bg-gradient-to-br from-rose-50/75 via-red-50/30 to-white dark:from-rose-950/40 dark:via-[#131622] dark:to-[#11141F] hover:bg-rose-100/50',
+                iconBox: 'bg-rose-100 text-rose-700 border-rose-200/80 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800/60',
+                divider: 'border-rose-200/60 dark:border-rose-900/40',
+                actionText: 'text-rose-600 dark:text-rose-400',
+            };
+        case 'pending':
+        default:
+            return {
+                card: 'border border-amber-200/80 dark:border-amber-900/60 bg-gradient-to-br from-amber-50/75 via-yellow-50/30 to-white dark:from-amber-950/40 dark:via-[#131622] dark:to-[#11141F] hover:bg-amber-100/50',
+                iconBox: 'bg-amber-100 text-amber-700 border-amber-200/80 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800/60',
+                divider: 'border-amber-200/60 dark:border-amber-900/40',
+                actionText: 'text-amber-600 dark:text-amber-400',
+            };
+    }
+}
+
 export default function VendorStallsTable({
     active_stalls,
     filteredStalls,
@@ -191,12 +230,19 @@ export default function VendorStallsTable({
         <div className="space-y-4">
             {/* Search and Filters Header */}
             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-                <div className="w-full sm:w-72">
-                    <SearchBarFilter
-                        value={stallSearch}
-                        onChange={setStallSearch}
-                        placeholder="Search by stall no., facility..."
-                    />
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="w-full sm:w-72">
+                        <SearchBarFilter
+                            value={stallSearch}
+                            onChange={setStallSearch}
+                            placeholder="Search by stall no., facility..."
+                        />
+                    </div>
+                    <span className="shrink-0 px-2.5 py-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 rounded-xl text-xs font-bold shadow-2xs inline-flex items-center gap-1.5">
+                        <Store className="w-3.5 h-3.5" />
+                        {active_stalls.length} Active Stall
+                        {active_stalls.length === 1 ? '' : 's'}
+                    </span>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -234,10 +280,6 @@ export default function VendorStallsTable({
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                     {filteredStalls.map((stall) => {
-                        const isMarket = (stall.stall.establishment?.name || '')
-                            .toLowerCase()
-                            .includes('market');
-                        const unitLabel = isMarket ? 'Stall' : 'Unit / Space';
                         const establishmentFormatted = formatEstablishmentName(
                             stall.stall.establishment?.name,
                         );
@@ -250,14 +292,13 @@ export default function VendorStallsTable({
                         const effectiveStatus = isAdv
                             ? 'advance'
                             : stall.payment_status;
+                        const theme = getStallCardTheme(effectiveStatus);
 
                         return (
                             <div
                                 key={stall.rental_id}
                                 onClick={() => onSelectStall(stall)}
-                                className={`group relative rounded-xl border p-4 sm:p-5 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden ${getPaymentStatusRowClasses(
-                                    effectiveStatus,
-                                )}`}
+                                className={`group relative rounded-xl border p-4 sm:p-5 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden ${theme.card}`}
                             >
                                 {/* Corner Status Badge sticking directly to Top-Right Corner */}
                                 <div className="absolute top-0 right-0 z-10">
@@ -266,14 +307,13 @@ export default function VendorStallsTable({
 
                                 <div>
                                     {/* Top Row: Unit Badge & Info */}
-                                    <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-slate-800/80 pr-24">
+                                    <div className={`flex items-start justify-between gap-2 pb-3 border-b pr-24 ${theme.divider}`}>
                                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                            <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-transform shrink-0 shadow-2xs">
+                                            <div className={`h-10 w-10 rounded-xl border flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 shadow-2xs ${theme.iconBox}`}>
                                                 <Store className="w-5 h-5" />
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
-                                                    {unitLabel}{' '}
                                                     {stall.stall.stall_number}
                                                 </h3>
                                                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5 truncate">
@@ -351,14 +391,14 @@ export default function VendorStallsTable({
                                 </div>
 
                                 {/* Bottom Action Footer */}
-                                <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                                <div className={`pt-3 border-t flex items-center justify-between text-xs ${theme.divider}`}>
                                     <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-medium">
                                         <Receipt className="w-3.5 h-3.5 text-blue-500" />
                                         {paymentCount} payment record
                                         {paymentCount === 1 ? '' : 's'}
                                     </span>
 
-                                    <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
+                                    <div className={`inline-flex items-center gap-1 text-xs font-semibold group-hover:translate-x-0.5 transition-transform ${theme.actionText}`}>
                                         <span>View Payment Ledger</span>
                                         <ChevronRight className="w-4 h-4" />
                                     </div>

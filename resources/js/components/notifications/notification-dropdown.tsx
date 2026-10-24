@@ -1,6 +1,6 @@
-import { Link } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
 import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
+import { Link, router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 interface Notification {
     id: string;
@@ -128,7 +128,9 @@ export default function NotificationDropdown({
                 // Ensure state and broadcast are locked at 0
                 syncUnreadCount(0);
                 window.dispatchEvent(
-                    new CustomEvent('notifications:count-updated', { detail: 0 }),
+                    new CustomEvent('notifications:count-updated', {
+                        detail: 0,
+                    }),
                 );
             } else {
                 console.warn('Failed to persist mark all as read on server');
@@ -222,13 +224,13 @@ export default function NotificationDropdown({
         }
     };
 
-    const handleNotificationClick = (notification: Notification) => {
+    const handleNotificationClick = async (notification: Notification) => {
         if (!notification.read) {
-            handleMarkAsRead(notification.id);
+            await handleMarkAsRead(notification.id);
         }
 
         if (notification.url) {
-            window.location.href = notification.url;
+            router.visit(notification.url);
         }
 
         onClose?.();

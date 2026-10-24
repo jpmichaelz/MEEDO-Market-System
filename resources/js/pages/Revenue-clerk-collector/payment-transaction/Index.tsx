@@ -120,14 +120,23 @@ function PaymentTransactionIndex() {
                 : nameB.localeCompare(nameA);
         }
 
-        // Date sorting
+        // Date sorting (ASC = newest first, DESC = oldest first)
         if (filters.dateSort) {
-            const dateA = new Date(a.createdAt).getTime();
-            const dateB = new Date(b.createdAt).getTime();
-            return filters.dateSort === 'asc' ? dateA - dateB : dateB - dateA;
+            const dateA = new Date(a.createdAt || a.paymentDate || 0).getTime();
+            const dateB = new Date(b.createdAt || b.paymentDate || 0).getTime();
+            if (dateA !== dateB) {
+                return filters.dateSort === 'asc' ? dateB - dateA : dateA - dateB;
+            }
+            return filters.dateSort === 'asc'
+                ? (b.paymentId ?? b.id ?? 0) - (a.paymentId ?? a.id ?? 0)
+                : (a.paymentId ?? a.id ?? 0) - (b.paymentId ?? b.id ?? 0);
         }
 
-        return 0;
+        // Default sort: newest transactions first
+        const timeA = new Date(a.createdAt || a.paymentDate || 0).getTime();
+        const timeB = new Date(b.createdAt || b.paymentDate || 0).getTime();
+        if (timeB !== timeA) return timeB - timeA;
+        return (b.paymentId ?? b.id ?? 0) - (a.paymentId ?? a.id ?? 0);
     });
 
     return (

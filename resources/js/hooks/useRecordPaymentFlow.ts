@@ -147,6 +147,7 @@ export function useRecordPaymentFlow({
             await enqueueOutboxItem({
                 client_uuid: clientUuid,
                 action_type: 'rcc_payment',
+                entity_key: `rental:${currentPayment.id}`,
                 title: `Payment: ₱${parseFloat(data.amount).toLocaleString()} - ${currentPayment.vendorName}`,
                 subtitle: `Stall ${currentPayment.stallNumber || 'N/A'} • Ref: ${fallbackRef}`,
                 payload: {

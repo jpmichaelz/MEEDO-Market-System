@@ -47,6 +47,12 @@ class Stall extends Model
         return $this->hasMany(StallRental::class, 'stall_id', 'stall_id');
     }
 
+    public function activeRental()
+    {
+        return $this->hasOne(StallRental::class, 'stall_id', 'stall_id')
+            ->where('rental_status', 'active');
+    }
+
     public function rentalApplications()
     {
         return $this->hasMany(RentalApplication::class, 'stall_id', 'stall_id');

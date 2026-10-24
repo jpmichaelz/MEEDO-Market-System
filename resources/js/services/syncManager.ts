@@ -2,6 +2,7 @@ import { secureFetch } from '@/lib/csrf';
 import {
     getPendingOutboxItems,
     removeOutboxItem,
+    resetSyncingItems,
     setMasterlistCache,
     updateOutboxItemStatus,
     type OutboxItem,
@@ -52,19 +53,35 @@ export async function syncOutbox(): Promise<{
             await updateOutboxItemStatus(item.client_uuid, 'syncing');
         }
 
-        // Send payload in batches of 25
+        // Send payload in batches of 25 with dependency preservation
         const BATCH_SIZE = 25;
         let totalSynced = 0;
         let totalFailed = 0;
+        const failedEntityKeys = new Set<string>();
 
         for (let i = 0; i < pendingItems.length; i += BATCH_SIZE) {
-            const chunk = pendingItems.slice(i, i + BATCH_SIZE);
+            const rawChunk = pendingItems.slice(i, i + BATCH_SIZE);
+            const chunk: OutboxItem[] = [];
+
+            for (const item of rawChunk) {
+                if (item.entity_key && failedEntityKeys.has(item.entity_key)) {
+                    // Dependent item failed earlier; revert back to pending to avoid out-of-order execution
+                    await updateOutboxItemStatus(item.client_uuid, 'pending');
+                    continue;
+                }
+                chunk.push(item);
+            }
+
+            if (chunk.length === 0) continue;
+
             const payload = {
                 items: chunk.map((item) => ({
                     client_uuid: item.client_uuid,
                     action_type: item.action_type,
                     payload: item.payload,
                     client_timestamp: item.client_timestamp,
+                    user_id: item.user_id,
+                    entity_key: item.entity_key,
                 })),
             };
 
@@ -78,6 +95,9 @@ export async function syncOutbox(): Promise<{
                 for (const item of chunk) {
                     await updateOutboxItemStatus(item.client_uuid, 'failed', `Server error (${response.status}): ${errorText.substring(0, 100)}`);
                     totalFailed++;
+                    if (item.entity_key) {
+                        failedEntityKeys.add(item.entity_key);
+                    }
                 }
                 continue;
             }
@@ -86,12 +106,22 @@ export async function syncOutbox(): Promise<{
             const results: Array<{ client_uuid: string; status: string; error?: string }> = data.results || [];
 
             for (const res of results) {
+                const matchingItem = chunk.find((it) => it.client_uuid === res.client_uuid);
                 if (res.status === 'synced' || res.status === 'already_synced') {
                     await removeOutboxItem(res.client_uuid);
                     totalSynced++;
+                } else if (res.status === 'conflict') {
+                    await updateOutboxItemStatus(res.client_uuid, 'conflict', res.error || 'Server state conflict');
+                    totalFailed++;
+                    if (matchingItem?.entity_key) {
+                        failedEntityKeys.add(matchingItem.entity_key);
+                    }
                 } else {
                     await updateOutboxItemStatus(res.client_uuid, 'failed', res.error || 'Sync failed');
                     totalFailed++;
+                    if (matchingItem?.entity_key) {
+                        failedEntityKeys.add(matchingItem.entity_key);
+                    }
                 }
             }
         }
@@ -107,8 +137,10 @@ export async function syncOutbox(): Promise<{
         return { total: pendingItems.length, synced: totalSynced, failed: totalFailed };
     } catch (error: any) {
         console.error('Failed to sync outbox queue:', error);
+        await resetSyncingItems();
         return { total: 0, synced: 0, failed: 1 };
     } finally {
+        await resetSyncingItems();
         isSyncing = false;
         window.dispatchEvent(
             new CustomEvent('meedo:sync-status', {

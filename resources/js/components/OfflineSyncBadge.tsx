@@ -1,15 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-    AlertCircle,
-    CheckCircle2,
-    Clock,
-    Cloud,
-    CloudOff,
-    Loader2,
-    RefreshCw,
-    Trash2,
-} from 'lucide-react';
-import { useState } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -19,7 +7,22 @@ import {
 } from '@/components/ui/dialog';
 import { useConnectionState } from '@/hooks/useOnlineStatus';
 import { useSyncManager } from '@/hooks/useSyncManager';
-import { removeOutboxItem } from '@/services/offlineDb';
+import { removeOutboxItem, updateOutboxItemStatus } from '@/services/offlineDb';
+import { motion } from 'framer-motion';
+import {
+    AlertCircle,
+    AlertTriangle,
+    CheckCircle2,
+    Clock,
+    Cloud,
+    CloudOff,
+    Loader2,
+    RefreshCw,
+    RotateCcw,
+    ShieldAlert,
+    Trash2,
+} from 'lucide-react';
+import { useState } from 'react';
 
 export function OfflineSyncBadge() {
     const { isOnline } = useConnectionState();
@@ -151,6 +154,11 @@ export function OfflineSyncBadge() {
                                         <div className="flex items-center gap-1.5 font-semibold text-foreground">
                                             {item.status === 'syncing' ? (
                                                 <Loader2 className="size-3 animate-spin text-sky-500" />
+                                            ) : item.status === 'conflict' ? (
+                                                <ShieldAlert className="size-3 text-red-600 dark:text-red-400" />
+                                            ) : item.status ===
+                                              'needs_review' ? (
+                                                <AlertTriangle className="size-3 text-amber-500" />
                                             ) : item.status === 'failed' ? (
                                                 <AlertCircle className="size-3 text-red-500" />
                                             ) : (
@@ -159,6 +167,16 @@ export function OfflineSyncBadge() {
                                             <span className="truncate">
                                                 {item.title || item.action_type}
                                             </span>
+                                            {item.status === 'conflict' && (
+                                                <span className="px-1.5 py-0.5 rounded text-[10px] bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 font-bold">
+                                                    Conflict
+                                                </span>
+                                            )}
+                                            {item.status === 'needs_review' && (
+                                                <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-bold">
+                                                    Needs Review
+                                                </span>
+                                            )}
                                         </div>
                                         {item.subtitle && (
                                             <p className="text-muted-foreground mt-0.5 truncate">
@@ -173,21 +191,44 @@ export function OfflineSyncBadge() {
                                         <p className="text-[10px] text-muted-foreground/75 mt-1">
                                             Recorded:{' '}
                                             {formatTime(item.client_timestamp)}
+                                            {item.retry_count
+                                                ? ` • Retries: ${item.retry_count}`
+                                                : ''}
                                         </p>
                                     </div>
 
-                                    <button
-                                        type="button"
-                                        onClick={async () => {
-                                            await removeOutboxItem(
-                                                item.client_uuid,
-                                            );
-                                        }}
-                                        className="text-muted-foreground hover:text-red-600 p-1 rounded transition-colors"
-                                        title="Discard item"
-                                    >
-                                        <Trash2 className="size-3.5" />
-                                    </button>
+                                    <div className="flex items-center gap-1">
+                                        {(item.status === 'failed' ||
+                                            item.status === 'needs_review' ||
+                                            item.status === 'conflict') && (
+                                            <button
+                                                type="button"
+                                                onClick={async () => {
+                                                    await updateOutboxItemStatus(
+                                                        item.client_uuid,
+                                                        'pending',
+                                                    );
+                                                    syncNow();
+                                                }}
+                                                className="text-muted-foreground hover:text-foreground p-1 rounded transition-colors"
+                                                title="Retry sync now"
+                                            >
+                                                <RotateCcw className="size-3.5" />
+                                            </button>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={async () => {
+                                                await removeOutboxItem(
+                                                    item.client_uuid,
+                                                );
+                                            }}
+                                            className="text-muted-foreground hover:text-red-600 p-1 rounded transition-colors"
+                                            title="Discard item"
+                                        >
+                                            <Trash2 className="size-3.5" />
+                                        </button>
+                                    </div>
                                 </div>
                             ))
                         )}

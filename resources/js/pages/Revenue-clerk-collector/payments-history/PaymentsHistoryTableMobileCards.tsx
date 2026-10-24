@@ -72,10 +72,6 @@ export function PaymentsHistoryTableMobileCards({
                 </div>
             ) : (
                 vendors.map((vendor) => {
-                    const stallPreview = vendor.active_stalls
-                        .slice(0, 2)
-                        .map((s) => s.stall.stall_number)
-                        .join(', ');
                     const cfg =
                         ratingConfig[vendor.payer_rating] ??
                         ratingConfig.neutral;
@@ -140,15 +136,20 @@ export function PaymentsHistoryTableMobileCards({
                                     <span className="text-[10px] text-gray-500 dark:text-gray-400 block uppercase tracking-wider font-semibold">
                                         Active Stalls
                                     </span>
-                                    <p className="font-bold text-gray-800 dark:text-gray-200 inline-flex items-center gap-1 truncate mt-0.5">
+                                    <p className="font-bold text-gray-800 dark:text-gray-200 inline-flex items-center gap-1.5 truncate mt-0.5">
                                         <Store className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-                                        {vendor.active_stalls.length === 0
-                                            ? '—'
-                                            : `${stallPreview}${
-                                                  vendor.active_stalls.length > 2
-                                                      ? ` +${vendor.active_stalls.length - 2}`
-                                                      : ''
-                                              } (${vendor.active_stalls.length})`}
+                                        {vendor.active_stalls.length === 0 ? (
+                                            '—'
+                                        ) : vendor.active_stalls.length === 1 ? (
+                                            vendor.active_stalls[0].stall.stall_number
+                                        ) : (
+                                            <>
+                                                <span>{vendor.active_stalls[0].stall.stall_number}</span>
+                                                <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                                    +{vendor.active_stalls.length - 1}
+                                                </span>
+                                            </>
+                                        )}
                                     </p>
                                 </div>
                                 <div className="text-right shrink-0">
