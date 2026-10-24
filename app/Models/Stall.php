@@ -58,6 +58,13 @@ class Stall extends Model
         return $this->hasMany(RentalApplication::class, 'stall_id', 'stall_id');
     }
 
+    public function holderApplication()
+    {
+        return $this->hasOne(RentalApplication::class, 'stall_id', 'stall_id')
+            ->where('application_status', 'approved')
+            ->latestOfMany('application_id');
+    }
+
     public function maintenanceTickets()
     {
         return $this->hasMany(MaintenanceTicket::class, 'stall_id', 'stall_id');

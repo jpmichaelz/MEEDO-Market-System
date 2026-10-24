@@ -42,7 +42,15 @@ class ViewRentalApplicationsController extends Controller
             : collect();
 
         // Get rental applications with eager loaded relationships (excluding conflict stalls)
-        $applications = RentalApplication::with(['vendor.user', 'stall.section', 'stall.establishment'])
+        $applications = RentalApplication::with([
+            'vendor.user',
+            'stall.section',
+            'stall.establishment',
+            'stall.stallRentals' => function ($query) {
+                $query->whereIn('rental_status', ['active', 'pending']);
+            },
+            'stallRental',
+        ])
             ->when(! empty($conflictStallIds), function ($query) use ($conflictStallIds) {
                 $query->whereNotIn('stall_id', $conflictStallIds);
             })
@@ -54,9 +62,51 @@ class ViewRentalApplicationsController extends Controller
             $vendor = $app->vendor;
             $stall = $app->stall;
 
+            $isBlocked = false;
+            $blockedReason = null;
+
+            if ($app->application_status !== 'approved' && $stall) {
+                $existingStallRental = $app->stallRental;
+                $activeOrPendingRentals = $stall->stallRentals ?? collect();
+
+                if (in_array($stall->status, ['occupied', 'reserved', 'maintenance'], true)) {
+                    $isSelfReserved = ($stall->status === 'reserved'
+                        && $existingStallRental
+                        && $existingStallRental->rental_status === 'pending');
+
+                    if (! $isSelfReserved) {
+                        $isBlocked = true;
+                        if ($stall->status === 'reserved') {
+                            $holdingRental = $activeOrPendingRentals->firstWhere('rental_status', 'pending');
+                            $due = $holdingRental?->security_deposit_due_at;
+                            $blockedReason = $due
+                                ? "Stall is reserved by another applicant (deposit due {$due->format('M d, Y')})."
+                                : 'Stall is currently reserved by another applicant.';
+                        } elseif ($stall->status === 'occupied') {
+                            $blockedReason = 'Stall is currently occupied by an active tenant.';
+                        } else {
+                            $blockedReason = "Stall is currently under {$stall->status}.";
+                        }
+                    }
+                }
+
+                if (! $isBlocked) {
+                    $competingRentals = $activeOrPendingRentals->when($existingStallRental, function ($c) use ($existingStallRental) {
+                        return $c->where('rental_id', '!=', $existingStallRental->rental_id);
+                    });
+
+                    if ($competingRentals->isNotEmpty()) {
+                        $isBlocked = true;
+                        $blockedReason = 'Stall already has an active or pending rental with another vendor.';
+                    }
+                }
+            }
+
             return [
                 'application_id' => $app->application_id,
                 'application_status' => $app->application_status,
+                'stall_blocked' => $isBlocked,
+                'stall_blocked_reason' => $blockedReason,
                 'submitted_at' => $app->submitted_at,
                 'reviewed_at' => $app->reviewed_at,
                 'reviewed_by' => $app->reviewed_by,

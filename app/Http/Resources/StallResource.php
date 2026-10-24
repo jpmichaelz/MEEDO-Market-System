@@ -22,7 +22,9 @@ class StallResource extends JsonResource
         $rentalApplication = null;
 
         if (($this->status === 'occupied' || $this->status === 'reserved') && $this->relationLoaded('rentalApplications')) {
-            $rentalApplication = $this->rentalApplications->first();
+            $rentalApplication = $this->rentalApplications->first(function ($app) {
+                return $app->application_status === 'approved';
+            });
 
             if ($rentalApplication && $rentalApplication->vendor) {
                 $vendorUserId = $rentalApplication->vendor->user_id;

@@ -138,6 +138,12 @@ class NavigationBadgeService
      */
     protected function getRccBadges(): array
     {
+        // Count pending security deposits (rentals awaiting initial deposit payment)
+        $pendingDeposits = StallRental::query()
+            ->where('rental_status', 'pending')
+            ->whereHas('vendor')
+            ->count();
+
         // Count active tenancies with outstanding balance OR pending security deposits
         $pendingPayments = StallRental::query()
             ->where(function ($query) {
@@ -154,6 +160,7 @@ class NavigationBadgeService
             ->count();
 
         return [
+            'pendingDeposits' => $pendingDeposits,
             'paymentTransactions' => $pendingPayments,
         ];
     }

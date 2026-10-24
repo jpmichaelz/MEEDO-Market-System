@@ -49,6 +49,7 @@ class StallService
         if ($occupiedStallIds->isNotEmpty()) {
             $latestApplicationByStallId = RentalApplication::query()
                 ->whereIn('stall_id', $occupiedStallIds)
+                ->where('application_status', 'approved')
                 ->with([
                     'vendor:vendor_id,user_id,first_name,last_name,contact_number,email,address,account_status,approval_status,qr_code',
                 ])
@@ -394,7 +395,9 @@ class StallService
         $stallRental = null;
 
         if ($stall->status === 'occupied' || $stall->status === 'reserved') {
-            $rentalApplication = $stall->rentalApplications->first();
+            $rentalApplication = $stall->rentalApplications->first(function ($app) {
+                return $app->application_status === 'approved';
+            });
             if ($rentalApplication && $rentalApplication->vendor) {
                 $stallRental = $activeRentalsByStallId?->get($stall->stall_id)
                     ?? $activeRentalsByVendorId?->get($rentalApplication->vendor->vendor_id);

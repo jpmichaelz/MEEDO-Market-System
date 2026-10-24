@@ -272,7 +272,9 @@ class StallMappingController extends Controller
         $vendorUserId = null;
 
         if ($stall->status === 'occupied' || $stall->status === 'reserved') {
-            $rentalApplication = $stall->rentalApplications->first();
+            $rentalApplication = $stall->rentalApplications->first(function ($app) {
+                return $app->application_status === 'approved';
+            });
             if ($rentalApplication && $rentalApplication->vendor) {
                 $vendor = $this->formatVendorData($rentalApplication->vendor);
                 $vendorUserId = $rentalApplication->vendor->user_id;

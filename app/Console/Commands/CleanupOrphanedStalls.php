@@ -32,16 +32,23 @@ class CleanupOrphanedStalls extends Command
 
         $fixedCount = 0;
 
-        // Fix stalls marked as reserved but have no rental applications
-        $reservedWithoutApplications = Stall::where('status', 'reserved')
+        // Fix stalls marked as reserved but have no pending stall rental AND no approved application awaiting deposit
+        $reservedWithoutHolders = Stall::where('status', 'reserved')
             ->whereNotIn('stall_id', function ($query) {
-                $query->select('stall_id')->from('rental_applications');
+                $query->select('stall_id')
+                    ->from('stall_rentals')
+                    ->where('rental_status', 'pending');
+            })
+            ->whereNotIn('stall_id', function ($query) {
+                $query->select('stall_id')
+                    ->from('rental_applications')
+                    ->where('application_status', 'approved');
             })
             ->get();
 
-        foreach ($reservedWithoutApplications as $stall) {
+        foreach ($reservedWithoutHolders as $stall) {
             $stall->update(['status' => 'available']);
-            $this->line("Updated stall {$stall->stall_number} (ID: {$stall->stall_id}) from reserved to available");
+            $this->line("Updated stall {$stall->stall_number} (ID: {$stall->stall_id}) from reserved to available (no active reservation hold)");
             $fixedCount++;
         }
 
@@ -56,13 +63,13 @@ class CleanupOrphanedStalls extends Command
             ->get();
 
         foreach ($occupiedWithoutRentals as $stall) {
-            // Check if there's an approved application (should be occupied)
+            // Check if there's an approved application with paid deposit or pending rental (keep reserved/occupied)
             $hasApprovedApplication = RentalApplication::where('stall_id', $stall->stall_id)
                 ->where('application_status', 'approved')
                 ->exists();
 
             if ($hasApprovedApplication) {
-                $this->line("Stall {$stall->stall_number} (ID: {$stall->stall_id}) has approved app but no active rental - keeping as occupied");
+                $this->line("Stall {$stall->stall_number} (ID: {$stall->stall_id}) has approved app but no active rental - keeping status");
             } else {
                 $stall->update(['status' => 'available']);
                 $this->line("Updated stall {$stall->stall_number} (ID: {$stall->stall_id}) from occupied to available");
@@ -81,20 +88,6 @@ class CleanupOrphanedStalls extends Command
         foreach ($activeRentalsNotOccupied as $stall) {
             Stall::find($stall->stall_id)->update(['status' => 'occupied']);
             $this->line("Updated stall {$stall->stall_number} (ID: {$stall->stall_id}) from {$stall->status} to occupied (has active rental)");
-            $fixedCount++;
-        }
-
-        // Fix stalls with pending applications but not marked as reserved
-        $pendingAppsNotReserved = DB::table('rental_applications')
-            ->join('stalls', 'rental_applications.stall_id', '=', 'stalls.stall_id')
-            ->whereIn('rental_applications.application_status', ['pending', 'under_review'])
-            ->where('stalls.status', '!=', 'reserved')
-            ->where('stalls.status', '!=', 'occupied') // Don't override occupied stalls
-            ->get(['stalls.stall_id', 'stalls.stall_number', 'stalls.status']);
-
-        foreach ($pendingAppsNotReserved as $stall) {
-            Stall::find($stall->stall_id)->update(['status' => 'reserved']);
-            $this->line("Updated stall {$stall->stall_number} (ID: {$stall->stall_id}) from {$stall->status} to reserved (has pending application)");
             $fixedCount++;
         }
 

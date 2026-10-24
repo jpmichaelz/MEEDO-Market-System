@@ -89,30 +89,21 @@ class CreateStallController extends Controller
      */
     private function formatStallData(Stall $stall): array
     {
-        $status = 'available';
+        $status = $stall->status;
         $vendor = null;
         $vendorUserId = null;
 
         // Load relationships to avoid N+1 queries
         $stall->load(['rentalApplications.vendor', 'establishment']);
 
-        $rentalApplication = $stall->rentalApplications->first();
+        $rentalApplication = $stall->rentalApplications->first(function ($app) {
+            return $app->application_status === 'approved';
+        });
         if ($rentalApplication) {
-            if ($rentalApplication->application_status === 'approved') {
-                $status = 'occupied';
-                $vendor = $rentalApplication->vendor
-                    ? $rentalApplication->vendor->first_name.' '.$rentalApplication->vendor->last_name
-                    : 'Unknown Vendor';
-                $vendorUserId = $rentalApplication->vendor?->user_id;
-            } elseif ($rentalApplication->application_status === 'pending') {
-                $status = 'reserved';
-                $vendor = $rentalApplication->vendor
-                    ? $rentalApplication->vendor->first_name.' '.$rentalApplication->vendor->last_name
-                    : 'Unknown Vendor';
-                $vendorUserId = $rentalApplication->vendor?->user_id;
-            }
-        } elseif ($stall->status === 'maintenance') {
-            $status = 'maintenance';
+            $vendor = $rentalApplication->vendor
+                ? $rentalApplication->vendor->first_name.' '.$rentalApplication->vendor->last_name
+                : 'Unknown Vendor';
+            $vendorUserId = $rentalApplication->vendor?->user_id;
         }
 
         $allowedStatuses = ['available', 'occupied', 'reserved', 'maintenance'];

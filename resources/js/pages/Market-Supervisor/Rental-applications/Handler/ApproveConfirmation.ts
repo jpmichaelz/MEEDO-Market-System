@@ -66,6 +66,32 @@ export const useApproveConfirmation = ({
             return;
         }
 
+        if (checked && application.stall_blocked) {
+            Swal.fire({
+                title: 'Stall Unavailable',
+                html: `
+                    <div class="text-left">
+                        <p class="mb-3 text-sm text-slate-700 dark:text-slate-300">
+                            Stall <strong>#${application.stall?.stall_number || 'N/A'}</strong> cannot be approved at this time.
+                        </p>
+                        <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-lg p-3 mb-3">
+                            <p class="text-xs font-semibold text-amber-800 dark:text-amber-200">Reason:</p>
+                            <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">
+                                ${application.stall_blocked_reason || 'This stall is currently reserved or occupied by another vendor.'}
+                            </p>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                            The holding vendor must complete the security deposit window or have their tenancy released before this application can be approved.
+                        </p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonText: 'I Understand',
+                confirmButtonColor: '#6366f1',
+            });
+            return;
+        }
+
         if (checked && application.stall?.status === 'occupied') {
             setOccupiedApplication(application);
             setIsOccupiedDialogOpen(true);

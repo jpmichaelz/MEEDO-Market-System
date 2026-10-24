@@ -262,10 +262,16 @@ function RentalApplicationsIndex() {
             {
                 preserveState: true,
                 preserveScroll: true,
-                onSuccess: () => {
+                onSuccess: (page) => {
                     setProcessingApplicationIds((prev) =>
                         prev.filter((id) => id !== targetId),
                     );
+
+                    const flashError = (page?.props as any)?.flash?.error;
+                    if (flashError) {
+                        setApplications(prevApplications);
+                        return;
+                    }
 
                     if (notificationSent) {
                         axios

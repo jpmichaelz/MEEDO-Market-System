@@ -10,6 +10,8 @@ export interface RentalApplication {
         | 'rejected'
         | 'cancelled';
     has_conflict?: boolean;
+    stall_blocked?: boolean;
+    stall_blocked_reason?: string | null;
     submitted_at: string;
     reviewed_at?: string;
     reviewed_by?: number;

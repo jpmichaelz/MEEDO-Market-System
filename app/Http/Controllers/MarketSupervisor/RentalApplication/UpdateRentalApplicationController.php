@@ -9,7 +9,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\MarketSupervisorRequest\UpdateRentalApplicationRequest;
 use App\Models\RentalApplication;
 use App\Models\StallRental;
+use App\Notifications\TenancyCreatedRccNotification;
 use App\Services\HttpSmsService;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
@@ -74,12 +76,21 @@ class UpdateRentalApplicationController extends Controller
 
                 // Send SMS notification to vendor upon rental application approval
                 $vendor = $rentalApplication->vendor;
+                $vendorName = $vendor?->first_name ? trim(($vendor->first_name ?? '').' '.($vendor->last_name ?? '')) : ($vendor?->full_name ?? 'Vendor');
+                $stallNumber = $rentalApplication->stall?->stall_number ?? 'assigned stall';
+                $rentalRate = (float) ($rentalApplication->stall?->rental_rate ?? 0);
+
                 if ($vendor && $vendor->contact_number) {
                     $firstName = $vendor->first_name ?? $vendor->full_name ?? 'Vendor';
-                    $stallNumber = $rentalApplication->stall?->stall_number ?? 'assigned stall';
                     $smsMessage = "Hello {$firstName}! 🎉 Your rental application for {$stallNumber} has been approved by the Market Supervisor! Please pay your security deposit within 7 days (1 week) to confirm your stall occupancy.";
                     app(HttpSmsService::class)->send($vendor->contact_number, $smsMessage);
                 }
+
+                // Notify all RCC users (+ Head) about the pending security deposit
+                app(NotificationService::class)->sendToRole(
+                    new TenancyCreatedRccNotification($vendorName, $stallNumber, $rentalRate),
+                    UserRole::REVENUE_CLERK_COLLECTOR->value
+                );
             } catch (\Exception $e) {
                 Log::error('Error approving rental application', [
                     'application_id' => $rentalApplication->application_id,

@@ -205,6 +205,7 @@ export default function RentalApplicationTableList({
                 app.application_status === 'rejected' ||
                 app.application_status === 'cancelled' ||
                 Boolean(app.has_conflict || app.scheduled_raffle_at) ||
+                Boolean(app.stall_blocked && app.application_status !== 'approved') ||
                 processingApplicationIds.includes(app.application_id),
             onToggle: (app, checked) => {
                 showConfirmationDialog(app, checked);
@@ -303,11 +304,15 @@ export default function RentalApplicationTableList({
                 const hasConflict = Boolean(
                     app.has_conflict || app.scheduled_raffle_at,
                 );
+                const isStallBlocked = Boolean(
+                    app.stall_blocked && !isApproved,
+                );
                 const isDisabled =
                     isUnderReview ||
                     isRejected ||
                     isCancelled ||
                     hasConflict ||
+                    isStallBlocked ||
                     isProcessing;
 
                 let pillClass =
@@ -357,6 +362,11 @@ export default function RentalApplicationTableList({
                         'bg-amber-50/80 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700/60 opacity-80';
                     textClass = 'text-amber-800 dark:text-amber-300';
                     label = 'Conflict';
+                } else if (isStallBlocked) {
+                    pillClass =
+                        'bg-amber-50/80 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700/60 opacity-80';
+                    textClass = 'text-amber-800 dark:text-amber-300';
+                    label = 'Stall Held';
                 } else if (isUnderReview) {
                     pillClass =
                         'bg-blue-50/80 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800/50 opacity-70';
@@ -416,11 +426,13 @@ export default function RentalApplicationTableList({
                                                 : 'Rejected - Cannot toggle approval'
                                             : hasConflict
                                               ? 'Conflicting application - Must be resolved via raffle'
-                                              : isUnderReview
-                                                ? 'Application is under review'
-                                                : isApproved
-                                                  ? 'Click switch to revoke approval'
-                                                  : 'Click switch to approve application'}
+                                              : isStallBlocked
+                                                ? app.stall_blocked_reason || 'Stall is currently held by another vendor'
+                                                : isUnderReview
+                                                  ? 'Application is under review'
+                                                  : isApproved
+                                                    ? 'Click switch to revoke approval'
+                                                    : 'Click switch to approve application'}
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>

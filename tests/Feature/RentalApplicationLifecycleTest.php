@@ -13,6 +13,7 @@ use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Services\StallService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -553,4 +554,93 @@ test('vendor with prior active contract terminated for cause (non_payment or vio
     $response->assertStatus(422)
         ->assertJsonValidationErrors(['selectedStall'])
         ->assertJsonPath('errors.selectedStall.0', 'You are ineligible to apply for new stall rentals due to a previous contract termination for non-payment or violation.');
+});
+
+test('stall mapping resolves only approved application as holder, not pending applicant', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+    $user1 = User::factory()->create(['role' => 'vendor']);
+    $vendor1 = Vendor::factory()->create(['user_id' => $user1->user_id, 'first_name' => 'Approved', 'last_name' => 'Holder']);
+
+    $user2 = User::factory()->create(['role' => 'vendor']);
+    $vendor2 = Vendor::factory()->create(['user_id' => $user2->user_id, 'first_name' => 'Pending', 'last_name' => 'Applicant']);
+
+    // Application 1: Approved and reserving the stall
+    $app1 = RentalApplication::create([
+        'vendor_id' => $vendor1->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'pending',
+        'submitted_at' => now()->subDays(2),
+    ]);
+
+    app(ApproveRentalApplicationAndCreateTenancy::class)->execute(
+        $app1,
+        $supervisor,
+        now()->addDays(5)->toDateString()
+    );
+
+    // Application 2: Submitted later, still pending
+    $app2 = RentalApplication::create([
+        'vendor_id' => $vendor2->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'pending',
+        'submitted_at' => now(),
+    ]);
+
+    $this->stall->update(['svg_cell_id' => 'cell-gym-test']);
+
+    $mappingData = app(StallService::class)->getStallsForMapping();
+    $mappedStall = $mappingData->firstWhere('id', $this->stall->stall_id);
+
+    expect($mappedStall)->not->toBeNull()
+        ->and($mappedStall['status'])->toBe('reserved')
+        ->and($mappedStall['vendor'])->not->toBeNull()
+        ->and($mappedStall['vendor']['name'])->toBe('Approved Holder')
+        ->and($mappedStall['application_id'])->toBe($app1->application_id);
+});
+
+test('supervisor rental applications view flags conflicting pending application as stall_blocked', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+    $user1 = User::factory()->create(['role' => 'vendor']);
+    $vendor1 = Vendor::factory()->create(['user_id' => $user1->user_id]);
+
+    $user2 = User::factory()->create(['role' => 'vendor']);
+    $vendor2 = Vendor::factory()->create(['user_id' => $user2->user_id]);
+
+    $app1 = RentalApplication::create([
+        'vendor_id' => $vendor1->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'pending',
+        'submitted_at' => now()->subDay(),
+    ]);
+
+    app(ApproveRentalApplicationAndCreateTenancy::class)->execute(
+        $app1,
+        $supervisor,
+        now()->addDays(3)->toDateString()
+    );
+
+    $app2 = RentalApplication::create([
+        'vendor_id' => $vendor2->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'pending',
+        'submitted_at' => now(),
+    ]);
+
+    $response = $this->actingAs($supervisor)->get(route('market-supervisor.rental-applications.index'));
+
+    $response->assertStatus(200);
+    $initialApps = $response->viewData('page')['props']['initialApplications']['data'] ?? [];
+    $secondApp = collect($initialApps)->firstWhere('application_id', $app2->application_id);
+
+    expect($secondApp)->not->toBeNull()
+        ->and($secondApp['stall_blocked'])->toBeTrue()
+        ->and($secondApp['stall_blocked_reason'])->toContain('reserved');
+});
+
+test('cleanup orphaned stalls command resets reserved stall with no active holder to available', function () {
+    $this->stall->update(['status' => 'reserved']);
+
+    $this->artisan('stalls:cleanup-orphaned')->assertExitCode(0);
+
+    expect($this->stall->fresh()->status)->toBe('available');
 });
