@@ -31,9 +31,12 @@ interface EditUserModalProps {
 }
 
 const ROLE_OPTIONS = [
-    { value: 'vendor', label: 'Vendor' },
     { value: 'market_supervisor', label: 'Market Supervisor' },
-    { value: 'accountant_officer', label: 'Revenue Collector' },
+    {
+        value: 'revenue_clerk_collector',
+        label: 'RCC (Revenue Clerk Collector)',
+    },
+    { value: 'vendor', label: 'Vendor' },
 ];
 
 export function EditUserModal({
@@ -41,15 +44,16 @@ export function EditUserModal({
     onOpenChange,
     user,
 }: EditUserModalProps) {
-    const { data, setData, put, processing, errors, reset, clearErrors } = useForm({
-        first_name: user?.first_name || '',
-        last_name: user?.last_name || '',
-        email: user?.email || '',
-        contact_number: user?.contact_number || '',
-        role: user?.role || '',
-        password: '',
-        password_confirmation: '',
-    });
+    const { data, setData, put, processing, errors, reset, clearErrors } =
+        useForm({
+            first_name: user?.first_name || '',
+            last_name: user?.last_name || '',
+            email: user?.email || '',
+            contact_number: user?.contact_number || '',
+            role: user?.role || '',
+            password: '',
+            password_confirmation: '',
+        });
 
     const [submitted, setSubmitted] = useState(false);
 
@@ -146,17 +150,23 @@ export function EditUserModal({
                                     id="first_name"
                                     value={data.first_name}
                                     onChange={(e) =>
-                                        handleFieldChange('first_name', e.target.value)
+                                        handleFieldChange(
+                                            'first_name',
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder="Juan"
                                     className={cn(
                                         'h-9 pl-9 text-xs bg-white border-slate-200 focus:ring-1 focus:ring-blue-500/20 transition-all',
-                                        errors.first_name && 'border-red-500 bg-red-50/50',
+                                        errors.first_name &&
+                                            'border-red-500 bg-red-50/50',
                                     )}
                                 />
                             </div>
                             {errors.first_name && (
-                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.first_name}</p>
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">
+                                    {errors.first_name}
+                                </p>
                             )}
                         </div>
 
@@ -177,17 +187,23 @@ export function EditUserModal({
                                     id="last_name"
                                     value={data.last_name}
                                     onChange={(e) =>
-                                         handleFieldChange('last_name', e.target.value)
-                                     }
+                                        handleFieldChange(
+                                            'last_name',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="Dela Cruz"
                                     className={cn(
                                         'h-9 pl-9 text-xs bg-white border-slate-200',
-                                        errors.last_name && 'border-red-500 bg-red-50/30'
+                                        errors.last_name &&
+                                            'border-red-500 bg-red-50/30',
                                     )}
                                 />
                             </div>
                             {errors.last_name && (
-                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.last_name}</p>
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">
+                                    {errors.last_name}
+                                </p>
                             )}
                         </div>
 
@@ -209,17 +225,23 @@ export function EditUserModal({
                                     type="email"
                                     value={data.email}
                                     onChange={(e) =>
-                                        handleFieldChange('email', e.target.value)
+                                        handleFieldChange(
+                                            'email',
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder="juan@example.com"
                                     className={cn(
                                         'h-9 pl-9 text-xs bg-white border-slate-200',
-                                        errors.email && 'border-red-500 bg-red-50/30'
+                                        errors.email &&
+                                            'border-red-500 bg-red-50/30',
                                     )}
                                 />
                             </div>
                             {errors.email && (
-                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.email}</p>
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">
+                                    {errors.email}
+                                </p>
                             )}
                         </div>
 
@@ -244,18 +266,23 @@ export function EditUserModal({
                                     onChange={(e) =>
                                         handleFieldChange(
                                             'contact_number',
-                                            e.target.value.replace(/\D/g, '').slice(0, 11),
+                                            e.target.value
+                                                .replace(/\D/g, '')
+                                                .slice(0, 11),
                                         )
                                     }
                                     placeholder="09123456789"
                                     className={cn(
                                         'h-9 pl-9 text-xs bg-white border-slate-200',
-                                        errors.contact_number && 'border-red-500 bg-red-50/30'
+                                        errors.contact_number &&
+                                            'border-red-500 bg-red-50/30',
                                     )}
                                 />
                             </div>
                             {errors.contact_number && (
-                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.contact_number}</p>
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">
+                                    {errors.contact_number}
+                                </p>
                             )}
                         </div>
 
@@ -275,17 +302,20 @@ export function EditUserModal({
                                 }
                                 className={cn(
                                     'flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-1 text-xs focus:ring-1 focus:ring-blue-500/20 outline-none transition-all',
-                                    errors.role && 'border-red-500 bg-red-50/30'
+                                    errors.role &&
+                                        'border-red-500 bg-red-50/30',
                                 )}
                             >
                                 {ROLE_OPTIONS.map((opt) => (
-                                     <option key={opt.value} value={opt.value}>
-                                         {opt.label}
-                                     </option>
+                                    <option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                    </option>
                                 ))}
                             </select>
                             {errors.role && (
-                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.role}</p>
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">
+                                    {errors.role}
+                                </p>
                             )}
                         </div>
 
@@ -307,17 +337,23 @@ export function EditUserModal({
                                     type="password"
                                     value={data.password}
                                     onChange={(e) =>
-                                        handleFieldChange('password', e.target.value)
+                                        handleFieldChange(
+                                            'password',
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder="Leave empty to keep current"
                                     className={cn(
                                         'h-9 pl-9 text-xs bg-white border-slate-200',
-                                        errors.password && 'border-red-500 bg-red-50/30'
+                                        errors.password &&
+                                            'border-red-500 bg-red-50/30',
                                     )}
                                 />
                             </div>
                             {errors.password && (
-                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.password}</p>
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">
+                                    {errors.password}
+                                </p>
                             )}
                         </div>
 

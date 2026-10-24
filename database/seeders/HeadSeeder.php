@@ -28,7 +28,7 @@ class HeadSeeder extends Seeder
             'username' => $head['username'],
         ], [
             'role' => UserRole::HEAD,
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('Password123!'),
             'email_verified_at' => now(),
         ]);
 
@@ -41,6 +41,6 @@ class HeadSeeder extends Seeder
             'employment_status' => 'active',
         ]);
 
-        $this->command->info('✅ Head administrator seeded successfully (head_admin / password123)');
+        $this->command->info('✅ Head administrator seeded successfully (head_admin / Password123!)');
     }
 }

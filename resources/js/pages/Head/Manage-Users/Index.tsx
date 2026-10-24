@@ -28,7 +28,7 @@ function ManageUsers() {
     );
 
     // Get URL parameters
-    const urlParams = new URLSearchParams(window.location.search);
+    const urlParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
     const initialRole = urlParams.get('role') || '';
 
     const [allUsers, setAllUsers] = useState<User[]>(initialUsers);
@@ -37,6 +37,20 @@ function ManageUsers() {
         role: initialRole,
         supervisor_id: '',
     });
+
+    // Synchronize role filter from sidebar navigation and immediately clean URL
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const search = window.location.search;
+        const params = new URLSearchParams(search);
+        const roleFromUrl = params.get('role') || '';
+
+        setFilters((prev) => (prev.role === roleFromUrl ? prev : { ...prev, role: roleFromUrl }));
+
+        if (search) {
+            window.history.replaceState({}, '', window.location.pathname);
+        }
+    }, [page.url]);
     const [loading, setLoading] = useState(false);
     const [users, setUsers] = useState<User[]>(initialUsers);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -275,6 +289,11 @@ function ManageUsers() {
                     }
                 }}
                 user={viewingUser}
+                onOpenResetPassword={(userToReset) => {
+                    setIsViewModalOpen(false);
+                    setResettingUser(userToReset);
+                    setIsResetPasswordModalOpen(true);
+                }}
             />
 
             <ResetPasswordModal

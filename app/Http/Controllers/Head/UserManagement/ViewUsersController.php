@@ -74,12 +74,12 @@ class ViewUsersController extends Controller
             });
         }
 
-        // Check if this is a filtered API request from our React component
-        $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
-                       $request->header('Accept') === 'application/json';
-        $hasFilters = $request->filled('search') || $request->filled('role') || $request->filled('supervisor_id');
+        // Check if this is an API request from our React component
+        $isApiRequest = $request->wantsJson() ||
+                       ($request->header('X-Requested-With') === 'XMLHttpRequest' &&
+                        $request->header('Accept') === 'application/json');
 
-        if ($hasFilters && $isApiRequest) {
+        if ($isApiRequest) {
             // The table paginates client-side, so send the full (newest-first) list.
             $users = $query->orderByDesc('created_at')->orderByDesc('user_id')->paginate(1000);
 
@@ -88,18 +88,20 @@ class ViewUsersController extends Controller
                 $nameData = [
                     'first_name' => null,
                     'last_name' => null,
-                    'email' => $user->email,
+                    'email' => null,
+                    'contact_number' => null,
                 ];
 
                 if ($user->vendor) {
                     $nameData['first_name'] = $user->vendor->first_name;
                     $nameData['last_name'] = $user->vendor->last_name;
-                    if ($user->vendor->email) {
-                        $nameData['email'] = $user->vendor->email;
-                    }
+                    $nameData['email'] = $user->vendor->email;
+                    $nameData['contact_number'] = $user->vendor->contact_number;
                 } elseif ($user->staff) {
                     $nameData['first_name'] = $user->staff->first_name;
                     $nameData['last_name'] = $user->staff->last_name;
+                    $nameData['email'] = $user->staff->email;
+                    $nameData['contact_number'] = $user->staff->contact_number;
                 }
 
                 return array_merge($user->toArray(), $nameData);
@@ -118,18 +120,20 @@ class ViewUsersController extends Controller
             $nameData = [
                 'first_name' => null,
                 'last_name' => null,
-                'email' => $user->email,
+                'email' => null,
+                'contact_number' => null,
             ];
 
             if ($user->vendor) {
                 $nameData['first_name'] = $user->vendor->first_name;
                 $nameData['last_name'] = $user->vendor->last_name;
-                if ($user->vendor->email) {
-                    $nameData['email'] = $user->vendor->email;
-                }
+                $nameData['email'] = $user->vendor->email;
+                $nameData['contact_number'] = $user->vendor->contact_number;
             } elseif ($user->staff) {
                 $nameData['first_name'] = $user->staff->first_name;
                 $nameData['last_name'] = $user->staff->last_name;
+                $nameData['email'] = $user->staff->email;
+                $nameData['contact_number'] = $user->staff->contact_number;
             }
 
             return array_merge($user->toArray(), $nameData);

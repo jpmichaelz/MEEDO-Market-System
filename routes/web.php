@@ -211,9 +211,10 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Manage user Controller and routing
-    Route::redirect('/users', '/head/manage-users');
+    Route::get('/users', fn () => redirect()->route('head.manage-users'));
     Route::get('/manage-users', ViewUsersController::class)->name('manage-users');
     Route::get('/users/{id}', ShowUserController::class)->name('users.show');
+    Route::post('/users/{id}/privileged-details', [ShowUserController::class, 'privilegedDetails'])->name('users.privileged-details');
 
     // User Creation
     Route::post('/users', [CreateUserController::class, 'store'])->name('users.store');
@@ -221,6 +222,7 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     // User Updates
     Route::get('/users/{user}/edit', [UpdateUserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [UpdateUserController::class, 'update'])->name('users.update');
+    Route::put('/users/{user_id}/reset-password', [UpdateUserController::class, 'resetPassword'])->name('users.reset-password');
 
     // User Deletion / Restore / Force Delete
     Route::delete('/users/{user_id}', [DeleteUserController::class, 'destroy'])->name('users.destroy');

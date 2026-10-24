@@ -37,13 +37,16 @@ class UpdateUserRequest extends FormRequest
     public function rules(): array
     {
         $user = $this->route('user');
+        $emailRule = $user && $user->vendor
+            ? 'required|email|unique:vendors,email,'.$user->vendor->vendor_id.',vendor_id'
+            : 'required|email|unique:staff,email,'.$user?->staff?->staff_id.',staff_id';
 
         return [
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:staff,email,'.$user->staff?->staff_id.',staff_id',
+            'email' => $emailRule,
             'contact_number' => ['required', 'string', 'regex:/^09\d{9}$/'],
-            'role' => 'required|in:market_supervisor,revenue_clerk_collector',
+            'role' => 'required|in:market_supervisor,revenue_clerk_collector,vendor',
             'password' => ['nullable', 'string', 'confirmed', Password::default()], // Optional for update
         ];
     }

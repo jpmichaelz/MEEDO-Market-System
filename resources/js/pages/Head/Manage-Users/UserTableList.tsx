@@ -257,16 +257,18 @@ export default function UserTableList({
                                                 <KeyRound size={13} />
                                             </Button>
 
-                                            <button
-                                                type="button"
-                                                className="h-7 w-7 text-rose-600 dark:text-rose-400 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-md flex items-center justify-center transition-colors"
-                                                onClick={(e) =>
-                                                    handleDeleteUser(user, e)
-                                                }
-                                                title="Delete User"
-                                            >
-                                                <Trash2 size={13} />
-                                            </button>
+                                            {user.role !== 'head' && (
+                                                <button
+                                                    type="button"
+                                                    className="h-7 w-7 text-rose-600 dark:text-rose-400 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-md flex items-center justify-center transition-colors"
+                                                    onClick={(e) =>
+                                                        handleDeleteUser(user, e)
+                                                    }
+                                                    title="Delete User"
+                                                >
+                                                    <Trash2 size={13} />
+                                                </button>
+                                            )}
                                         </div>
                                     </TableCell>
                                 </TableRow>
