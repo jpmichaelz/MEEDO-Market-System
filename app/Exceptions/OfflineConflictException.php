@@ -4,6 +4,4 @@ namespace App\Exceptions;
 
 use Exception;
 
-class OfflineConflictException extends Exception
-{
-}
+class OfflineConflictException extends Exception {}

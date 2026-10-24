@@ -191,6 +191,7 @@ class IndexPaymentRecordController extends Controller
             if ($cmpCreated !== 0) {
                 return $cmpCreated;
             }
+
             return ($b['paymentId'] ?? $b['id'] ?? 0) <=> ($a['paymentId'] ?? $a['id'] ?? 0);
         });
 

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Notifications\BaseNotification;
 use Illuminate\Support\Collection;
@@ -59,13 +60,13 @@ class NotificationService
      * Make a stored notification URL safe for the recipient: fix legacy paths and
      * fall back to the role's dashboard when the URL belongs to another role (avoids 403/404).
      */
-    public static function resolveUrl(?string $url, \App\Enums\UserRole|string|null $role): ?string
+    public static function resolveUrl(?string $url, UserRole|string|null $role): ?string
     {
         if (! $url) {
             return null;
         }
 
-        $roleValue = $role instanceof \App\Enums\UserRole ? $role->value : (string) $role;
+        $roleValue = $role instanceof UserRole ? $role->value : (string) $role;
 
         $url = strtr($url, [
             '/vendor/payments' => '/vendor/payment-history',

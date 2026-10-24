@@ -1,9 +1,13 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\Establishment;
 use App\Models\OfflineSyncLog;
+use App\Models\Section;
+use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Support\Str;
 
 test('offline sync endpoint validates and processes batches', function () {
@@ -83,13 +87,13 @@ test('offline sync rejects items belonging to a different user', function () {
 test('offline sync returns conflict when payment is attempted on non-active tenancy', function () {
     $user = User::factory()->create(['role' => UserRole::REVENUE_CLERK_COLLECTOR]);
     $vendorUser = User::factory()->create(['role' => UserRole::VENDOR]);
-    $vendor = \App\Models\Vendor::factory()->create(['user_id' => $vendorUser->user_id]);
-    $establishment = \App\Models\Establishment::create(['name' => 'public_market']);
-    $section = \App\Models\Section::create([
+    $vendor = Vendor::factory()->create(['user_id' => $vendorUser->user_id]);
+    $establishment = Establishment::create(['name' => 'public_market']);
+    $section = Section::create([
         'section_name' => 'Test Section',
         'establishment_id' => $establishment->id,
     ]);
-    $stall = \App\Models\Stall::create([
+    $stall = Stall::create([
         'stall_number' => 'TEST-OFF-01',
         'section_id' => $section->section_id,
         'establishment_id' => $establishment->id,
@@ -160,7 +164,7 @@ test('offline sync returns already_synced for previously processed client uuid',
         ]);
 
     $response->assertStatus(200);
-    
+
     $data = $response->json();
     expect($data['results'][0]['status'])->toBe('already_synced')
         ->and($data['results'][0]['data']['payment_id'])->toBe(42);
@@ -178,4 +182,3 @@ test('masterlist endpoint succeeds for supervisor and rcc roles', function () {
     $rccResponse->assertOk()
         ->assertJsonStructure(['timestamp', 'role', 'rcc_roster', 'next_or_number']);
 });
-

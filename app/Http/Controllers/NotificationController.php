@@ -55,7 +55,7 @@ class NotificationController extends Controller
                 'title' => $data['title'] ?? 'Notification',
                 'message' => $data['message'] ?? 'You have a ne w notification.',
                 'icon' => $data['icon'] ?? 'bell',
-                'url' => \App\Services\NotificationService::resolveUrl($data['url'] ?? null, $user->role),
+                'url' => NotificationService::resolveUrl($data['url'] ?? null, $user->role),
                 'priority' => $data['priority'] ?? 'normal',
                 'origin_role' => $notification->origin_role ?? ($data['origin_role'] ?? null),
                 'vendor_id' => $data['vendor_id'] ?? null,
