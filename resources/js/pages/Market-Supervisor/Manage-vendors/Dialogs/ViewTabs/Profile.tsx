@@ -5,7 +5,6 @@ import {
     Mail,
     MapPin,
     Phone,
-    QrCode,
     ShieldCheck,
     Store,
     User,
@@ -166,6 +165,15 @@ export const ProfileTab = React.memo(function ProfileTab({
                 colSpan="col-span-2 sm:col-span-1"
             />
             <Field
+                icon={<User size={11} />}
+                label="Login Username"
+                value={
+                    (vendor as any)?.username ??
+                    (vendor as any)?.user?.username ??
+                    '—'
+                }
+            />
+            <Field
                 icon={<Phone size={11} />}
                 label="Phone Number"
                 value={vendor?.contact_number ?? vendor?.vendor?.contact_number}
@@ -188,7 +196,7 @@ export const ProfileTab = React.memo(function ProfileTab({
                 label="Annual Gross Income"
                 value={
                     (vendor?.annual_gross_income ??
-                        vendor?.vendor?.annual_gross_income)
+                    vendor?.vendor?.annual_gross_income)
                         ? `₱${Number(vendor?.annual_gross_income ?? vendor?.vendor?.annual_gross_income).toLocaleString()}`
                         : undefined
                 }
@@ -198,12 +206,13 @@ export const ProfileTab = React.memo(function ProfileTab({
 
             {/* Status card — full width always */}
             <div
-                className={`col-span-2 sm:col-span-3 rounded-xl border p-3.5 ${approvalStatus === 'approved'
-                    ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-                    : approvalStatus === 'rejected'
-                        ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                        : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                    }`}
+                className={`col-span-2 sm:col-span-3 rounded-xl border p-3.5 ${
+                    approvalStatus === 'approved'
+                        ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                        : approvalStatus === 'rejected'
+                          ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                          : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                }`}
             >
                 <div className="flex items-center justify-between mb-2.5">
                     <div className="flex items-center gap-2">
@@ -213,8 +222,8 @@ export const ProfileTab = React.memo(function ProfileTab({
                                 approvalStatus === 'approved'
                                     ? 'text-emerald-600'
                                     : approvalStatus === 'rejected'
-                                        ? 'text-red-600'
-                                        : 'text-amber-600'
+                                      ? 'text-red-600'
+                                      : 'text-amber-600'
                             }
                         />
                         <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
@@ -291,7 +300,8 @@ export const ProfileTab = React.memo(function ProfileTab({
                             </span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                            Review application documents, verify applicant details, and generate vendor QR pass cards.
+                            Review application documents, verify applicant
+                            details, and generate vendor QR pass cards.
                         </p>
                     </div>
                 </div>

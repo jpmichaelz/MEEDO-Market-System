@@ -113,19 +113,27 @@ export default function AssignStallsModal({
         return ESTABLISHMENT_DEFAULT_RATES[effectiveEstablishment] || 1500;
     }, [isPublicMarket, selectedSectionId, sections, effectiveEstablishment]);
 
-    // Reset section selection when modal opens so we always use a valid section from the live prop
+    // Initialize section selection and rate when modal opens
     useEffect(() => {
         if (!isOpen) return;
-        if (isPublicMarket) {
-            const validSection =
-                sections.length > 0 ? sections[0].section_id : null;
-            setSelectedSectionId(validSection);
-        } else {
-            setSelectedSectionId(null);
+        const validSection =
+            isPublicMarket && sections.length > 0
+                ? sections[0].section_id
+                : null;
+        setSelectedSectionId(validSection);
+
+        let initialRate =
+            ESTABLISHMENT_DEFAULT_RATES[effectiveEstablishment] || 1500;
+        if (isPublicMarket && validSection) {
+            const sec = sections.find((s) => s.section_id === validSection);
+            const secName = sec?.section_name?.toLowerCase() || '';
+            const matchedKey = Object.keys(STANDARD_SECTION_RATES).find((k) =>
+                secName.includes(k),
+            );
+            if (matchedKey) initialRate = STANDARD_SECTION_RATES[matchedKey];
         }
-        // Auto-seed rental rate if currently 0
-        setRentalRate((prev) => (prev > 0 ? prev : suggestedRate));
-    }, [isOpen, isPublicMarket, sections, suggestedRate]);
+        setRentalRate(initialRate);
+    }, [isOpen]);
 
     // Recalculate prefix and next starting number when modal opens or establishment/section changes
     useEffect(() => {
@@ -184,6 +192,7 @@ export default function AssignStallsModal({
         const activeSection = isPublicMarket ? selectedSectionId : null;
         const nextSuggested = getNextStallNumber(
             effectiveEstablishment,
+
             stallMap,
             activeSection,
             newPrefix,
@@ -306,7 +315,10 @@ export default function AssignStallsModal({
                     {/* Section Selector (Public Market Only) */}
                     {isPublicMarket && (
                         <div className="p-3.5 bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl">
-                            <label htmlFor="assign_section_id" className="block text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-200 mb-1.5">
+                            <label
+                                htmlFor="assign_section_id"
+                                className="block text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-200 mb-1.5"
+                            >
                                 Market Section{' '}
                                 <span className="text-red-500">*</span>
                             </label>
@@ -345,7 +357,10 @@ export default function AssignStallsModal({
                     {/* Naming Configuration */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label htmlFor="assign_custom_prefix" className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
+                            <label
+                                htmlFor="assign_custom_prefix"
+                                className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1"
+                            >
                                 Stall Prefix
                             </label>
                             <input
@@ -361,7 +376,10 @@ export default function AssignStallsModal({
                             />
                         </div>
                         <div>
-                            <label htmlFor="assign_start_number" className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
+                            <label
+                                htmlFor="assign_start_number"
+                                className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1"
+                            >
                                 Starting Number
                             </label>
                             <input
@@ -387,7 +405,10 @@ export default function AssignStallsModal({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <div className="flex items-center justify-between mb-1">
-                                <label htmlFor="assign_rental_rate" className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                <label
+                                    htmlFor="assign_rental_rate"
+                                    className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300"
+                                >
                                     Monthly Rental Rate (₱)
                                 </label>
                                 {suggestedRate > 0 &&
@@ -455,7 +476,10 @@ export default function AssignStallsModal({
                         </div>
 
                         <div>
-                            <label htmlFor="assign_status" className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
+                            <label
+                                htmlFor="assign_status"
+                                className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1"
+                            >
                                 Initial Status
                             </label>
                             <select

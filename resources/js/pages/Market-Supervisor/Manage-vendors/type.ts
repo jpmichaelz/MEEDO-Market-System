@@ -27,6 +27,8 @@ export interface vendor extends Record<string, unknown> {
     annual_gross_income?: number;
     account_status?: string;
     approval_status?: string;
+    record_source?: string;
+    loi_required_by?: string | null;
     rejection_reason?: string;
     qr_code?: string | null;
     qr_value?: string | null;
@@ -47,6 +49,8 @@ export interface vendor extends Record<string, unknown> {
         stall_number?: string;
         account_status?: string;
         approval_status?: string;
+        record_source?: string;
+        loi_required_by?: string | null;
         rejection_reason?: string;
         qr_code?: string | null;
         qr_value?: string | null;
@@ -55,6 +59,7 @@ export interface vendor extends Record<string, unknown> {
             loi_id?: number;
             file_path?: string;
             file_name?: string;
+            is_physical?: boolean;
             reviewed_by?: number;
             review_date?: string;
             created_at?: string;
@@ -69,6 +74,7 @@ export interface vendor extends Record<string, unknown> {
         loi_id?: number;
         file_path?: string;
         file_name?: string;
+        is_physical?: boolean;
         reviewed_by?: number;
         review_date?: string;
         created_at?: string;

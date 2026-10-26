@@ -77,6 +77,8 @@ class VendorController extends Controller
             'vendors.annual_gross_income',
             'vendors.account_status',
             'vendors.approval_status',
+            'vendors.record_source',
+            'vendors.loi_required_by',
             'vendors.rejection_reason',
             'vendors.qr_code',
             'vendors.qr_value',
@@ -109,6 +111,8 @@ class VendorController extends Controller
                 'annual_gross_income',
                 'account_status',
                 'approval_status',
+                'record_source',
+                'loi_required_by',
                 'rejection_reason',
                 'qr_code',
                 'qr_value',
@@ -199,7 +203,12 @@ class VendorController extends Controller
             $u->active_stalls = $activeStalls;
             $loi = $u->vendor?->letterOfIntent;
             if ($loi) {
-                $loi->file_url = route('staff.vendor.loi-file', $u->user_id);
+                if ($loi->file_path === 'physical_loi_on_file') {
+                    $loi->is_physical = true;
+                    $loi->file_url = null;
+                } else {
+                    $loi->file_url = route('staff.vendor.loi-file', $u->user_id);
+                }
             }
             $u->letter_of_intent = $loi;
 
@@ -270,6 +279,8 @@ class VendorController extends Controller
                 'vendors.annual_gross_income',
                 'vendors.account_status',
                 'vendors.approval_status',
+                'vendors.record_source',
+                'vendors.loi_required_by',
                 'vendors.rejection_reason',
                 'vendors.qr_code',
                 'vendors.qr_value',
@@ -323,7 +334,13 @@ class VendorController extends Controller
         $user->pending_termination_request = $pendingTerminationRequest;
         $loi = $user->vendor?->letterOfIntent;
         if ($loi) {
-            $loi->file_url = route('staff.vendor.loi-file', $user->user_id);
+            if ($loi->file_path === 'physical_loi_on_file') {
+                $loi->is_physical = true;
+                $loi->file_url = null;
+            } else {
+                $loi->is_physical = false;
+                $loi->file_url = route('staff.vendor.loi-file', $user->user_id);
+            }
         }
         $user->letter_of_intent = $loi;
 

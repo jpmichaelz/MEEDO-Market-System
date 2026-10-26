@@ -160,6 +160,26 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
     // Define mobile table fields
     const mobileFields: MobileTableField<vendor>[] = [
         {
+            key: 'source',
+            label: 'Source',
+            render: (_value, vendor) => {
+                const isWalkIn =
+                    (vendor.vendor?.record_source || vendor.record_source) ===
+                    'walk_in_digital';
+                return (
+                    <span
+                        className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                            isWalkIn
+                                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/50 dark:border-blue-800/40'
+                                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700'
+                        }`}
+                    >
+                        {isWalkIn ? 'Walk-In / Imported' : 'Online Registered'}
+                    </span>
+                );
+            },
+        },
+        {
             key: 'contact_number',
             label: 'Contact',
             render: (value) => String(value || 'N/A'),
@@ -337,11 +357,24 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                 </span>
                             </div>
 
-                            <span className="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[120px] md:max-w-[160px]">
-                                {vendor.email ||
-                                    vendor.contact_number ||
-                                    'No contact info'}
-                            </span>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                                <span className="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[120px] md:max-w-[160px]">
+                                    {vendor.email ||
+                                        vendor.contact_number ||
+                                        'No contact info'}
+                                </span>
+                                {(vendor.vendor?.record_source ||
+                                    vendor.record_source) ===
+                                'walk_in_digital' ? (
+                                    <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[8px] md:text-[9px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/50 dark:border-blue-800/40 shrink-0">
+                                        Walk-In
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[8px] md:text-[9px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700 shrink-0">
+                                        Online
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     </div>
                 );

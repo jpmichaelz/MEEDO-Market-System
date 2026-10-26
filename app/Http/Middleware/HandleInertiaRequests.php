@@ -111,6 +111,8 @@ class HandleInertiaRequests extends Middleware
             'error' => $request->session()->get('error') ?? ($inertiaFlash['error'] ?? null),
             'importResult' => $request->session()->get('importResult') ?? ($inertiaFlash['importResult'] ?? null),
             'recordedPaymentId' => $request->session()->get('recordedPaymentId') ?? ($inertiaFlash['recordedPaymentId'] ?? null),
+            'importedCredentials' => $request->session()->get('importedCredentials') ?? ($inertiaFlash['importedCredentials'] ?? null),
+            'batchTimestamp' => $request->session()->get('batchTimestamp') ?? ($inertiaFlash['batchTimestamp'] ?? null),
         ];
     }
 }

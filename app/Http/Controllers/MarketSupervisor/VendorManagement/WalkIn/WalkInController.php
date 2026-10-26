@@ -138,6 +138,8 @@ class WalkInController extends Controller
                 $contactNumber = $this->sanitizePhilippinePhone($rawContactNumber) ?? ($rawContactNumber ?: '00000000000');
                 $address = trim($row['new_vendor_address'] ?? $row['address'] ?? '');
                 $stallRaw = trim($row['stall_id'] ?? $row['stall_number'] ?? $row['stall'] ?? '');
+                $sectionRaw = trim($row['section'] ?? $row['section_name'] ?? $row['section_id'] ?? '');
+                $establishmentRaw = trim($row['establishment'] ?? $row['establishment_name'] ?? '');
 
                 // New columns for backup/restore
                 $rentalStartDate = trim($row['current_rental_start_date'] ?? $row['rental_start_date'] ?? '');
@@ -165,6 +167,8 @@ class WalkInController extends Controller
                             'name' => $vendorName,
                             'email' => $email,
                             'stall' => $stallRaw ?: 'None',
+                            'establishment' => $establishmentRaw ?: null,
+                            'section' => $sectionRaw ?: null,
                             'reason' => "The provided email '{$email}' has an invalid format.",
                             'raw_row' => $row,
                         ];
@@ -179,6 +183,8 @@ class WalkInController extends Controller
                             'name' => $vendorName,
                             'email' => $email,
                             'stall' => $stallRaw ?: 'None',
+                            'establishment' => $establishmentRaw ?: null,
+                            'section' => $sectionRaw ?: null,
                             'reason' => 'Email is duplicated within the uploaded file.',
                             'raw_row' => $row,
                         ];
@@ -193,6 +199,8 @@ class WalkInController extends Controller
                             'name' => $vendorName,
                             'email' => $email,
                             'stall' => $stallRaw ?: 'None',
+                            'establishment' => $establishmentRaw ?: null,
+                            'section' => $sectionRaw ?: null,
                             'reason' => "Email '{$email}' already exists in the system.",
                             'raw_row' => $row,
                         ];
@@ -210,6 +218,8 @@ class WalkInController extends Controller
                         'name' => $vendorName,
                         'email' => $email ?: 'Auto-generated ID',
                         'stall' => $stallRaw ?: 'None',
+                        'establishment' => $establishmentRaw ?: null,
+                        'section' => $sectionRaw ?: null,
                         'reason' => "Contact number '{$rawContactNumber}' is invalid. Please provide an 11-digit Philippine mobile number (e.g. 09171234567).",
                         'raw_row' => $row,
                     ];
@@ -220,13 +230,42 @@ class WalkInController extends Controller
                 // 4. Validate Stall if provided
                 $stallObj = null;
                 if (! empty($stallRaw)) {
-                    $stallObj = Stall::where('stall_id', $stallRaw)->orWhere('stall_number', $stallRaw)->first();
+                    $stallQuery = Stall::query()->with(['section', 'establishment']);
+
+                    if (! empty($establishmentRaw)) {
+                        $normalizedEst = strtolower(str_replace(' ', '_', $establishmentRaw));
+                        $stallQuery->whereHas('establishment', function ($q) use ($establishmentRaw, $normalizedEst) {
+                            $q->where('name', $establishmentRaw)
+                                ->orWhere('name', $normalizedEst);
+                        });
+                    }
+
+                    if (! empty($sectionRaw)) {
+                        $stallQuery->whereHas('section', function ($q) use ($sectionRaw) {
+                            $q->where('section_name', $sectionRaw)
+                                ->orWhere('section_id', $sectionRaw)
+                                ->orWhereRaw('LOWER(section_name) = ?', [strtolower($sectionRaw)]);
+                        });
+                    }
+
+                    if (is_numeric($stallRaw)) {
+                        $stallObj = (clone $stallQuery)->where('stall_id', (int) $stallRaw)->first()
+                            ?? Stall::with(['section', 'establishment'])->find((int) $stallRaw);
+                    }
+
+                    if (! $stallObj) {
+                        $stallObj = $stallQuery->where('stall_number', $stallRaw)->first()
+                            ?? Stall::with(['section', 'establishment'])->where('stall_id', $stallRaw)->orWhere('stall_number', $stallRaw)->first();
+                    }
+
                     if (! $stallObj) {
                         $failedRecords[] = [
                             'row' => $rowNum,
                             'name' => $vendorName,
                             'email' => $email,
                             'stall' => $stallRaw,
+                            'establishment' => $establishmentRaw ?: null,
+                            'section' => $sectionRaw ?: null,
                             'reason' => "Stall ID/Number '{$stallRaw}' does not exist.",
                             'raw_row' => $row,
                         ];
@@ -240,6 +279,8 @@ class WalkInController extends Controller
                             'name' => $vendorName,
                             'email' => $email,
                             'stall' => $stallObj->stall_number ?: $stallRaw,
+                            'establishment' => $stallObj->establishment?->name ?? ($establishmentRaw ?: null),
+                            'section' => $stallObj->section?->section_name ?? ($sectionRaw ?: null),
                             'reason' => "Stall '{$stallObj->stall_number}' is already {$stallObj->status}.",
                             'raw_row' => $row,
                         ];
@@ -253,6 +294,8 @@ class WalkInController extends Controller
                             'name' => $vendorName,
                             'email' => $email,
                             'stall' => $stallObj->stall_number ?: $stallRaw,
+                            'establishment' => $stallObj->establishment?->name ?? ($establishmentRaw ?: null),
+                            'section' => $stallObj->section?->section_name ?? ($sectionRaw ?: null),
                             'reason' => "Stall '{$stallObj->stall_number}' is already assigned to another vendor in this import file.",
                             'raw_row' => $row,
                         ];
@@ -271,6 +314,8 @@ class WalkInController extends Controller
                     'stall' => $stallObj
                         ? ($stallObj->stall_number ?: $stallObj->stall_id)
                         : 'None',
+                    'establishment' => $stallObj?->establishment?->name ?? ($establishmentRaw ?: null),
+                    'section' => $stallObj?->section?->section_name ?? ($sectionRaw ?: null),
                     'loi_status' => $paperLoiVerified ? 'Verified (Physical LOI)' : 'Pending (7-day upload)',
                 ];
 
@@ -281,6 +326,12 @@ class WalkInController extends Controller
                     'last_name' => $lastName,
                     'contact_number' => $contactNumber,
                     'address' => $address,
+                    'birthdate' => ! empty($row['birthdate'] ?? $row['birth_date'] ?? $row['dob'] ?? null) ? (string) ($row['birthdate'] ?? $row['birth_date'] ?? $row['dob']) : null,
+                    'sex' => ! empty($row['sex'] ?? $row['gender'] ?? null) ? strtolower((string) ($row['sex'] ?? $row['gender'])) : null,
+                    'residence' => ! empty($row['residence'] ?? null) ? (string) $row['residence'] : null,
+                    'civil_status' => ! empty($row['civil_status'] ?? null) ? (string) $row['civil_status'] : null,
+                    'occupation' => ! empty($row['occupation'] ?? null) ? (string) $row['occupation'] : null,
+                    'annual_gross_income' => ! empty($row['annual_gross_income'] ?? $row['gross_income'] ?? $row['income'] ?? null) ? (float) ($row['annual_gross_income'] ?? $row['gross_income'] ?? $row['income']) : null,
                     'stall_id' => $stallObj?->stall_id,
                     'rental_start_date' => $rentalStartDate,
                     'rental_end_date' => $rentalEndDate,
@@ -401,6 +452,12 @@ class WalkInController extends Controller
                     'last_name' => $row['last_name'],
                     'contact_number' => $row['contact_number'],
                     'address' => $row['address'],
+                    'birthdate' => ! empty($row['birthdate']) ? rescue(fn () => Carbon::parse($row['birthdate']), null, false) : null,
+                    'sex' => ! empty($row['sex']) ? strtolower($row['sex']) : null,
+                    'residence' => $row['residence'] ?? null,
+                    'civil_status' => $row['civil_status'] ?? null,
+                    'occupation' => $row['occupation'] ?? null,
+                    'annual_gross_income' => ! empty($row['annual_gross_income']) ? (float) $row['annual_gross_income'] : null,
                     'supervisor_id' => Auth::id(),
                     'account_status' => 'active',
                     'approval_status' => $paperLoiVerified ? 'approved' : 'pending',
@@ -518,6 +575,8 @@ class WalkInController extends Controller
 
             Inertia::flash('success', $successMsg);
             Inertia::flash('importedCredentials', $importedCredentials);
+            session()->flash('importedCredentials', $importedCredentials);
+            session()->flash('batchTimestamp', $importTime->toDateTimeString());
 
             if (request()->wantsJson() || request()->ajax()) {
                 return response()->json([

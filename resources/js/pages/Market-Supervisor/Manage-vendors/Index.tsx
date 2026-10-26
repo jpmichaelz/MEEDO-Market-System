@@ -29,16 +29,13 @@ import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import marketSupervisorRoutes from '@/routes/market-supervisor';
 
 import { ArchiveVendorDialog } from './Dialogs/ArchiveVendorDialog';
-import ImportResultDialog, {
-    type ImportResultData,
-} from './Dialogs/ImportResultDialog';
 import { RegisterWalkInVendorModal } from './Dialogs/RegisterWalkInVendorModal';
-import ImportWalkIn from './ImportWalkIn';
 import type { vendor } from './type';
 import VendorFilter from './VendorFilter';
 import { VendorSummaryCards } from './VendorSummaryCards';
 import VendorTableList from './VendorTableList';
 import { ViewVendorModal } from './View';
+import WalkInImportWizard, { ImportResultData } from './WalkInImportWizard';
 
 const breadcrumbs = [
     {
@@ -73,11 +70,15 @@ function ManageVendors() {
         alphabeticalSort: '' | 'asc' | 'desc';
         dateSort: '' | 'asc' | 'desc';
         approvalStatus: string;
+        source: string;
+        loiStatus: string;
     }>({
         search: initialSearch,
         alphabeticalSort: '',
         dateSort: '',
         approvalStatus: '',
+        source: '',
+        loiStatus: '',
     });
     const [allVendors, setAllVendors] = useState(initialVendors);
     const [vendors, setVendors] = useState(initialVendors);
@@ -85,11 +86,7 @@ function ManageVendors() {
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
-    const [isResultDialogOpen, setIsResultDialogOpen] = useState(false);
     const [isExporting, setIsExporting] = useState(false);
-    const [importResult, setImportResult] = useState<ImportResultData | null>(
-        null,
-    );
     const [viewingVendor, setViewingVendor] = useState<vendor | null>(null);
     const [vendorToArchive, setVendorToArchive] = useState<vendor | null>(null);
     const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
@@ -164,41 +161,44 @@ function ManageVendors() {
         setAllVendors(initialVendors);
     }, [initialVendors]);
 
-    const handleImportValidated = useCallback((result: ImportResultData) => {
-        setImportResult(result);
-        setIsImportModalOpen(false);
-        setIsResultDialogOpen(true);
-    }, []);
-
-    // Fallback: open result dialog when validation flash arrives via Inertia
-    useEffect(() => {
-        const result = page.props.flash?.importResult;
-        if (result) {
-            handleImportValidated(result);
-        }
-    }, [page.props.flash?.importResult, handleImportValidated]);
-
-    // Apply all filters (search, sort, status)
+    // Apply all filters (search, sort, status, source, loiStatus)
     const applyAllFilters = useCallback(() => {
         let filtered = [...allVendors];
 
         // Apply search filter
         if (filters.search.trim()) {
-            const searchTerm = filters.search.toLowerCase();
+            const searchTerm = filters.search.toLowerCase().trim();
             filtered = filtered.filter((vendor) => {
-                const fullName = vendor.vendor
-                    ? `${vendor.vendor.first_name || ''} ${vendor.vendor.last_name || ''}`
-                          .toLowerCase()
-                          .trim()
-                    : ''.toLowerCase().trim();
-                const email = vendor.email?.toLowerCase() || '';
-                const stallName =
-                    vendor.vendor?.stall_name?.toLowerCase() || '';
+                const v = vendor.vendor;
+                const firstName = v?.first_name || vendor.first_name || '';
+                const lastName = v?.last_name || vendor.last_name || '';
+                const middleName = (v as Record<string, unknown>)?.middle_name || (vendor as Record<string, unknown>)?.middle_name || '';
+                const fullName = `${firstName} ${middleName} ${lastName}`.toLowerCase().trim();
+
+                const username = ((vendor as Record<string, unknown>)?.username as string || '').toLowerCase();
+                const email = (vendor.email || v?.email || '').toLowerCase();
+                const phone = (vendor.contact_number || v?.contact_number || '').toLowerCase();
+                const stallNumber = (
+                    vendor.stall_number ||
+                    v?.stall_number ||
+                    v?.stall_name ||
+                    ''
+                ).toLowerCase();
+                const activeStallsStr = (vendor.active_stalls as Array<{ stall_number?: string }> || [])
+                    .map((s) => (s.stall_number || '').toLowerCase())
+                    .join(' ');
+                const address = (vendor.address || v?.address || '').toLowerCase();
+                const residence = (vendor.residence || v?.residence || '').toLowerCase();
 
                 return (
                     fullName.includes(searchTerm) ||
+                    username.includes(searchTerm) ||
                     email.includes(searchTerm) ||
-                    stallName.includes(searchTerm)
+                    phone.includes(searchTerm) ||
+                    stallNumber.includes(searchTerm) ||
+                    activeStallsStr.includes(searchTerm) ||
+                    address.includes(searchTerm) ||
+                    residence.includes(searchTerm)
                 );
             });
         }
@@ -207,23 +207,53 @@ function ManageVendors() {
         if (filters.approvalStatus) {
             filtered = filtered.filter(
                 (vendor) =>
-                    vendor.vendor?.approval_status === filters.approvalStatus,
+                    (vendor.vendor?.approval_status || vendor.approval_status) === filters.approvalStatus,
             );
+        }
+
+        // Apply registration source filter
+        if (filters.source) {
+            filtered = filtered.filter((vendor) => {
+                const src = vendor.vendor?.record_source || vendor.record_source;
+                if (filters.source === 'walk_in') {
+                    return src === 'walk_in_digital';
+                }
+                if (filters.source === 'online') {
+                    return src !== 'walk_in_digital';
+                }
+                return true;
+            });
+        }
+
+        // Apply Letter of Intent status filter
+        if (filters.loiStatus) {
+            filtered = filtered.filter((vendor) => {
+                const loi = vendor.letter_of_intent || vendor.vendor?.letter_of_intent;
+                const isPhysical = Boolean(loi?.is_physical || loi?.file_path === 'physical_loi_on_file');
+                const hasDigital = Boolean(loi && !isPhysical && loi.file_path);
+
+                if (filters.loiStatus === 'physical') {
+                    return isPhysical;
+                }
+                if (filters.loiStatus === 'digital') {
+                    return hasDigital;
+                }
+                if (filters.loiStatus === 'pending') {
+                    return !loi || (!isPhysical && !hasDigital);
+                }
+                return true;
+            });
         }
 
         // Apply alphabetical sort
         if (filters.alphabeticalSort) {
             filtered.sort((a, b) => {
-                const nameA = a.vendor
-                    ? `${a.vendor.first_name || ''} ${a.vendor.last_name || ''}`
-                          .toLowerCase()
-                          .trim()
-                    : ''.toLowerCase().trim();
-                const nameB = b.vendor
-                    ? `${b.vendor.first_name || ''} ${b.vendor.last_name || ''}`
-                          .toLowerCase()
-                          .trim()
-                    : ''.toLowerCase().trim();
+                const nameA = (
+                    a.vendor?.first_name || a.first_name || (a as Record<string, unknown>)?.username || ''
+                ).toString().toLowerCase().trim();
+                const nameB = (
+                    b.vendor?.first_name || b.first_name || (b as Record<string, unknown>)?.username || ''
+                ).toString().toLowerCase().trim();
 
                 if (filters.alphabeticalSort === 'asc') {
                     return nameA.localeCompare(nameB);
@@ -236,13 +266,13 @@ function ManageVendors() {
         // Apply date sort
         if (filters.dateSort) {
             filtered.sort((a, b) => {
-                const dateA = new Date(a.created_at);
-                const dateB = new Date(b.created_at);
+                const dateA = new Date(a.created_at).getTime() || 0;
+                const dateB = new Date(b.created_at).getTime() || 0;
 
                 if (filters.dateSort === 'asc') {
-                    return dateA.getTime() - dateB.getTime(); // Oldest first
+                    return dateA - dateB;
                 } else {
-                    return dateB.getTime() - dateA.getTime(); // Newest first
+                    return dateB - dateA;
                 }
             });
         }
@@ -265,6 +295,8 @@ function ManageVendors() {
             alphabeticalSort: '',
             dateSort: '',
             approvalStatus: '',
+            source: '',
+            loiStatus: '',
         });
     };
 
@@ -392,7 +424,7 @@ function ManageVendors() {
 
                                         <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400 transition-colors duration-300">
                                             Quickly review, approve, and manage
-                                             market vendor registrations.
+                                            market vendor registrations.
                                         </p>
                                     </div>
 
@@ -523,25 +555,10 @@ function ManageVendors() {
                 vendor={viewingVendor}
             />
 
-            <ImportWalkIn
+            <WalkInImportWizard
                 open={isImportModalOpen}
-                onOpenChange={setIsImportModalOpen}
-                onValidated={handleImportValidated}
-            />
-
-            <ImportResultDialog
-                key={
-                    importResult
-                        ? `import-${importResult.total_processed}-${importResult.successful_count}`
-                        : 'import-closed'
-                }
-                open={isResultDialogOpen}
-                onOpenChange={setIsResultDialogOpen}
-                result={importResult}
-                onConfirmSuccess={() => {
-                    refreshVendors();
-                    setImportResult(null);
-                }}
+                onClose={() => setIsImportModalOpen(false)}
+                onSuccess={refreshVendors}
             />
 
             <ArchiveVendorDialog

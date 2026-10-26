@@ -85,9 +85,18 @@ export const DocumentTab = React.memo(function DocumentTab({
     const stallNumber =
         vendor?.stall_number ?? vendor?.vendor?.stall_number ?? null;
 
+    const isPhysicalLoi =
+        loi?.file_path === 'physical_loi_on_file' ||
+        (loi as any)?.is_physical === true ||
+        loi?.file_name?.includes('Physical Paper LOI') ||
+        loi?.file_name?.includes('Physical') ||
+        (vendor as any)?.record_source === 'walk_in_digital';
+
     const openImageZoom = useCallback(() => {
-        setImageZoomOpen(true);
-    }, [setImageZoomOpen]);
+        if (!isPhysicalLoi && loiUrl) {
+            setImageZoomOpen(true);
+        }
+    }, [isPhysicalLoi, loiUrl, setImageZoomOpen]);
 
     const downloadDocument = useCallback(() => {
         if (loiUrl) {
@@ -173,16 +182,18 @@ export const DocumentTab = React.memo(function DocumentTab({
 
                         <div>
                             <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-1">
-                                <FileText size={11} /> Upload Date
+                                <FileText size={11} /> Submission Format
                             </span>
                             <span className="font-semibold text-slate-800 dark:text-slate-200 block mt-0.5">
-                                {loi?.created_at
-                                    ? new Date(loi.created_at).toLocaleDateString('en-US', {
-                                          month: 'short',
-                                          day: 'numeric',
-                                          year: 'numeric',
-                                      })
-                                    : 'Not yet uploaded'}
+                                {isPhysicalLoi
+                                    ? 'Physical Paper (In-Person)'
+                                    : loi?.created_at
+                                      ? new Date(loi.created_at).toLocaleDateString('en-US', {
+                                            month: 'short',
+                                            day: 'numeric',
+                                            year: 'numeric',
+                                        })
+                                      : 'Not yet uploaded'}
                             </span>
                         </div>
 
@@ -199,8 +210,29 @@ export const DocumentTab = React.memo(function DocumentTab({
                     </div>
 
                     {/* Document Preview Box */}
-                    <div className="relative group flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 min-h-[200px] p-3 overflow-hidden">
-                        {loiUrl ? (
+                    <div className="relative group flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 min-h-[200px] p-4 overflow-hidden">
+                        {isPhysicalLoi ? (
+                            <div className="flex flex-col items-center justify-center p-6 text-center space-y-3">
+                                <div className="p-3.5 rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 shadow-xs">
+                                    <ShieldCheck size={36} />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                        <ShieldCheck size={13} className="text-emerald-600" />
+                                        <span>Physical Paper LOI Verified</span>
+                                    </div>
+                                    <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200 pt-1">
+                                        Physical Hardcopy Filed in MEEDO Office
+                                    </h5>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
+                                        This walk-in vendor submitted a signed physical Letter of Intent directly to the MEEDO Market Office. The hardcopy is officially archived in the office filing records.
+                                    </p>
+                                </div>
+                                <div className="text-[10px] text-slate-500 font-mono bg-white dark:bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700">
+                                    Archive Record: {loi?.file_name || 'Physical Paper LOI (Verified in Office)'}
+                                </div>
+                            </div>
+                        ) : loiUrl ? (
                             (loiUrl.toLowerCase().includes('.pdf') ||
                             loi?.file_path?.toLowerCase().endsWith('.pdf') ||
                             loi?.file_name?.toLowerCase().endsWith('.pdf')) ? (
@@ -294,6 +326,20 @@ export const DocumentTab = React.memo(function DocumentTab({
                             <p className="text-rose-800 dark:text-rose-300">
                                 {vendor.vendor.rejection_reason}
                             </p>
+                        </div>
+                    )}
+
+                    {isPhysicalLoi && (
+                        <div className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs">
+                            <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
+                            <div>
+                                <span className="font-bold text-emerald-900 dark:text-emerald-200 block text-xs">
+                                    Physical Document on File
+                                </span>
+                                <span className="text-[11px] text-emerald-700 dark:text-emerald-400">
+                                    Verified in person. Digital upload is not required for this walk-in vendor.
+                                </span>
+                            </div>
                         </div>
                     )}
 

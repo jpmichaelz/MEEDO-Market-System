@@ -93,16 +93,23 @@ export function ViewVendorModal({
         vendor?.vendor?.letter_of_intent ??
         (vendor as any)?.letterOfIntent;
     const rawLoiPath = loi?.file_path;
+    const isPhysicalLoi =
+        rawLoiPath === 'physical_loi_on_file' ||
+        (loi as any)?.is_physical === true ||
+        loi?.file_name?.includes('Physical Paper LOI') ||
+        loi?.file_name?.includes('Physical') ||
+        (vendor as any)?.record_source === 'walk_in_digital';
     const streamLoiUrl =
-        vendorId && loi ? `/staff/vendors/${vendorId}/loi-file` : null;
-    const loiUrl =
-        (loi as any)?.file_url ??
-        streamLoiUrl ??
-        (rawLoiPath
-            ? rawLoiPath.startsWith('http') || rawLoiPath.startsWith('/')
-                ? rawLoiPath
-                : `/storage/${rawLoiPath}`
-            : null);
+        vendorId && loi && !isPhysicalLoi ? `/staff/vendors/${vendorId}/loi-file` : null;
+    const loiUrl = isPhysicalLoi
+        ? null
+        : ((loi as any)?.file_url ??
+          streamLoiUrl ??
+          (rawLoiPath
+              ? rawLoiPath.startsWith('http') || rawLoiPath.startsWith('/')
+                  ? rawLoiPath
+                  : `/storage/${rawLoiPath}`
+              : null));
 
     const fullName = useMemo(() => {
         return [
