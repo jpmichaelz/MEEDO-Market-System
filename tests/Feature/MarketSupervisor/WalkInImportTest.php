@@ -3,6 +3,7 @@
 namespace Tests\Feature\MarketSupervisor;
 
 use App\Models\LetterOfIntent;
+use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\Stall;
 use App\Models\StallRental;
@@ -240,6 +241,17 @@ class WalkInImportTest extends TestCase
 
         // Stall marked occupied because rental is active
         $this->assertEquals('occupied', $stall->fresh()->status);
+
+        // Assert StallRental has occupancy_start_date set
+        $rental = StallRental::where('vendor_id', $vendor->vendor_id)->first();
+        $this->assertNotNull($rental);
+        $this->assertEquals('active', $rental->rental_status);
+        $this->assertNotNull($rental->occupancy_start_date);
+
+        // Assert initial RentalBill created for this rental
+        $bill = RentalBill::where('rental_id', $rental->rental_id)->first();
+        $this->assertNotNull($bill);
+        $this->assertEquals((float) $stall->rental_rate, (float) $bill->amount_due);
     }
 
     public function test_supervisor_can_export_credentials_csv_after_import()
@@ -480,5 +492,61 @@ class WalkInImportTest extends TestCase
         // Vendor and rental MUST remain intact
         $this->assertDatabaseHas('vendors', ['vendor_id' => $vendor->vendor_id]);
         $this->assertDatabaseHas('stall_rentals', ['rental_id' => $rental->rental_id]);
+    }
+
+    public function test_walk_in_import_with_past_start_date_creates_overdue_bill_and_updates_status()
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $stall = Stall::factory()->create([
+            'stall_number' => 'OVERDUE-01',
+            'status' => 'available',
+            'rental_rate' => 1500,
+        ]);
+
+        // Imported vendor who started tenancy 2 months ago and is past due
+        $pastStartDate = now()->subMonths(2)->startOfMonth()->toDateString();
+        $pastEndDate = now()->addMonths(10)->toDateString();
+
+        session([
+            'walkin_import_preview' => [
+                [
+                    'email' => 'overdue.vendor@example.com',
+                    'first_name' => 'PastDue',
+                    'last_name' => 'Vendor',
+                    'contact_number' => '09171234567',
+                    'address' => 'Overdue Alley',
+                    'stall_id' => $stall->stall_id,
+                    'rental_start_date' => $pastStartDate,
+                    'rental_end_date' => $pastEndDate,
+                    'paper_loi_verified' => true,
+                ],
+            ],
+        ]);
+
+        $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.confirm'));
+        $response->assertRedirect();
+
+        $vendor = Vendor::where('email', 'overdue.vendor@example.com')->first();
+        $this->assertNotNull($vendor);
+
+        $rental = StallRental::where('vendor_id', $vendor->vendor_id)->first();
+        $this->assertNotNull($rental);
+        $this->assertEquals('overdue', $rental->payment_status);
+
+        $bill = RentalBill::where('rental_id', $rental->rental_id)->first();
+        $this->assertNotNull($bill);
+        $this->assertEquals('overdue', $bill->status);
+        $this->assertEquals(1500, (float) $bill->amount_due);
+
+        // Run the scheduled overdue checker command
+        $this->artisan('billing:update-overdue-bills')
+            ->assertSuccessful();
+
+        $this->assertEquals('overdue', $bill->fresh()->status);
     }
 }

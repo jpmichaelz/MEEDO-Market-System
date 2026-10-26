@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Imports\WalkInVendorsImport;
 use App\Models\LetterOfIntent;
 use App\Models\RentalApplication;
+use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\Stall;
 use App\Models\StallRental;
@@ -519,21 +520,49 @@ class WalkInController extends Controller
                             'notes' => 'Imported via walk-in vendor CSV/XLSX file upload',
                         ]);
 
-                        StallRental::create([
+                        $stallRental = StallRental::create([
                             'vendor_id' => $vendor->vendor_id,
                             'stall_id' => $stall->stall_id,
                             'application_id' => $rentalApplication->application_id,
                             'start_date' => $startDate,
                             'end_date' => $endDate,
+                            'occupancy_start_date' => $paperLoiVerified ? $startDate : null,
+                            'intended_start_date' => $startDate,
                             'rental_status' => $paperLoiVerified ? 'active' : 'pending',
                             'record_source' => 'walk_in_digital',
                             'monthly_rent' => $stall->rental_rate,
                             'total_amount' => $totalAmount,
+                            'current_balance' => $paperLoiVerified ? (float) $stall->rental_rate : 0.0,
                         ]);
 
                         $stall->update([
                             'status' => $paperLoiVerified ? 'occupied' : 'reserved',
                         ]);
+
+                        if ($paperLoiVerified) {
+                            $billingMonth = $startDate->copy()->startOfMonth()->toDateString();
+                            $dueDay = min((int) $startDate->day, (int) $startDate->copy()->endOfMonth()->day);
+                            $dueDate = $startDate->copy()->startOfMonth()->setDay($dueDay);
+                            $isOverdue = $dueDate->copy()->startOfDay()->lt(now()->startOfDay());
+
+                            $billNumber = 'BILL-'.$stallRental->rental_id.'-'.now()->format('YmdHis').'-'.rand(1000, 9999);
+
+                            RentalBill::create([
+                                'rental_id' => $stallRental->rental_id,
+                                'bill_number' => $billNumber,
+                                'billing_month' => $billingMonth,
+                                'due_date' => $dueDate,
+                                'amount_due' => $stall->rental_rate,
+                                'amount_paid' => 0,
+                                'status' => $isOverdue ? 'overdue' : 'pending',
+                                'notes' => 'Generated on walk-in vendor bulk import',
+                            ]);
+
+                            $stallRental->update([
+                                'last_bill_generated_date' => $billingMonth,
+                                'payment_status' => $isOverdue ? 'overdue' : 'unpaid',
+                            ]);
+                        }
                     }
                 }
 
@@ -674,6 +703,8 @@ class WalkInController extends Controller
         DB::beginTransaction();
 
         try {
+            RentalBill::whereIn('rental_id', $rentalIds)->forceDelete();
+
             foreach ($stallRentals as $rental) {
                 $rental->forceDelete();
             }
