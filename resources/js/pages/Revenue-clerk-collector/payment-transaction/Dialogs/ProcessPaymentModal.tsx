@@ -1018,7 +1018,7 @@ export default function ProcessPaymentModal({
 
                                 {/* OR #, Payment Date & Ref Details */}
                                 <section className="bg-white dark:bg-[#11141F] rounded-xl border border-gray-200 dark:border-gray-800 shadow-2xs p-3 sm:p-3.5 space-y-2.5">
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                         {/* OR # is always primary & visible */}
                                         <div>
                                             <div className="flex items-center justify-between mb-1">
@@ -1134,37 +1134,37 @@ export default function ProcessPaymentModal({
                                                 </p>
                                             )}
                                         </div>
+                                    </div>
 
-                                        {/* Ref / Notes: collapsible on mobile */}
-                                        <div
-                                            className={`${showMoreDetails ? 'block' : 'hidden sm:block'}`}
+                                    {/* Ref / Notes: placed below so OR and Payment Date are spacious */}
+                                    <div
+                                        className={`${showMoreDetails ? 'block' : 'hidden sm:block'}`}
+                                    >
+                                        <label
+                                            htmlFor="payment_notes"
+                                            className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1"
                                         >
-                                            <label
-                                                htmlFor="payment_notes"
-                                                className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1"
-                                            >
-                                                Ref / Notes (Optional)
-                                            </label>
-                                            <input
-                                                id="payment_notes"
-                                                aria-label="Reference or notes"
-                                                type="text"
-                                                value={formData.notes ?? ''}
-                                                onChange={(e) =>
-                                                    handleInputChange(
-                                                        'notes',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="w-full px-2.5 py-1.5 text-xs border border-gray-400 dark:border-gray-500 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30 placeholder:text-gray-400"
-                                                placeholder={
-                                                    formData.paymentMethod ===
-                                                    'cash'
-                                                        ? 'Optional notes...'
-                                                        : 'GCash Ref #'
-                                                }
-                                            />
-                                        </div>
+                                            Ref / Notes (Optional)
+                                        </label>
+                                        <input
+                                            id="payment_notes"
+                                            aria-label="Reference or notes"
+                                            type="text"
+                                            value={formData.notes ?? ''}
+                                            onChange={(e) =>
+                                                handleInputChange(
+                                                    'notes',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="w-full px-2.5 py-1.5 text-xs border border-gray-400 dark:border-gray-500 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30 placeholder:text-gray-400"
+                                            placeholder={
+                                                formData.paymentMethod ===
+                                                'cash'
+                                                    ? 'Optional notes...'
+                                                    : 'GCash Ref #'
+                                            }
+                                        />
                                     </div>
 
                                     {/* Mobile Toggle for Date & Notes */}

@@ -274,7 +274,9 @@ function BillingDashboard() {
                                                 Payment Records & Receipts
                                             </h1>
                                             <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                                Select an active rented stall to view its official receipts and payment records.
+                                                Select an active rented stall to
+                                                view its official receipts and
+                                                payment records.
                                             </p>
                                         </div>
                                         <span className="px-2.5 py-1 bg-blue-600 text-white rounded-full text-xs font-semibold shadow-xs w-fit sm:w-auto text-center">
@@ -472,75 +474,192 @@ function BillingDashboard() {
                                 </div>
 
                                 {recent_bills.length > 0 ? (
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left border-collapse">
-                                            <thead>
-                                                <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                                    <th scope="col" className="pb-2">
-                                                        Period
-                                                    </th>
-                                                    <th scope="col" className="pb-2">
-                                                        Due Date
-                                                    </th>
-                                                    <th scope="col" className="pb-2">
-                                                        Amount
-                                                    </th>
-                                                    <th scope="col" className="pb-2">
-                                                        Status
-                                                    </th>
-                                                    <th scope="col" className="pb-2 text-right">
-                                                        Action
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {recent_bills.map((bill) => (
-                                                    <tr
+                                    <>
+                                        {/* Mobile Card View (< md screens) */}
+                                        <div className="block md:hidden space-y-3">
+                                            {recent_bills.map((bill) => {
+                                                const periodText =
+                                                    bill.billing_period_start &&
+                                                    bill.billing_period_end &&
+                                                    formatDate(
+                                                        bill.billing_period_start,
+                                                    ) !== '—'
+                                                        ? `${formatDate(bill.billing_period_start)} - ${formatDate(bill.billing_period_end)}`
+                                                        : bill.due_date
+                                                          ? `Due ${formatDate(bill.due_date)}`
+                                                          : 'Monthly Rent';
+
+                                                return (
+                                                    <div
                                                         key={bill.bill_id}
-                                                        className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/30 text-xs transition-colors"
+                                                        className="p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 shadow-xs space-y-2.5"
                                                     >
-                                                        <td className="py-2.5 font-medium text-slate-900 dark:text-slate-100">
-                                                            {bill.billing_period_start && bill.billing_period_end && formatDate(bill.billing_period_start) !== '—'
-                                                                ? `${formatDate(bill.billing_period_start)} - ${formatDate(bill.billing_period_end)}`
-                                                                : bill.due_date
-                                                                  ? `Due ${formatDate(bill.due_date)}`
-                                                                  : 'Monthly Rent'}
-                                                        </td>
-                                                        <td className="py-2.5 text-slate-600 dark:text-slate-400">
-                                                            {formatDate(
-                                                                bill.due_date,
-                                                            )}
-                                                        </td>
-                                                        <td className="py-2.5 font-semibold text-slate-850 dark:text-white">
-                                                            {formatCurrency(
-                                                                bill.amount ?? (bill as any).amount_due,
-                                                            )}
-                                                        </td>
-                                                        <td className="py-2.5">
-                                                            {getStatusBadge(
-                                                                bill.status,
-                                                            )}
-                                                        </td>
-                                                        <td className="py-2.5 text-right">
+                                                        <div className="flex items-start justify-between gap-2">
+                                                            <div className="min-w-0">
+                                                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
+                                                                    Billing
+                                                                    Period
+                                                                </span>
+                                                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                                                    {periodText}
+                                                                </span>
+                                                            </div>
+                                                            <div className="shrink-0">
+                                                                {getStatusBadge(
+                                                                    bill.status,
+                                                                )}
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/60 text-xs">
+                                                            <div>
+                                                                <span className="text-[10px] uppercase font-semibold text-slate-400 block tracking-wider">
+                                                                    Due Date
+                                                                </span>
+                                                                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                                                                    {formatDate(
+                                                                        bill.due_date,
+                                                                    )}
+                                                                </span>
+                                                            </div>
+                                                            <div className="text-right">
+                                                                <span className="text-[10px] uppercase font-semibold text-slate-400 block tracking-wider">
+                                                                    Amount
+                                                                </span>
+                                                                <span className="text-sm font-bold font-mono text-slate-900 dark:text-white">
+                                                                    {formatCurrency(
+                                                                        bill.amount ??
+                                                                            (
+                                                                                bill as any
+                                                                            )
+                                                                                .amount_due,
+                                                                    )}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60">
                                                             <Link
                                                                 href={`/vendor/billing/bills/${bill.bill_id}`}
+                                                                className="block w-full"
                                                             >
                                                                 <Button
-                                                                    variant="ghost"
-                                                                    size="icon"
-                                                                    aria-label={`View bill #${bill.bill_id} details`}
-                                                                    title="View Bill Details"
-                                                                    className="h-7 w-7 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 dark:text-slate-400 dark:hover:text-blue-400 cursor-pointer transition-all duration-200 active:scale-95"
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    className="w-full h-8 text-xs font-semibold justify-center gap-1.5 text-blue-600 border-blue-200 hover:bg-blue-50 dark:border-blue-900/50 dark:text-blue-400 dark:hover:bg-blue-950/40 cursor-pointer active:scale-95 transition-all"
                                                                 >
                                                                     <Eye className="w-3.5 h-3.5" />
+                                                                    <span>
+                                                                        View
+                                                                        Bill
+                                                                        Details
+                                                                    </span>
                                                                 </Button>
                                                             </Link>
-                                                        </td>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+
+                                        {/* Desktop Table (>= md screens) */}
+                                        <div className="hidden md:block overflow-x-auto">
+                                            <table className="w-full text-left border-collapse">
+                                                <thead>
+                                                    <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                                                        <th
+                                                            scope="col"
+                                                            className="pb-2"
+                                                        >
+                                                            Period
+                                                        </th>
+                                                        <th
+                                                            scope="col"
+                                                            className="pb-2"
+                                                        >
+                                                            Due Date
+                                                        </th>
+                                                        <th
+                                                            scope="col"
+                                                            className="pb-2"
+                                                        >
+                                                            Amount
+                                                        </th>
+                                                        <th
+                                                            scope="col"
+                                                            className="pb-2"
+                                                        >
+                                                            Status
+                                                        </th>
+                                                        <th
+                                                            scope="col"
+                                                            className="pb-2 text-right"
+                                                        >
+                                                            Action
+                                                        </th>
                                                     </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                                </thead>
+                                                <tbody>
+                                                    {recent_bills.map(
+                                                        (bill) => (
+                                                            <tr
+                                                                key={
+                                                                    bill.bill_id
+                                                                }
+                                                                className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/30 text-xs transition-colors"
+                                                            >
+                                                                <td className="py-2.5 font-medium text-slate-900 dark:text-slate-100">
+                                                                    {bill.billing_period_start &&
+                                                                    bill.billing_period_end &&
+                                                                    formatDate(
+                                                                        bill.billing_period_start,
+                                                                    ) !== '—'
+                                                                        ? `${formatDate(bill.billing_period_start)} - ${formatDate(bill.billing_period_end)}`
+                                                                        : bill.due_date
+                                                                          ? `Due ${formatDate(bill.due_date)}`
+                                                                          : 'Monthly Rent'}
+                                                                </td>
+                                                                <td className="py-2.5 text-slate-600 dark:text-slate-400">
+                                                                    {formatDate(
+                                                                        bill.due_date,
+                                                                    )}
+                                                                </td>
+                                                                <td className="py-2.5 font-semibold text-slate-850 dark:text-white">
+                                                                    {formatCurrency(
+                                                                        bill.amount ??
+                                                                            (
+                                                                                bill as any
+                                                                            )
+                                                                                .amount_due,
+                                                                    )}
+                                                                </td>
+                                                                <td className="py-2.5">
+                                                                    {getStatusBadge(
+                                                                        bill.status,
+                                                                    )}
+                                                                </td>
+                                                                <td className="py-2.5 text-right">
+                                                                    <Link
+                                                                        href={`/vendor/billing/bills/${bill.bill_id}`}
+                                                                    >
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            aria-label={`View bill #${bill.bill_id} details`}
+                                                                            title="View Bill Details"
+                                                                            className="h-7 w-7 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 dark:text-slate-400 dark:hover:text-blue-400 cursor-pointer transition-all duration-200 active:scale-95"
+                                                                        >
+                                                                            <Eye className="w-3.5 h-3.5" />
+                                                                        </Button>
+                                                                    </Link>
+                                                                </td>
+                                                            </tr>
+                                                        ),
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </>
                                 ) : (
                                     <p className="text-xs text-slate-500 text-center py-6">
                                         No recent rent bills found.
@@ -566,60 +685,117 @@ function BillingDashboard() {
                                 </div>
 
                                 {recent_payments.length > 0 ? (
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left border-collapse">
-                                            <thead>
-                                                <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                                    <th scope="col" className="pb-2">
-                                                        Date
-                                                    </th>
-                                                    <th scope="col" className="pb-2">
-                                                        Reference
-                                                    </th>
-                                                    <th scope="col" className="pb-2">
-                                                        Method
-                                                    </th>
-                                                    <th scope="col" className="pb-2 text-right">
-                                                        Amount
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {recent_payments.map(
-                                                    (payment) => (
-                                                        <tr
-                                                            key={
-                                                                payment.payment_id
-                                                            }
-                                                            className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/30 text-xs transition-colors"
-                                                        >
-                                                            <td className="py-2.5 text-slate-600 dark:text-slate-400">
+                                    <>
+                                        {/* Mobile Card View (< md screens) */}
+                                        <div className="block md:hidden space-y-2.5">
+                                            {recent_payments.map((payment) => (
+                                                <div
+                                                    key={payment.payment_id}
+                                                    className="p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 shadow-xs flex items-center justify-between gap-3"
+                                                >
+                                                    <div className="min-w-0 space-y-1">
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
                                                                 {formatDate(
                                                                     payment.payment_date,
                                                                 )}
-                                                            </td>
-                                                            <td className="py-2.5 font-mono text-[11px] text-slate-800 dark:text-slate-200">
-                                                                {payment.reference_number ||
-                                                                    'N/A'}
-                                                            </td>
-                                                            <td className="py-2.5 text-slate-600 dark:text-slate-400 capitalize">
+                                                            </span>
+                                                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 capitalize">
                                                                 {payment.payment_method.replace(
                                                                     /_/g,
                                                                     ' ',
                                                                 )}
-                                                            </td>
-                                                            <td className="py-2.5 font-semibold text-emerald-600 dark:text-emerald-400 text-right">
-                                                                +{' '}
-                                                                {formatCurrency(
-                                                                    payment.amount,
-                                                                )}
-                                                            </td>
-                                                        </tr>
-                                                    ),
-                                                )}
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                                            </span>
+                                                        </div>
+                                                        <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                                                            Ref:{' '}
+                                                            {payment.reference_number ||
+                                                                'N/A'}
+                                                        </p>
+                                                    </div>
+                                                    <div className="text-right shrink-0">
+                                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                                            Amount
+                                                        </span>
+                                                        <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                                                            +{' '}
+                                                            {formatCurrency(
+                                                                payment.amount,
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {/* Desktop Table (>= md screens) */}
+                                        <div className="hidden md:block overflow-x-auto">
+                                            <table className="w-full text-left border-collapse">
+                                                <thead>
+                                                    <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                                                        <th
+                                                            scope="col"
+                                                            className="pb-2"
+                                                        >
+                                                            Date
+                                                        </th>
+                                                        <th
+                                                            scope="col"
+                                                            className="pb-2"
+                                                        >
+                                                            Reference
+                                                        </th>
+                                                        <th
+                                                            scope="col"
+                                                            className="pb-2"
+                                                        >
+                                                            Method
+                                                        </th>
+                                                        <th
+                                                            scope="col"
+                                                            className="pb-2 text-right"
+                                                        >
+                                                            Amount
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {recent_payments.map(
+                                                        (payment) => (
+                                                            <tr
+                                                                key={
+                                                                    payment.payment_id
+                                                                }
+                                                                className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/30 text-xs transition-colors"
+                                                            >
+                                                                <td className="py-2.5 text-slate-600 dark:text-slate-400">
+                                                                    {formatDate(
+                                                                        payment.payment_date,
+                                                                    )}
+                                                                </td>
+                                                                <td className="py-2.5 font-mono text-[11px] text-slate-800 dark:text-slate-200">
+                                                                    {payment.reference_number ||
+                                                                        'N/A'}
+                                                                </td>
+                                                                <td className="py-2.5 text-slate-600 dark:text-slate-400 capitalize">
+                                                                    {payment.payment_method.replace(
+                                                                        /_/g,
+                                                                        ' ',
+                                                                    )}
+                                                                </td>
+                                                                <td className="py-2.5 font-semibold text-emerald-600 dark:text-emerald-400 text-right">
+                                                                    +{' '}
+                                                                    {formatCurrency(
+                                                                        payment.amount,
+                                                                    )}
+                                                                </td>
+                                                            </tr>
+                                                        ),
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </>
                                 ) : (
                                     <p className="text-xs text-slate-500 text-center py-6">
                                         No payments recorded yet.

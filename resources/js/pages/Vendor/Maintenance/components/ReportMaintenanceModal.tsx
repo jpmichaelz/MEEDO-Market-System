@@ -6,11 +6,14 @@ import {
     CheckCircle2,
     Loader2,
     Maximize2,
+    Search,
     Send,
     Sparkles,
+    Store,
     Trash2,
     UploadCloud,
     Wrench,
+    X,
 } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -47,9 +50,25 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
         string | null
     >(null);
     const [isDragging, setIsDragging] = useState(false);
+    const [stallSearch, setStallSearch] = useState('');
 
     const cameraInputRef = useRef<HTMLInputElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const filteredRentedStalls = React.useMemo(() => {
+        if (!stallSearch.trim()) return rentedStalls;
+        const query = stallSearch.toLowerCase().trim();
+        return rentedStalls.filter((stall) => {
+            const num = String(stall.stall_number || '').toLowerCase();
+            const sec = String(stall.section?.section_name || '').toLowerCase();
+            const est = String(stall.establishment?.name || '').toLowerCase();
+            return (
+                num.includes(query) ||
+                sec.includes(query) ||
+                est.includes(query)
+            );
+        });
+    }, [rentedStalls, stallSearch]);
 
     const { data, setData, post, processing, errors, reset } = useForm<{
         stall_id: string;
@@ -138,6 +157,7 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
     const handleClose = () => {
         onOpenChange(false);
         reset();
+        setStallSearch('');
         if (selectedPhotoPreview) {
             URL.revokeObjectURL(selectedPhotoPreview);
         }
@@ -165,25 +185,29 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="sm:max-w-xl w-[calc(100vw-1.5rem)] max-h-[92vh] sm:max-h-[88vh] p-0 flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0e1422] shadow-2xl gap-0">
+            <DialogContent className="sm:max-w-xl w-[calc(100vw-1rem)] sm:w-full max-h-[92vh] sm:max-h-[88vh] p-0 flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0e1422] shadow-2xl gap-0">
+                {/* Mobile Grab Bar Indicator */}
+                <div className="sm:hidden flex justify-center pt-2 pb-0.5 bg-gradient-to-r from-blue-50/90 via-indigo-50/40 to-slate-50/80 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-slate-900/40">
+                    <div className="w-10 h-1 bg-slate-300/80 dark:bg-slate-700 rounded-full" />
+                </div>
+
                 {/* Header with Visual Accent */}
-                <DialogHeader className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 bg-gradient-to-r from-blue-50/90 via-indigo-50/40 to-slate-50/80 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-slate-900/40 shrink-0 text-left">
+                <DialogHeader className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 dark:border-slate-800/80 bg-gradient-to-r from-blue-50/90 via-indigo-50/40 to-slate-50/80 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-slate-900/40 shrink-0 text-left">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25 shrink-0">
-                            <Wrench className="h-5 w-5" />
+                        <div className="p-2 sm:p-2.5 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25 shrink-0">
+                            <Wrench className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
                         </div>
                         <div className="min-w-0 flex-1 pr-6">
                             <div className="flex items-center gap-2">
                                 <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
                                     Report Stall Issue
                                 </DialogTitle>
-                                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100/90 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100/90 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60">
                                     Fast Dispatch
                                 </span>
                             </div>
-                            <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Select the issue category, describe what's
-                                happening, and attach a photo.
+                            <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
+                                Select issue category, describe what's happening, and attach photo.
                             </DialogDescription>
                         </div>
                     </div>
@@ -213,8 +237,8 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
                             {rentedStalls.length === 1 ? (
                                 <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
                                     <div className="flex items-center gap-2.5">
-                                        <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                                            #{rentedStalls[0].stall_number}
+                                        <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                                            <Store className="w-4 h-4" />
                                         </div>
                                         <div>
                                             <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -235,75 +259,110 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
                                     </span>
                                 </div>
                             ) : (
-                                <div className="space-y-1.5">
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto pr-0.5">
-                                        {rentedStalls.map((stall) => {
-                                            const isSelected =
-                                                data.stall_id ===
-                                                String(stall.stall_id);
-                                            return (
-                                                <button
-                                                    key={stall.stall_id}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setData(
-                                                            'stall_id',
-                                                            String(
-                                                                stall.stall_id,
-                                                            ),
-                                                        )
-                                                    }
-                                                    className={`p-2.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
-                                                        isSelected
-                                                            ? 'bg-blue-50/90 dark:bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/20 shadow-xs'
-                                                            : 'bg-slate-50/60 dark:bg-slate-900/30 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                                                    }`}
-                                                >
-                                                    <div className="flex items-center gap-2 min-w-0">
-                                                        <div
-                                                            className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
-                                                                isSelected
-                                                                    ? 'bg-blue-600 text-white shadow-xs'
-                                                                    : 'bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                                                            }`}
-                                                        >
-                                                            #
-                                                            {stall.stall_number}
-                                                        </div>
-                                                        <div className="min-w-0">
-                                                            <p
-                                                                className={`text-xs font-bold truncate ${
+                                <div className="space-y-2">
+                                    {/* Search Input for Rented Stalls */}
+                                    <div className="relative">
+                                        <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                                        <input
+                                            type="text"
+                                            value={stallSearch}
+                                            onChange={(e) =>
+                                                setStallSearch(e.target.value)
+                                            }
+                                            placeholder="Search active stall (e.g. Lambago, GYM-16)..."
+                                            className="w-full pl-8.5 pr-8 py-1.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                                        />
+                                        {stallSearch && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setStallSearch('')}
+                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5"
+                                            >
+                                                <X className="w-3 h-3" />
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {/* Stalls Grid */}
+                                    {filteredRentedStalls.length > 0 ? (
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-0.5 scrollbar-thin">
+                                            {filteredRentedStalls.map((stall) => {
+                                                const isSelected =
+                                                    data.stall_id ===
+                                                    String(stall.stall_id);
+                                                return (
+                                                    <button
+                                                        key={stall.stall_id}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setData(
+                                                                'stall_id',
+                                                                String(
+                                                                    stall.stall_id,
+                                                                ),
+                                                            )
+                                                        }
+                                                        className={`p-2.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.98] ${
+                                                            isSelected
+                                                                ? 'bg-blue-50/90 dark:bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/20 shadow-xs'
+                                                                : 'bg-slate-50/60 dark:bg-slate-900/30 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                                                        }`}
+                                                    >
+                                                        <div className="flex items-center gap-2.5 min-w-0">
+                                                            <div
+                                                                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                                                                     isSelected
-                                                                        ? 'text-blue-700 dark:text-blue-300'
-                                                                        : 'text-slate-800 dark:text-slate-200'
+                                                                        ? 'bg-blue-600 text-white shadow-xs'
+                                                                        : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                                                                 }`}
                                                             >
-                                                                Stall{' '}
-                                                                {
-                                                                    stall.stall_number
-                                                                }
-                                                            </p>
-                                                            <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
-                                                                {stall.section
-                                                                    ?.section_name ||
-                                                                    'Assigned Stall'}
-                                                            </p>
+                                                                <Store className="w-4 h-4" />
+                                                            </div>
+                                                            <div className="min-w-0">
+                                                                <p
+                                                                    className={`text-xs font-bold truncate ${
+                                                                        isSelected
+                                                                            ? 'text-blue-700 dark:text-blue-300'
+                                                                            : 'text-slate-800 dark:text-slate-200'
+                                                                    }`}
+                                                                >
+                                                                    Stall{' '}
+                                                                    {
+                                                                        stall.stall_number
+                                                                    }
+                                                                </p>
+                                                                <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
+                                                                    {stall.section
+                                                                        ?.section_name ||
+                                                                        stall
+                                                                            .establishment
+                                                                            ?.name ||
+                                                                        'Assigned Stall'}
+                                                                </p>
+                                                            </div>
                                                         </div>
-                                                    </div>
 
-                                                    <div className="shrink-0">
-                                                        {isSelected ? (
-                                                            <span className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center">
-                                                                <Check className="w-2.5 h-2.5" />
-                                                            </span>
-                                                        ) : (
-                                                            <span className="w-3.5 h-3.5 rounded-full border border-slate-300 dark:border-slate-700 block" />
-                                                        )}
-                                                    </div>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
+                                                        <div className="shrink-0">
+                                                            {isSelected ? (
+                                                                <span className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                                                                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                                                </span>
+                                                            ) : (
+                                                                <span className="w-3.5 h-3.5 rounded-full border border-slate-300 dark:border-slate-700 block" />
+                                                            )}
+                                                        </div>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : (
+                                        <div className="text-center py-4 px-3 rounded-xl bg-slate-50/50 dark:bg-slate-900/20 border border-dashed border-slate-200 dark:border-slate-800">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                No active stalls matching &ldquo;{stallSearch}&rdquo;
+                                            </p>
+                                        </div>
+                                    )}
+
                                     {!data.stall_id && (
                                         <p className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 mt-1">
                                             <AlertCircle className="w-3 h-3" />{' '}
@@ -343,10 +402,10 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
                                             onClick={() =>
                                                 setData('issue_type', opt.value)
                                             }
-                                            className={`p-2.5 rounded-xl border text-left transition-all relative flex flex-col justify-between gap-1.5 cursor-pointer ${
+                                            className={`p-2.5 rounded-xl border text-left transition-all relative flex flex-col justify-between gap-1.5 cursor-pointer active:scale-[0.98] ${
                                                 isSelected
-                                                    ? 'bg-blue-50/90 dark:bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/20 shadow-xs'
-                                                    : 'bg-slate-50/50 dark:bg-slate-900/30 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100/50 dark:hover:bg-slate-800/40'
+                                                    ? opt.activeClass
+                                                    : `${opt.bgClass} ${opt.borderClass}`
                                             }`}
                                         >
                                             <div className="flex items-center justify-between w-full">
@@ -356,22 +415,24 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
                                                     <IconComponent className="w-3.5 h-3.5" />
                                                 </div>
                                                 {isSelected && (
-                                                    <span className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center">
-                                                        <Check className="w-2.5 h-2.5" />
+                                                    <span
+                                                        className={`w-4 h-4 rounded-full ${opt.badgeClass} flex items-center justify-center shadow-2xs`}
+                                                    >
+                                                        <Check className="w-2.5 h-2.5 stroke-[3]" />
                                                     </span>
                                                 )}
                                             </div>
                                             <div>
                                                 <p
-                                                    className={`text-xs font-bold leading-tight ${
+                                                    className={`text-xs leading-tight ${
                                                         isSelected
-                                                            ? 'text-blue-700 dark:text-blue-300'
-                                                            : 'text-slate-800 dark:text-slate-200'
+                                                            ? 'font-extrabold text-slate-900 dark:text-white'
+                                                            : 'font-semibold text-slate-800 dark:text-slate-200'
                                                     }`}
                                                 >
                                                     {opt.label}
                                                 </p>
-                                                <p className="text-[10px] text-slate-400 dark:text-slate-500 line-clamp-1 mt-0.5">
+                                                <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
                                                     {opt.description}
                                                 </p>
                                             </div>
@@ -401,26 +462,41 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
                                 </span>
                             </div>
 
-                            {/* Quick Suggestion Tags */}
+                            {/* Quick Suggestion Tags (Horizontal Scroll on Mobile) */}
                             {quickTags.length > 0 && (
                                 <div className="space-y-1">
                                     <div className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                                         <Sparkles className="w-3 h-3 text-amber-500" />
                                         <span>Quick suggestions:</span>
                                     </div>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {quickTags.map((tag, idx) => (
-                                            <button
-                                                key={idx}
-                                                type="button"
-                                                onClick={() =>
-                                                    handleAppendQuickTag(tag)
-                                                }
-                                                className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-700 dark:hover:text-blue-300 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer"
-                                            >
-                                                + {tag}
-                                            </button>
-                                        ))}
+                                    <div className="flex overflow-x-auto sm:flex-wrap gap-1.5 pb-1 -mx-0.5 px-0.5 scrollbar-none">
+                                        {quickTags.map((tag, idx) => {
+                                            const isAppended =
+                                                data.description.includes(tag);
+                                            return (
+                                                <button
+                                                    key={idx}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleAppendQuickTag(tag)
+                                                    }
+                                                    className={`text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition-all cursor-pointer border flex items-center gap-1 ${
+                                                        isAppended
+                                                            ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-800 font-medium'
+                                                            : 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-700 dark:hover:text-blue-300 border-slate-200/80 dark:border-slate-700 active:scale-95'
+                                                    }`}
+                                                >
+                                                    {isAppended ? (
+                                                        <Check className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                                                    ) : (
+                                                        <span className="text-slate-400">
+                                                            +
+                                                        </span>
+                                                    )}
+                                                    {tag}
+                                                </button>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             )}
@@ -574,7 +650,7 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
                                             </button>
                                         </div>
 
-                                        <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                                        <p className="hidden sm:block text-[11px] text-slate-400 dark:text-slate-500">
                                             or drag and drop your photo here
                                         </p>
                                     </div>
@@ -589,21 +665,21 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
                     </div>
 
                     {/* Sticky Footer */}
-                    <DialogFooter className="px-5 sm:px-6 py-3 sm:py-3.5 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-xs border-t border-slate-100 dark:border-slate-800/80 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
-                        <div className="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+                    <DialogFooter className="px-4 sm:px-6 py-3 sm:py-3.5 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-sm border-t border-slate-100 dark:border-slate-800/80 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+                        <div className="hidden sm:flex text-[11px] text-slate-400 dark:text-slate-500 items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
                             <span>
                                 Submitted directly to market supervisors
                             </span>
                         </div>
 
-                        <div className="flex items-center gap-2 justify-end">
+                        <div className="flex items-center gap-2 justify-end w-full sm:w-auto">
                             <Button
                                 type="button"
                                 variant="outline"
                                 onClick={handleClose}
                                 disabled={processing}
-                                className="rounded-xl text-xs h-9 px-4 cursor-pointer"
+                                className="flex-1 sm:flex-none rounded-xl text-xs h-10 sm:h-9 px-4 cursor-pointer"
                             >
                                 Cancel
                             </Button>
@@ -614,16 +690,16 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
                                     !data.stall_id ||
                                     !data.description.trim()
                                 }
-                                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs h-9 px-5 shadow-sm shadow-blue-500/20 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs h-10 sm:h-9 px-5 shadow-sm shadow-blue-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {processing ? (
                                     <>
-                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />{' '}
+                                        <Loader2 className="h-4 w-4 animate-spin" />{' '}
                                         Submitting...
                                     </>
                                 ) : (
                                     <>
-                                        <Send className="h-3.5 w-3.5" /> Submit
+                                        <Send className="h-4 w-4" /> Submit
                                         Report
                                     </>
                                 )}

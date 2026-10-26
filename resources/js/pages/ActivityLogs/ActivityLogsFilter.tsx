@@ -108,7 +108,7 @@ export const ActivityLogsFilter: React.FC<ActivityLogsFilterProps> = ({
                         <Input
                             type="text"
                             aria-label="Search activity logs"
-                            placeholder="Search logs by keyword, description, or subject..."
+                            placeholder="Search logs by keyword..."
                             value={searchTerm}
                             onChange={(e) => onSearchChange(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && onApplyFilters()}

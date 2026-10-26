@@ -1,7 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     ChevronRight,
-    ChevronUp,
     CircleHelp,
     FileCheck,
     FileText,
@@ -14,11 +13,8 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import type {
-    ActionSheetSection} from '@/components/mobile-nav/MobileActionSheet';
-import {
-    MobileActionSheet,
-} from '@/components/mobile-nav/MobileActionSheet';
+import type { ActionSheetSection } from '@/components/mobile-nav/MobileActionSheet';
+import { MobileActionSheet } from '@/components/mobile-nav/MobileActionSheet';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -68,7 +64,8 @@ export default function VendorMobileNav() {
                         icon: Wrench,
                         badgeCount: ticketBadgeCount,
                         badgeVariant: 'warning',
-                        description: 'Report stall damage or repair requests & track status',
+                        description:
+                            'Report stall damage or repair requests & track status',
                     },
                 ],
             },
@@ -79,7 +76,8 @@ export default function VendorMobileNav() {
                         label: 'My Documents',
                         href: '/vendor/documents',
                         icon: FileText,
-                        description: 'View your submitted LOI and compliance files',
+                        description:
+                            'View your submitted LOI and compliance files',
                     },
                 ],
             },
@@ -224,20 +222,15 @@ export default function VendorMobileNav() {
                                                     }`}
                                                 />
                                             </div>
-                                            <div className="relative flex items-center justify-center w-full mt-1">
-                                                <span
-                                                    className={`text-[10px] sm:text-[10.5px] tracking-tight leading-none text-center ${
-                                                        tab.active
-                                                            ? 'font-bold text-blue-600 dark:text-blue-400'
-                                                            : 'font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white'
-                                                    }`}
-                                                >
-                                                    {tab.label}
-                                                </span>
-                                                <ChevronUp
-                                                    className={`size-2.5 absolute -right-2.5 top-1/2 -translate-y-1/2 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}
-                                                />
-                                            </div>
+                                            <span
+                                                className={`text-[10px] sm:text-[10.5px] tracking-tight truncate max-w-full leading-none mt-1 text-center ${
+                                                    tab.active
+                                                        ? 'font-bold text-blue-600 dark:text-blue-400'
+                                                        : 'font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white'
+                                                }`}
+                                            >
+                                                {tab.label}
+                                            </span>
                                         </button>
                                     </DropdownMenuTrigger>
 
@@ -277,7 +270,8 @@ export default function VendorMobileNav() {
                                                             Monthly Rent Bills
                                                         </span>
                                                         <span className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight truncate mt-0.5">
-                                                            View monthly rent & dues
+                                                            View monthly rent &
+                                                            dues
                                                         </span>
                                                     </div>
                                                 </div>
@@ -314,10 +308,12 @@ export default function VendorMobileNav() {
                                                     <History className="size-6 shrink-0 stroke-[2] text-emerald-600 dark:text-emerald-400" />
                                                     <div className="flex flex-col min-w-0 text-left">
                                                         <span className="text-xs font-bold leading-tight truncate text-slate-900 dark:text-white">
-                                                            Payment Records & Receipts
+                                                            Payment Records &
+                                                            Receipts
                                                         </span>
                                                         <span className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight truncate mt-0.5">
-                                                            Official receipts & payment records
+                                                            Official receipts &
+                                                            payment records
                                                         </span>
                                                     </div>
                                                 </div>
