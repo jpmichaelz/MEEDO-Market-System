@@ -15,17 +15,23 @@ trait ComputesPayerRating
      */
     private function computePayerRating(Vendor $vendor): string
     {
-        $bills = $vendor->stallRentals->flatMap->rentalBills;
+        $rentals = $vendor->stallRentals;
+
+        if ($rentals->isEmpty()) {
+            return 'neutral';
+        }
+
+        $bills = $rentals->flatMap->rentalBills;
 
         if ($bills->isEmpty()) {
-            $statuses = $vendor->stallRentals->pluck('payment_status')->map(fn ($s) => strtolower((string) $s));
-            if ($statuses->isNotEmpty()) {
-                if ($statuses->every(fn ($s) => in_array($s, ['paid', 'completed']))) {
-                    return 'good';
-                }
-                if ($statuses->contains(fn ($s) => in_array($s, ['overdue', 'unpaid']))) {
-                    return 'bad';
-                }
+            $statuses = $rentals->pluck('payment_status')->map(fn ($s) => strtolower((string) $s));
+
+            if ($statuses->contains('overdue')) {
+                return 'bad';
+            }
+
+            if ($statuses->isNotEmpty() && $statuses->every(fn ($s) => in_array($s, ['paid', 'completed']))) {
+                return 'good';
             }
 
             return 'neutral';

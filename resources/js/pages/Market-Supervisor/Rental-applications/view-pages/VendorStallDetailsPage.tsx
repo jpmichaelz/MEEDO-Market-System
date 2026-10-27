@@ -2,6 +2,7 @@ import {
     ChevronLeft,
     FileCheck,
     Hash,
+    Layers,
     MapPin,
     PhilippinePeso,
     Store,
@@ -113,10 +114,24 @@ export function VendorStallDetailsPage({
                                         ESTABLISHMENT_LABELS[
                                         application?.stall?.establishment ||
                                         ''
-                                        ]
+                                        ] || application?.stall?.establishment
                                     }
                                     icon={<MapPin size={13} />}
                                 />
+                                {(application?.stall?.establishment === 'public_market' ||
+                                    application?.stall?.establishment === 'Public Market' ||
+                                    application?.stall?.section ||
+                                    application?.stall?.section_name) && (
+                                    <DetailRow
+                                        label="Section"
+                                        value={
+                                            application?.stall?.section ||
+                                            application?.stall?.section_name ||
+                                            'N/A'
+                                        }
+                                        icon={<Layers size={13} />}
+                                    />
+                                )}
                                 <DetailRow
                                     label="Rental Rate"
                                     value={

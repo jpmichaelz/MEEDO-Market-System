@@ -3,6 +3,7 @@
 namespace Tests\Feature\MarketSupervisor;
 
 use App\Models\LetterOfIntent;
+use App\Models\PaymentAllocation;
 use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\Stall;
@@ -548,5 +549,105 @@ class WalkInImportTest extends TestCase
             ->assertSuccessful();
 
         $this->assertEquals('overdue', $bill->fresh()->status);
+    }
+
+    public function test_walk_in_import_with_security_deposit_paid_creates_payment_and_allocation()
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+        $stall = Stall::factory()->create([
+            'status' => 'available',
+            'rental_rate' => 2500,
+        ]);
+
+        session([
+            'walkin_import_preview' => [
+                [
+                    'email' => 'deposit.paid@example.com',
+                    'first_name' => 'Deposit',
+                    'last_name' => 'PaidVendor',
+                    'contact_number' => '09171234567',
+                    'address' => 'Deposit Street',
+                    'stall_id' => $stall->stall_id,
+                    'rental_start_date' => now()->toDateString(),
+                    'rental_end_date' => now()->addYear()->toDateString(),
+                    'paper_loi_verified' => true,
+                    'security_deposit_paid' => true,
+                    'security_deposit_or_number' => 'OR-SD-001',
+                ],
+            ],
+        ]);
+
+        $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.confirm'));
+        $response->assertRedirect();
+
+        $vendor = Vendor::where('email', 'deposit.paid@example.com')->first();
+        $this->assertNotNull($vendor);
+
+        $rental = StallRental::where('vendor_id', $vendor->vendor_id)->first();
+        $this->assertNotNull($rental);
+        $this->assertEquals('active', $rental->rental_status);
+        $this->assertNull($rental->security_deposit_due_at);
+        $this->assertEquals('occupied', $stall->fresh()->status);
+
+        // Assert payment record was created
+        $payment = RentalPayment::where('rental_id', $rental->rental_id)
+            ->where('payment_type', 'security_deposit')
+            ->first();
+        $this->assertNotNull($payment);
+        $this->assertEquals(2500, (float) $payment->amount);
+        $this->assertEquals('OR-SD-001', $payment->or_number);
+        $this->assertEquals('completed', $payment->status->value ?? $payment->status);
+
+        // Assert allocation record was created
+        $allocation = PaymentAllocation::where('payment_id', $payment->payment_id)->first();
+        $this->assertNotNull($allocation);
+        $this->assertEquals('security_deposit', $allocation->charge_type);
+        $this->assertEquals(2500, (float) $allocation->amount_applied);
+    }
+
+    public function test_walk_in_import_with_security_deposit_unpaid_leaves_rental_pending()
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+        $stall = Stall::factory()->create([
+            'status' => 'available',
+            'rental_rate' => 2500,
+        ]);
+
+        session([
+            'walkin_import_preview' => [
+                [
+                    'email' => 'deposit.unpaid@example.com',
+                    'first_name' => 'Deposit',
+                    'last_name' => 'UnpaidVendor',
+                    'contact_number' => '09171234567',
+                    'address' => 'Deposit Street',
+                    'stall_id' => $stall->stall_id,
+                    'rental_start_date' => now()->toDateString(),
+                    'rental_end_date' => now()->addYear()->toDateString(),
+                    'paper_loi_verified' => true,
+                    'security_deposit_paid' => false,
+                ],
+            ],
+        ]);
+
+        $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.confirm'));
+        $response->assertRedirect();
+
+        $vendor = Vendor::where('email', 'deposit.unpaid@example.com')->first();
+        $this->assertNotNull($vendor);
+
+        $rental = StallRental::where('vendor_id', $vendor->vendor_id)->first();
+        $this->assertNotNull($rental);
+        $this->assertEquals('pending', $rental->rental_status);
+        $this->assertNotNull($rental->security_deposit_due_at);
+        $this->assertEquals('reserved', $stall->fresh()->status);
+
+        // No payment created
+        $paymentCount = RentalPayment::where('rental_id', $rental->rental_id)->count();
+        $this->assertEquals(0, $paymentCount);
     }
 }

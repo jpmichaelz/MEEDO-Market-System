@@ -52,6 +52,8 @@ class WalkInSampleSheetExport implements FromCollection, ShouldAutoSize, WithHea
                 'rental_start_date' => now()->toDateString(),
                 'rental_end_date' => now()->addYear()->toDateString(),
                 'paper_loi_verified' => 'Yes',
+                'security_deposit_paid' => 'Yes',
+                'security_deposit_or_number' => '5019981 B',
             ],
             [
                 'first_name' => 'Maria',
@@ -70,6 +72,8 @@ class WalkInSampleSheetExport implements FromCollection, ShouldAutoSize, WithHea
                 'rental_start_date' => now()->toDateString(),
                 'rental_end_date' => now()->addYear()->toDateString(),
                 'paper_loi_verified' => 'No',
+                'security_deposit_paid' => 'No',
+                'security_deposit_or_number' => '',
             ],
         ]);
     }
@@ -93,6 +97,8 @@ class WalkInSampleSheetExport implements FromCollection, ShouldAutoSize, WithHea
             'rental_start_date',
             'rental_end_date',
             'paper_loi_verified',
+            'security_deposit_paid',
+            'security_deposit_or_number',
         ];
     }
 

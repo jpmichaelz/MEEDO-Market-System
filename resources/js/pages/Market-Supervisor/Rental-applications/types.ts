@@ -47,6 +47,8 @@ export interface RentalApplication {
         rental_rate: string;
         status: string;
         establishment: string;
+        section?: string | null;
+        section_name?: string | null;
     };
 }
 

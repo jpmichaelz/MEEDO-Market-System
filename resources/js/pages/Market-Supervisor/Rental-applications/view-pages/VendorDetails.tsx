@@ -5,7 +5,6 @@ import {
     Mail,
     MapPin,
     Phone,
-    Store,
     User,
 } from 'lucide-react';
 
@@ -90,14 +89,6 @@ export function VendorDetails({ application }: RentalApplicationProps) {
                 icon={<User size={11} />}
                 label="Account Status"
                 value={application?.vendor?.account_status}
-            />
-
-            <SectionLabel>Stall Reference</SectionLabel>
-
-            <Field
-                icon={<Store size={11} />}
-                label="Stall Number"
-                value={application?.stall?.stall_number}
             />
 
             <SectionLabel>Application Status</SectionLabel>

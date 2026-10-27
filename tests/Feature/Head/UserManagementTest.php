@@ -134,16 +134,17 @@ test('creating user fails validation if required fields are missing', function (
 test('head can search users by numeric user id and with hashtag', function () {
     $head = User::factory()->create([
         'role' => UserRole::HEAD,
+        'username' => 'head_search_tester',
     ]);
 
     $targetUser = User::factory()->create([
         'role' => UserRole::VENDOR,
-        'username' => 'vendor_target_42',
+        'username' => 'vendor_target_unique',
     ]);
 
     $otherUser = User::factory()->create([
         'role' => UserRole::VENDOR,
-        'username' => 'vendor_other_99',
+        'username' => 'vendor_other_unique',
     ]);
 
     $response = $this->actingAs($head)

@@ -34,7 +34,7 @@ class ViewRentalApplicationsController extends Controller
 
         // Only fetch full records for stalls that actually have conflicts
         $conflictGroupsQuery = ! empty($conflictStallIds)
-            ? RentalApplication::with(['vendor', 'stall.establishment'])
+            ? RentalApplication::with(['vendor', 'stall.establishment', 'stall.section'])
                 ->whereIn('stall_id', $conflictStallIds)
                 ->whereIn('application_status', ['pending', 'under_review'])
                 ->get()
@@ -136,6 +136,8 @@ class ViewRentalApplicationsController extends Controller
                     'stall_number' => $stall?->stall_number ?? 'N/A',
                     'rental_rate' => $stall?->rental_rate ?? 0,
                     'establishment' => $stall?->establishment?->name ?? 'N/A',
+                    'section' => $stall?->section?->section_name ?? null,
+                    'section_name' => $stall?->section?->section_name ?? null,
                     'status' => $stall?->status ?? 'available',
                 ],
             ];
@@ -186,6 +188,8 @@ class ViewRentalApplicationsController extends Controller
                                 'stall_number' => $stall?->stall_number ?? 'N/A',
                                 'rental_rate' => $stall?->rental_rate ?? 0,
                                 'establishment' => $stall?->establishment?->name ?? 'N/A',
+                                'section' => $stall?->section?->section_name ?? null,
+                                'section_name' => $stall?->section?->section_name ?? null,
                                 'status' => $stall?->status ?? 'available',
                             ],
                         ];

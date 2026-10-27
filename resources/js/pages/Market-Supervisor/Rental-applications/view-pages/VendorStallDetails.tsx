@@ -2,6 +2,7 @@ import {
     Calendar,
     FileCheck,
     Hash,
+    Layers,
     MapPin,
     PhilippinePeso,
     Phone,
@@ -20,6 +21,14 @@ export function VendorStallDetails({ application }: RentalApplicationProps) {
     ]
         .filter(Boolean)
         .join(' ');
+
+    const establishment = application?.stall?.establishment;
+    const isPublicMarket =
+        establishment === 'public_market' ||
+        establishment === 'Public Market';
+    const sectionName =
+        application?.stall?.section ||
+        application?.stall?.section_name;
 
     return (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
@@ -43,11 +52,18 @@ export function VendorStallDetails({ application }: RentalApplicationProps) {
                 icon={<MapPin size={11} />}
                 label="Establishment"
                 value={
-                    application?.stall?.establishment
-                        ? ESTABLISHMENT_LABELS[application.stall.establishment]
+                    establishment
+                        ? ESTABLISHMENT_LABELS[establishment] || establishment
                         : undefined
                 }
             />
+            {(isPublicMarket || sectionName) && (
+                <Field
+                    icon={<Layers size={11} />}
+                    label="Section"
+                    value={sectionName || 'N/A'}
+                />
+            )}
             <Field
                 icon={<PhilippinePeso size={11} />}
                 label="Rental Rate"

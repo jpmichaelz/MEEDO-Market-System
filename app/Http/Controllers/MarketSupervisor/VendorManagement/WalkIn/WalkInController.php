@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn;
 
+use App\Enums\RentalPaymentStatus;
 use App\Exports\MarketStateExport;
 use App\Exports\VendorCredentialsExport;
 use App\Exports\WalkInFailedRowsExport;
@@ -10,6 +11,7 @@ use App\Exports\WalkInTemplateExport;
 use App\Http\Controllers\Controller;
 use App\Imports\WalkInVendorsImport;
 use App\Models\LetterOfIntent;
+use App\Models\PaymentAllocation;
 use App\Models\RentalApplication;
 use App\Models\RentalBill;
 use App\Models\RentalPayment;
@@ -18,6 +20,7 @@ use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\ActivityLogger;
+use App\Services\OfficialReceiptService;
 use App\Services\VendorQrCodeService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -159,6 +162,13 @@ class WalkInController extends Controller
                 // Check physical LOI status
                 $paperLoiRaw = strtolower(trim((string) ($row['paper_loi_verified'] ?? $row['physical_loi_submitted'] ?? $row['loi_verified'] ?? '')));
                 $paperLoiVerified = in_array($paperLoiRaw, ['yes', 'true', '1', 'y']) || $request->boolean('all_paper_loi_verified');
+
+                // Check security deposit status
+                $depositRaw = strtolower(trim((string) ($row['security_deposit_paid'] ?? $row['deposit_paid'] ?? '')));
+                $securityDepositPaid = in_array($depositRaw, ['yes', 'true', '1', 'y'])
+                    || $request->boolean('all_security_deposit_paid')
+                    || (empty($depositRaw) && $paperLoiVerified);
+                $depositOrNumber = trim((string) ($row['security_deposit_or_number'] ?? $row['deposit_or'] ?? $row['or_number'] ?? ''));
 
                 // 1. Validate Email (Optional for walk-ins; auto-generates internal ID if empty)
                 if (! empty($email)) {
@@ -318,6 +328,7 @@ class WalkInController extends Controller
                     'establishment' => $stallObj?->establishment?->name ?? ($establishmentRaw ?: null),
                     'section' => $stallObj?->section?->section_name ?? ($sectionRaw ?: null),
                     'loi_status' => $paperLoiVerified ? 'Verified (Physical LOI)' : 'Pending (7-day upload)',
+                    'deposit_status' => $securityDepositPaid ? 'Paid (Security Deposit)' : 'Pending (RCC Window)',
                 ];
 
                 $validatedRows[] = [
@@ -340,6 +351,8 @@ class WalkInController extends Controller
                     'application_submitted_at' => $applicationSubmittedAt,
                     'application_reviewed_at' => $applicationReviewedAt,
                     'paper_loi_verified' => $paperLoiVerified,
+                    'security_deposit_paid' => $securityDepositPaid,
+                    'security_deposit_or_number' => $depositOrNumber,
                 ];
             }
 
@@ -509,6 +522,11 @@ class WalkInController extends Controller
                         $durationMonths = max(1, $startDate->diffInMonths($endDate));
                         $totalAmount = round((float) ($stall->rental_rate ?? 0) * $durationMonths, 2);
 
+                        $securityDepositPaid = isset($row['security_deposit_paid'])
+                            ? (bool) $row['security_deposit_paid']
+                            : $paperLoiVerified;
+                        $isActive = $paperLoiVerified && $securityDepositPaid;
+
                         $rentalApplication = RentalApplication::create([
                             'vendor_id' => $vendor->vendor_id,
                             'stall_id' => $stall->stall_id,
@@ -526,20 +544,57 @@ class WalkInController extends Controller
                             'application_id' => $rentalApplication->application_id,
                             'start_date' => $startDate,
                             'end_date' => $endDate,
-                            'occupancy_start_date' => $paperLoiVerified ? $startDate : null,
+                            'occupancy_start_date' => $isActive ? $startDate : null,
                             'intended_start_date' => $startDate,
-                            'rental_status' => $paperLoiVerified ? 'active' : 'pending',
+                            'rental_status' => $isActive ? 'active' : 'pending',
                             'record_source' => 'walk_in_digital',
                             'monthly_rent' => $stall->rental_rate,
                             'total_amount' => $totalAmount,
-                            'current_balance' => $paperLoiVerified ? (float) $stall->rental_rate : 0.0,
+                            'current_balance' => $isActive ? (float) $stall->rental_rate : 0.0,
+                            'security_deposit_due_at' => $isActive ? null : now()->addDays(7),
                         ]);
 
                         $stall->update([
-                            'status' => $paperLoiVerified ? 'occupied' : 'reserved',
+                            'status' => $isActive ? 'occupied' : 'reserved',
                         ]);
 
-                        if ($paperLoiVerified) {
+                        if ($isActive) {
+                            $depositAmount = (float) ($stall->rental_rate ?? 0);
+                            if ($depositAmount > 0) {
+                                $depositOrNumber = trim((string) ($row['security_deposit_or_number'] ?? ''));
+                                $effectiveOrNumber = ! empty($depositOrNumber) ? $depositOrNumber : OfficialReceiptService::getNextOrNumber();
+
+                                while (RentalPayment::where('or_number', $effectiveOrNumber)->where('status', '!=', 'voided')->exists()) {
+                                    $effectiveOrNumber = OfficialReceiptService::incrementOrString($effectiveOrNumber);
+                                }
+
+                                $trackingNumber = 'DEP-'.$stallRental->rental_id.'-'.now()->format('YmdHis').'-'.rand(100, 999);
+
+                                $payment = RentalPayment::create([
+                                    'rental_id' => $stallRental->rental_id,
+                                    'bill_id' => null,
+                                    'payment_tracking_number' => $trackingNumber,
+                                    'or_number' => $effectiveOrNumber,
+                                    'payment_type' => 'security_deposit',
+                                    'amount' => $depositAmount,
+                                    'payment_date' => $startDate->toDateString(),
+                                    'payment_method' => 'cash',
+                                    'recorded_by' => Auth::id(),
+                                    'notes' => 'Security deposit recorded via walk-in vendor bulk import',
+                                    'status' => RentalPaymentStatus::COMPLETED,
+                                ]);
+
+                                PaymentAllocation::create([
+                                    'payment_id' => $payment->payment_id,
+                                    'bill_id' => null,
+                                    'charge_type' => 'security_deposit',
+                                    'amount_applied' => $depositAmount,
+                                    'billing_period_label' => 'Security Deposit (1-Month)',
+                                    'allocation_status' => 'full',
+                                    'notes' => '1-month advance security deposit',
+                                ]);
+                            }
+
                             $billingMonth = $startDate->copy()->startOfMonth()->toDateString();
                             $dueDay = min((int) $startDate->day, (int) $startDate->copy()->endOfMonth()->day);
                             $dueDate = $startDate->copy()->startOfMonth()->setDay($dueDay);
@@ -695,14 +750,27 @@ class WalkInController extends Controller
         $rentalIds = $stallRentals->pluck('rental_id');
         $stallIds = $stallRentals->pluck('stall_id')->filter()->unique();
 
-        // Check if any active payments exist on these rentals
-        if (RentalPayment::whereIn('rental_id', $rentalIds)->whereNull('voided_at')->exists()) {
+        // Check if any active external payments exist on these rentals (exclude bulk import generated security deposit payments)
+        $externalPaymentsExist = RentalPayment::whereIn('rental_id', $rentalIds)
+            ->whereNull('voided_at')
+            ->where(function ($q) {
+                $q->whereNull('notes')
+                    ->orWhere('notes', 'NOT LIKE', '%walk-in vendor bulk import%');
+            })
+            ->exists();
+
+        if ($externalPaymentsExist) {
             return back()->with('error', 'Cannot rollback import: payments have already been collected for vendors in this batch.');
         }
 
         DB::beginTransaction();
 
         try {
+            // Delete allocations and payments generated during this import
+            $importPaymentIds = RentalPayment::whereIn('rental_id', $rentalIds)->pluck('payment_id');
+            PaymentAllocation::whereIn('payment_id', $importPaymentIds)->delete();
+            RentalPayment::whereIn('payment_id', $importPaymentIds)->forceDelete();
+
             RentalBill::whereIn('rental_id', $rentalIds)->forceDelete();
 
             foreach ($stallRentals as $rental) {

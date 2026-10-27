@@ -43,6 +43,7 @@ export interface SuccessfulRecord {
     stall: string;
     contact_number?: string;
     loi_status?: string;
+    deposit_status?: string;
 }
 
 export interface FailedRecord {
@@ -466,7 +467,8 @@ function SuccessfulTable({ records }: { records: SuccessfulRecord[] }) {
                     <th scope="col" className="w-40 px-4 py-3">Contact</th>
                     <th scope="col" className="w-64 px-4 py-3">System Identifier</th>
                     <th scope="col" className="w-36 px-4 py-3">Stall Allocation</th>
-                    <th scope="col" className="w-44 px-4 py-3">LOI Status</th>
+                    <th scope="col" className="w-40 px-4 py-3">LOI Status</th>
+                    <th scope="col" className="w-44 px-4 py-3">Security Deposit</th>
                 </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/80">
@@ -540,6 +542,18 @@ function SuccessfulTable({ records }: { records: SuccessfulRecord[] }) {
                                 >
                                     <ShieldCheck className="mr-1 inline h-3 w-3" />
                                     {rec.loi_status || 'Pending (7 days)'}
+                                </Badge>
+                            </td>
+                            <td className="px-4 py-3">
+                                <Badge
+                                    className={`px-2.5 py-0.5 text-[11px] font-bold ${
+                                        rec.deposit_status?.includes('Paid')
+                                            ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                            : 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300'
+                                    }`}
+                                >
+                                    <ShieldCheck className="mr-1 inline h-3 w-3" />
+                                    {rec.deposit_status || (rec.loi_status?.includes('Verified') ? 'Paid (Security Deposit)' : 'Pending (RCC Window)')}
                                 </Badge>
                             </td>
                         </tr>
