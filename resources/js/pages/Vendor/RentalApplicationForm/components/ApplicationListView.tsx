@@ -1,9 +1,9 @@
 import { FileText, Plus } from 'lucide-react';
 import { useState } from 'react';
 
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 
-import { toast } from 'sonner';
 import type { Application, Filters, Stall } from '../types';
 import ApplicationStats from './ApplicationStats';
 import DeleteConfirmation from './dialogs/DeleteConfirmation';

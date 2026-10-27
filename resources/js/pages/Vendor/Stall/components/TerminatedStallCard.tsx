@@ -1,4 +1,3 @@
-import React from 'react';
 import {
     Building2,
     Calendar,
@@ -6,6 +5,7 @@ import {
     Info,
     MapPin,
 } from 'lucide-react';
+import React from 'react';
 import {
     formatRentalRate,
     formatTerminationReason,

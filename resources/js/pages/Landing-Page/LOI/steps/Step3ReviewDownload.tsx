@@ -1,5 +1,5 @@
-import type { LoiFormData } from '@/types/loi-types';
 import { CheckCircle2, Eye, FileCode, FileText, Sparkles } from 'lucide-react';
+import type { LoiFormData } from '@/types/loi-types';
 
 interface Step3ReviewDownloadProps {
     data: LoiFormData;

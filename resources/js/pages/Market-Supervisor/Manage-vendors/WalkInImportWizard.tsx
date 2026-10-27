@@ -1,8 +1,3 @@
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import axios from '@/lib/axios';
 import { router, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
@@ -27,6 +22,11 @@ import {
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import axios from '@/lib/axios';
 
 export interface SuccessfulRecord {
     row: number;

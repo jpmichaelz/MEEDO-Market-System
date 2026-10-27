@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import RecordPaymentController from '@/actions/App/Http/Controllers/RevenueClerkCollectorController/PaymentTransaction/RecordPaymentController';
 import { useConnectionState } from '@/hooks/useOnlineStatus';
 import type { RecordPaymentData } from '@/pages/Revenue-clerk-collector/payment-transaction/handler/RecordPaymentHandler';
@@ -8,7 +9,6 @@ import {
     enqueueOutboxItem,
     generateClientUuid,
 } from '@/services/offlineDb';
-import { toast } from 'sonner';
 
 function calculateNextMonthLabel(currentCoveredUntil?: string | null): string {
     const months = [

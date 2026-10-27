@@ -53,19 +53,21 @@ export const ApproveConfirmationDialog: React.FC<
     onConfirm,
     isApproving,
 }) => {
-    const [occupancyStartDate, setOccupancyStartDate] = useState<string>(
+    const [occupancyStartDate, setOccupancyStartDate] = useState<string>(() =>
         new Date().toISOString().split('T')[0],
     );
-    const [notes, setNotes] = useState<string>('');
+    const [notes, setNotes] = useState<string>(() => initialNotes || '');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [prevOpen, setPrevOpen] = useState(open);
 
-    useEffect(() => {
+    if (open !== prevOpen) {
+        setPrevOpen(open);
         if (open) {
             setOccupancyStartDate(new Date().toISOString().split('T')[0]);
             setNotes(initialNotes || '');
             setIsSubmitting(false);
         }
-    }, [open, application, initialNotes]);
+    }
 
     const vendorName = useMemo(() => {
         if (!application?.vendor) return 'Vendor';

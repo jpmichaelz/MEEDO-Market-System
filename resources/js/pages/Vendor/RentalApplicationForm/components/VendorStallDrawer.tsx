@@ -1,9 +1,9 @@
+import { ArrowRight, Clock, Info, Sparkles, Store } from 'lucide-react';
 import {
     getStallDrawerContentPanelClasses,
     getStallDrawerVendorTheme,
     getStallSvgColors,
 } from '@/consts/color';
-import { ArrowRight, Clock, Info, Sparkles, Store } from 'lucide-react';
 
 import { getStallSelectionButtonProps } from '../handlers/isStallSelected';
 import '../style.css';

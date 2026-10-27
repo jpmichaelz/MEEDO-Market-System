@@ -38,7 +38,10 @@ export default function QuickScanModal({
 }: QuickScanModalProps) {
     const playNotificationSound = useNotificationSound();
     const playNotificationSoundRef = useRef(playNotificationSound);
-    playNotificationSoundRef.current = playNotificationSound;
+
+    useEffect(() => {
+        playNotificationSoundRef.current = playNotificationSound;
+    }, [playNotificationSound]);
 
     const [status, setStatus] = useState<
         'idle' | 'starting' | 'scanning' | 'found'
@@ -82,8 +85,11 @@ export default function QuickScanModal({
             const stream = video?.srcObject as MediaStream | null;
             const track = stream?.getVideoTracks()[0];
             if (track) {
-                const capabilities = (track as any).getCapabilities
-                    ? (track as any).getCapabilities()
+                const trackWithCaps = track as MediaStreamTrack & {
+                    getCapabilities?: () => MediaTrackCapabilities;
+                };
+                const capabilities = typeof trackWithCaps.getCapabilities === 'function'
+                    ? trackWithCaps.getCapabilities()
                     : null;
                 if (capabilities && 'torch' in capabilities) {
                     setTorchSupported(true);
@@ -107,11 +113,15 @@ export default function QuickScanModal({
             if (scanner.isScanning) {
                 try {
                     await scanner.stop();
-                } catch {}
+                } catch {
+                    /* ignore stop errors during cleanup */
+                }
             }
             try {
                 scanner.clear();
-            } catch {}
+            } catch {
+                /* ignore clear errors during cleanup */
+            }
         }
     }, []);
 
@@ -178,7 +188,9 @@ export default function QuickScanModal({
                 await scanner.stop().catch(() => {});
                 try {
                     scanner.clear();
-                } catch {}
+                } catch {
+                    /* ignore clear errors */
+                }
             }
         } catch (err) {
             if (sessionId !== activeSessionRef.current) return;

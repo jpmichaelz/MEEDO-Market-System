@@ -29,11 +29,10 @@ import {
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import MarketRentalLedgerSheet from '@/components/Print/MarketRentalLedgerSheet';
-import { printMarketRentalLedgerElement } from '@/utils/printMarketRentalLedger';
 
 import type { StatusOption } from '@/components/Filters/StatusFilter';
 import StatusFilter from '@/components/Filters/StatusFilter';
+import MarketRentalLedgerSheet from '@/components/Print/MarketRentalLedgerSheet';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -55,6 +54,7 @@ import OfficialReceipt, {
     type CollectionItem,
 } from '@/pages/Revenue-clerk-collector/payment-transaction/receipt/OfficialReceipt';
 import { downloadReceiptAsImage } from '@/utils/downloadReceiptImage';
+import { printMarketRentalLedgerElement } from '@/utils/printMarketRentalLedger';
 import type { RentalLedgerData, StallPaymentDetailed } from './types';
 import { formatCurrency, formatFilipinoDate } from './utils';
 

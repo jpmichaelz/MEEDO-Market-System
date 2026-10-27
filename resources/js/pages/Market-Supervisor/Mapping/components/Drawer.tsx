@@ -9,12 +9,12 @@ interface DrawerProps {
 export default function Drawer({ isOpen, onClose, children }: DrawerProps) {
     // Cache children so content stays visible during the slide-out exit animation
     const [cachedChildren, setCachedChildren] = useState<React.ReactNode>(children);
+    const [prevChildren, setPrevChildren] = useState(children);
 
-    useEffect(() => {
-        if (isOpen && children) {
-            setCachedChildren(children);
-        }
-    }, [isOpen, children]);
+    if (isOpen && children && children !== prevChildren) {
+        setPrevChildren(children);
+        setCachedChildren(children);
+    }
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {

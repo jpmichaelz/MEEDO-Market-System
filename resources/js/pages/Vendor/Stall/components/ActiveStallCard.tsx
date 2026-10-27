@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/button';
 import { Link } from '@inertiajs/react';
 import {
     AlertCircle,
@@ -16,6 +15,7 @@ import {
     Wrench,
 } from 'lucide-react';
 import React from 'react';
+import { Button } from '@/components/ui/button';
 import {
     formatRentalRate,
     getStatusClassName,

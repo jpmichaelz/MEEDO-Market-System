@@ -32,12 +32,13 @@ export default function VendorDrawer({
         return () => document.removeEventListener('keydown', handleEscape);
     }, [isOpen, onClose]);
 
-    // Reset translation when opened/closed
-    useEffect(() => {
-        if (!isOpen) {
+    const [prevOpen, setPrevOpen] = useState(isOpen);
+    if (prevOpen !== isOpen) {
+        setPrevOpen(isOpen);
+        if (!isOpen && translateY !== 0) {
             setTranslateY(0);
         }
-    }, [isOpen]);
+    }
 
     const handleTouchStart = (e: React.TouchEvent) => {
         // Only swipe down on mobile

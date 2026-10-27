@@ -1,11 +1,11 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Calendar, PhilippinePeso, QrCode } from 'lucide-react';
 
+import { toast } from 'sonner';
 import CompactRecentActivities from '@/components/CompactRecentActivities';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
-import { toast } from 'sonner';
 import Metrics from './DashboardComponents/Metrics';
 import PaymentDistribution from './DashboardComponents/PaymentDistribution';
 import PendingCollectionList from './DashboardComponents/PendingCollectionList';

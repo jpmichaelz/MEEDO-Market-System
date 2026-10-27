@@ -40,7 +40,9 @@ export function playScanSuccessTone(): void {
             const fallback = new Audio('/sounds/notif_sounds.wav');
             fallback.volume = 0.7;
             fallback.play().catch(() => {});
-        } catch {}
+        } catch {
+            /* ignore audio fallback playback errors */
+        }
         return;
     }
 
@@ -81,7 +83,9 @@ export function playScanSuccessTone(): void {
             const fallback = new Audio('/sounds/notif_sounds.wav');
             fallback.volume = 0.7;
             fallback.play().catch(() => {});
-        } catch {}
+        } catch {
+            /* ignore audio fallback playback errors */
+        }
     }
 }
 
@@ -94,7 +98,9 @@ export function triggerScanHaptic(): void {
     if ('vibrate' in navigator && typeof navigator.vibrate === 'function') {
         try {
             navigator.vibrate([45, 40, 65]);
-        } catch {}
+        } catch {
+            /* ignore haptic vibration errors */
+        }
     }
 }
 

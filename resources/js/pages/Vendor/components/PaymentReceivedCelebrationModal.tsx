@@ -18,30 +18,47 @@ interface PaymentReceivedCelebrationModalProps {
     };
 }
 
+const shouldShowCelebration = (
+    vendorId?: number,
+    billingSummary?: { total_paid: number },
+) => {
+    if (!vendorId || !billingSummary || typeof window === 'undefined') {
+        return false;
+    }
+    try {
+        const storageKey = `meedo_last_total_paid_vendor_${vendorId}`;
+        const previousTotal = localStorage.getItem(storageKey);
+        if (previousTotal !== null) {
+            const prevNum = parseFloat(previousTotal);
+            return billingSummary.total_paid > prevNum;
+        }
+    } catch {
+        /* ignore localStorage read errors */
+    }
+    return false;
+};
+
 export default function PaymentReceivedCelebrationModal({
     vendorId,
     billingSummary,
 }: PaymentReceivedCelebrationModalProps) {
-    const [open, setOpen] = useState(false);
-    const [lastTotalPaid, setLastTotalPaid] = useState<number>(0);
+    const [open, setOpen] = useState(() =>
+        shouldShowCelebration(vendorId, billingSummary),
+    );
 
     useEffect(() => {
         if (!vendorId || !billingSummary) return;
 
-        const storageKey = `meedo_last_total_paid_vendor_${vendorId}`;
-        const previousTotal = localStorage.getItem(storageKey);
-
-        if (previousTotal !== null) {
-            const prevNum = parseFloat(previousTotal);
-            if (billingSummary.total_paid > prevNum) {
-                // Payment was recently recorded!
-                setOpen(true);
-            }
+        try {
+            const storageKey = `meedo_last_total_paid_vendor_${vendorId}`;
+            localStorage.setItem(
+                storageKey,
+                billingSummary.total_paid.toString(),
+            );
+        } catch {
+            /* ignore localStorage write errors */
         }
-
-        // Save current total
-        localStorage.setItem(storageKey, billingSummary.total_paid.toString());
-    }, [vendorId, billingSummary]);
+    }, [vendorId, billingSummary?.total_paid]);
 
     const handleDismiss = () => {
         setOpen(false);

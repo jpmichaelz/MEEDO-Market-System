@@ -35,7 +35,8 @@ import VendorFilter from './VendorFilter';
 import { VendorSummaryCards } from './VendorSummaryCards';
 import VendorTableList from './VendorTableList';
 import { ViewVendorModal } from './View';
-import WalkInImportWizard, { ImportResultData } from './WalkInImportWizard';
+import type { ImportResultData } from './WalkInImportWizard';
+import WalkInImportWizard from './WalkInImportWizard';
 
 const breadcrumbs = [
     {

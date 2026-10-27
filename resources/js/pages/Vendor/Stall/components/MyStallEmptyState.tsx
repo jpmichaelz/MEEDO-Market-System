@@ -1,6 +1,6 @@
-import React from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Plus, Store } from 'lucide-react';
+import React from 'react';
 import { Button } from '@/components/ui/button';
 
 export const MyStallEmptyState: React.FC = () => {

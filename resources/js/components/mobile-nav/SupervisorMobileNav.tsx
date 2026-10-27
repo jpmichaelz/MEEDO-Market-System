@@ -33,11 +33,11 @@ export default function SupervisorMobileNav() {
 
     const currentUrl = page.url || '';
 
-    const pendingApps = navigationBadges['rentalApplications'] || 0;
-    const pendingTickets = navigationBadges['maintenanceTickets'] || 0;
-    const pendingVendors = navigationBadges['manageVendors'] || 0;
-    const pendingTerminations = navigationBadges['contractTerminations'] || 0;
-    const pendingPayments = navigationBadges['paymentTransactions'] || 0;
+    const pendingApps = Number(navigationBadges['rentalApplications'] || 0);
+    const pendingTickets = Number(navigationBadges['maintenanceTickets'] || 0);
+    const pendingVendors = Number(navigationBadges['manageVendors'] || 0);
+    const pendingTerminations = Number(navigationBadges['contractTerminations'] || 0);
+    const pendingPayments = Number(navigationBadges['paymentTransactions'] || 0);
 
     // Secondary categories organized for Market Supervisor
     const supervisorSections: ActionSheetSection[] = useMemo(

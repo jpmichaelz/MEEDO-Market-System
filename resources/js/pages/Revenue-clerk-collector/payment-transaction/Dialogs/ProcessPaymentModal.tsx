@@ -102,14 +102,19 @@ export default function ProcessPaymentModal({
     const [showMoreDetails, setShowMoreDetails] = useState(false);
     // Confirmation dialog when discarding dirty transaction
     const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+    const [prevOpen, setPrevOpen] = useState(isOpen);
+
+    if (prevOpen !== isOpen) {
+        setPrevOpen(isOpen);
+        if (!isOpen && showDiscardConfirm) {
+            setShowDiscardConfirm(false);
+        }
+    }
 
     const errorAlertRef = useRef<HTMLDivElement | null>(null);
 
     // Reset local submission state if a server error returns or when modal closes / finishes loading
     useEffect(() => {
-        if (!isOpen) {
-            setShowDiscardConfirm(false);
-        }
         if (serverError || !isOpen || !loading) {
             setIsSubmitting(false);
             if (serverError) {
@@ -124,7 +129,7 @@ export default function ProcessPaymentModal({
                 }, 50);
             }
         }
-    }, [serverError, isOpen, loading, setIsSubmitting]);
+    }, [serverError, isOpen, loading, setIsSubmitting, handleBackToEntry]);
 
     if (!isOpen || !payment) return null;
 

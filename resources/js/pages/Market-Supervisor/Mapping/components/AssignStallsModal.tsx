@@ -113,9 +113,14 @@ export default function AssignStallsModal({
         return ESTABLISHMENT_DEFAULT_RATES[effectiveEstablishment] || 1500;
     }, [isPublicMarket, selectedSectionId, sections, effectiveEstablishment]);
 
-    // Initialize section selection and rate when modal opens
-    useEffect(() => {
-        if (!isOpen) return;
+    // Initialize selection, prefix, rate and start number when modal opens or establishment changes
+    const [prevOpen, setPrevOpen] = useState(isOpen);
+    const [prevEstablishment, setPrevEstablishment] = useState(effectiveEstablishment);
+
+    if (isOpen && (!prevOpen || prevEstablishment !== effectiveEstablishment)) {
+        setPrevOpen(isOpen);
+        setPrevEstablishment(effectiveEstablishment);
+
         const validSection =
             isPublicMarket && sections.length > 0
                 ? sections[0].section_id
@@ -133,34 +138,23 @@ export default function AssignStallsModal({
             if (matchedKey) initialRate = STANDARD_SECTION_RATES[matchedKey];
         }
         setRentalRate(initialRate);
-    }, [isOpen]);
-
-    // Recalculate prefix and next starting number when modal opens or establishment/section changes
-    useEffect(() => {
-        if (!isOpen) return;
 
         const prefix = getStallNumberPrefix(effectiveEstablishment);
         setCustomPrefix(prefix);
 
-        const activeSection = isPublicMarket ? selectedSectionId : null;
+        const activeSection = isPublicMarket ? validSection : null;
         const nextSuggested = getNextStallNumber(
             effectiveEstablishment,
             stallMap,
             activeSection,
             prefix,
         );
-
-        // Extract starting number from the suggested string
         const match = nextSuggested.match(/(\d+)$/);
         const nextNum = match ? parseInt(match[1], 10) : 1;
         setStartNumber(nextNum);
-    }, [
-        isOpen,
-        effectiveEstablishment,
-        selectedSectionId,
-        isPublicMarket,
-        stallMap,
-    ]);
+    } else if (!isOpen && prevOpen) {
+        setPrevOpen(false);
+    }
 
     const handleSectionChange = (sectionId: number | null) => {
         setSelectedSectionId(sectionId);

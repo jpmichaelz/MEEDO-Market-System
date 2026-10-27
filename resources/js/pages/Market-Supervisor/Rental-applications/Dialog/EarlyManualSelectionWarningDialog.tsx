@@ -31,12 +31,14 @@ export const EarlyManualSelectionWarningDialog: React.FC<
     onConfirmProceed,
 }) => {
     const [justification, setJustification] = useState('');
+    const [prevOpen, setPrevOpen] = useState(open);
 
-    useEffect(() => {
+    if (open !== prevOpen) {
+        setPrevOpen(open);
         if (open) {
             setJustification('');
         }
-    }, [open]);
+    }
 
     const formattedDate = scheduledDate
         ? new Date(scheduledDate).toLocaleString('en-US', {

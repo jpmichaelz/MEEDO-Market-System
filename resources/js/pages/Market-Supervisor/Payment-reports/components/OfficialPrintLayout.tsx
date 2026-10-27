@@ -7,7 +7,7 @@ interface OfficialPrintLayoutProps {
         first_name: string;
         last_name: string;
         role: string | { value: string };
-        [key: string]: any;
+        [key: string]: unknown;
     };
 }
 
@@ -33,7 +33,7 @@ export default function OfficialPrintLayout({
         minute: '2-digit',
     });
 
-    const reportRefNo = `MEEDO-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
+    const reportRefNo = report?.report_no || `MEEDO-${new Date().getFullYear()}-${String(report.records?.length || 0).padStart(4, '0')}`;
 
     if (!report || !report.records) return null;
 

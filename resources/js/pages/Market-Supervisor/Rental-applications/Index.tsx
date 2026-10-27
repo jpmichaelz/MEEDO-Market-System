@@ -10,6 +10,7 @@ import { RejectApplicationDialog } from './Dialog/RejectApplicationDialog';
 import RentalApplicationFilter from './RentalApplicationFilter';
 import { RentalApplicationSummaryCards } from './RentalApplicationSummaryCards';
 import RentalApplicationTableList from './RentalApplicationTableList';
+import type { ConflictGroup } from './StallConflictSection';
 import type { RentalApplication } from './types';
 import { ViewRentalDetailsModal } from './ViewRentalDetailsModal';
 
@@ -23,7 +24,7 @@ const breadcrumbs = [
 function RentalApplicationsIndex() {
     const page = usePage<{
         initialApplications?: { data: RentalApplication[] };
-        conflictGroups?: import('./StallConflictSection').ConflictGroup[];
+        conflictGroups?: ConflictGroup[];
         auth: { user: { id: number } };
         flash: { success?: string; error?: string };
     }>();
@@ -46,20 +47,20 @@ function RentalApplicationsIndex() {
         }
     }, [page.props.flash]);
 
-    const initialApplications = useMemo(
-        () => page.props.initialApplications?.data || [],
-        [page.props.initialApplications],
-    );
+    const initialApplications = page.props.initialApplications?.data || [];
 
     const [applications, setApplications] =
         useState<RentalApplication[]>(initialApplications);
+    const [prevInitialApps, setPrevInitialApps] = useState(
+        page.props.initialApplications,
+    );
 
-    // Keep local applications state in sync when deferred initialApplications resolves or updates
-    useEffect(() => {
+    if (page.props.initialApplications !== prevInitialApps) {
+        setPrevInitialApps(page.props.initialApplications);
         if (page.props.initialApplications?.data) {
             setApplications(page.props.initialApplications.data);
         }
-    }, [page.props.initialApplications]);
+    }
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [viewingApplication, setViewingApplication] =
         useState<RentalApplication | null>(null);

@@ -46,7 +46,7 @@ export default function VendorMobileNav() {
     const currentUrl = page.url || '';
 
     // Maintenance ticket badge count
-    const ticketBadgeCount = navigationBadges['maintenanceTickets'] || 0;
+    const ticketBadgeCount = Number(navigationBadges['maintenanceTickets'] || 0);
 
     const isPaymentsActive =
         currentUrl.startsWith('/vendor/billing') ||

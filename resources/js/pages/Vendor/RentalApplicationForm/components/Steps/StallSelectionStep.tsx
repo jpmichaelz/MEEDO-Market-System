@@ -10,6 +10,7 @@ import {
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useInlineSvg } from '@/hooks/useInlineSvg';
+import MapLegendPopover from '@/pages/Market-Supervisor/Mapping/components/MapLegendPopover';
 import {
     ESTABLISHMENT_MAPS,
     ESTABLISHMENT_SVG_DIMENSIONS,
@@ -17,7 +18,6 @@ import {
 import { useMapHandlers } from '../../handlers/useMapHandlers';
 import type { Section, Stall } from '../../types';
 import EstablishmentFilter from '../map/EstablishmentFilter';
-import MapLegendPopover from '@/pages/Market-Supervisor/Mapping/components/MapLegendPopover';
 import MapMarker from '../map/MapMarker';
 import MapTooltip from '../map/MapTooltip';
 import StallSearchFilter from '../map/StallSearchFilter';
@@ -189,10 +189,11 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
         }
     };
 
-    // Reset section filter when establishment changes
-    useEffect(() => {
+    const [prevEst, setPrevEst] = useState(selectedEstablishment);
+    if (prevEst !== selectedEstablishment) {
+        setPrevEst(selectedEstablishment);
         setSelectedSectionId(null);
-    }, [selectedEstablishment]);
+    }
 
     // Compute unique sections available for public_market from stalls and passed sections
     const availableSections = useMemo(() => {

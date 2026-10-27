@@ -1,5 +1,5 @@
-import { toast } from "sonner";
 import { router } from "@inertiajs/react";
+import { toast } from "sonner";
 import type { vendor } from "@/pages/Market-Supervisor/Manage-vendors/type";
 import { approve } from "@/routes/market-supervisor/vendors";
 

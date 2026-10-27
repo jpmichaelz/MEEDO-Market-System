@@ -15,17 +15,21 @@ export function useInlineSvg(url: string | null): UseInlineSvgResult {
     const [svgMarkup, setSvgMarkup] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [prevUrl, setPrevUrl] = useState(url);
+
+    if (prevUrl !== url) {
+        setPrevUrl(url);
+        setSvgMarkup(null);
+        setError(null);
+        setIsLoading(!!url);
+    }
 
     useEffect(() => {
         if (!url) {
-            setSvgMarkup(null);
             return;
         }
 
         let cancelled = false;
-        setIsLoading(true);
-        setError(null);
-        setSvgMarkup(null);
 
         fetch(url)
             .then((res) => {

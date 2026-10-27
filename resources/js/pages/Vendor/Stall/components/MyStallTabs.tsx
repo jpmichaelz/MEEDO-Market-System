@@ -1,5 +1,5 @@
-import React from 'react';
 import { History, Store } from 'lucide-react';
+import React from 'react';
 
 interface MyStallTabsProps {
     activeTab: 'active' | 'history';

@@ -1,18 +1,18 @@
-import React, { useMemo, useState } from 'react';
 import { Head, usePage } from '@inertiajs/react';
+import React, { useMemo, useState } from 'react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 
 import PaymentQrPassModal from '../components/dashboard/PaymentQrPassModal';
-import { DelinquencyWarningModal } from './Dialogs/DelinquencyWarningModal';
-import { RequestTerminationDialog } from './Dialogs/RequestTerminationDialog';
-import { useStallsData } from './handlers/MyStallHandlers';
-import type { StallDetails } from './handlers/type';
 
 import { ActiveStallCard } from './components/ActiveStallCard';
 import { MyStallEmptyState } from './components/MyStallEmptyState';
 import { MyStallHeader } from './components/MyStallHeader';
 import { MyStallTabs } from './components/MyStallTabs';
 import { TerminatedStallCard } from './components/TerminatedStallCard';
+import { DelinquencyWarningModal } from './Dialogs/DelinquencyWarningModal';
+import { RequestTerminationDialog } from './Dialogs/RequestTerminationDialog';
+import { useStallsData } from './handlers/MyStallHandlers';
+import type { StallDetails } from './handlers/type';
 
 const breadcrumbs = [
     {

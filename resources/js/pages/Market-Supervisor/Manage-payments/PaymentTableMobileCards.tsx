@@ -1,3 +1,4 @@
+import { History, Phone, Store, Users } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -6,7 +7,6 @@ import {
     payerCardBg,
     ratingConfig,
 } from '@/consts/color';
-import { History, Phone, Store, Users } from 'lucide-react';
 import type { VendorPaymentRow } from './payment_types';
 
 interface PaymentTableMobileCardsProps {

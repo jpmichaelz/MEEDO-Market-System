@@ -1,13 +1,3 @@
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { useConnectionState } from '@/hooks/useOnlineStatus';
-import { useSyncManager } from '@/hooks/useSyncManager';
-import { removeOutboxItem, updateOutboxItemStatus } from '@/services/offlineDb';
 import { motion } from 'framer-motion';
 import {
     AlertCircle,
@@ -23,6 +13,16 @@ import {
     Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { useConnectionState } from '@/hooks/useOnlineStatus';
+import { useSyncManager } from '@/hooks/useSyncManager';
+import { removeOutboxItem, updateOutboxItemStatus } from '@/services/offlineDb';
 
 export function OfflineSyncBadge() {
     const { isOnline } = useConnectionState();

@@ -1,21 +1,11 @@
-import { Link } from '@inertiajs/react';
-import {
-    ArrowRight,
-    Building2,
-    CheckCircle2,
-    Info,
-    Store,
-    Trash2,
-    XCircle,
-} from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import { Store, Trash2, XCircle } from 'lucide-react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogFooter,
-    DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
 
@@ -36,27 +26,22 @@ interface ApplicationUnselectedModalProps {
 }
 
 export default function ApplicationUnselectedModal({
-    vendor,
     statusDetails,
     onDismissAndApply,
     isDismissing = false,
 }: ApplicationUnselectedModalProps) {
-    const [open, setOpen] = useState(false);
+    const [isDismissed, setIsDismissed] = useState(false);
+    const [prevAppId, setPrevAppId] = useState(statusDetails?.application_id);
 
-    useEffect(() => {
-        if (!statusDetails) return;
-        if (
-            statusDetails.application_status !== 'cancelled' &&
-            statusDetails.application_status !== 'rejected'
-        ) {
-            return;
-        }
+    if (statusDetails?.application_id !== prevAppId) {
+        setPrevAppId(statusDetails?.application_id);
+        setIsDismissed(false);
+    }
 
-        setOpen(true);
-    }, [vendor, statusDetails]);
+    const open = !isDismissed;
 
     const handleClose = () => {
-        setOpen(false);
+        setIsDismissed(true);
     };
 
     if (
@@ -68,7 +53,7 @@ export default function ApplicationUnselectedModal({
     }
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(val) => !val && handleClose()}>
             <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden border-0 shadow-2xl rounded-2xl">
                 {/* Header Banner - Soft Red/Rose Theme */}
                 <div className="bg-gradient-to-br from-rose-600 via-red-600 to-rose-800 p-6 text-white text-center relative overflow-hidden">

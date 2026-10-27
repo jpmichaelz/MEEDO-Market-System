@@ -1,4 +1,4 @@
-import { AlertCircle, Briefcase, CheckCircle2, FileCheck, ShieldCheck, Store, User } from 'lucide-react';
+import { AlertCircle, Briefcase, FileCheck, ShieldCheck, Store, User } from 'lucide-react';
 import React, { useMemo } from 'react';
 import { ANNUAL_GROSS_INCOME_OPTIONS } from './common/constants';
 import { ReviewItem } from './common/SharedComponents';
@@ -7,13 +7,17 @@ import SelectedStallDisplay from './SelectedStallDisplay';
 import type { ReviewStepProps, Stall } from './types';
 
 const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData, stalls = [] }) => {
+    const selectedStalls = vendorData?.selectedStalls;
+    const selectedStall = vendorData?.selectedStall;
+    const annualGrossIncome = vendorData?.annualGrossIncome;
+
     // Find all selected stall objects
     const selectedStallObjects = useMemo(() => {
         const list =
-            vendorData?.selectedStalls && vendorData.selectedStalls.length > 0
-                ? vendorData.selectedStalls
-                : vendorData?.selectedStall
-                  ? [vendorData.selectedStall]
+            selectedStalls && selectedStalls.length > 0
+                ? selectedStalls
+                : selectedStall
+                  ? [selectedStall]
                   : [];
 
         return list
@@ -28,7 +32,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData, stalls = [] }) => {
                 ),
             )
             .filter(Boolean) as Stall[];
-    }, [vendorData?.selectedStalls, vendorData?.selectedStall, stalls]);
+    }, [selectedStalls, selectedStall, stalls]);
 
     const totalMonthlyRent = useMemo(() => {
         return selectedStallObjects.reduce(
@@ -43,13 +47,13 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData, stalls = [] }) => {
     }, [selectedStallObjects]);
 
     const incomeLabel = useMemo(() => {
-        if (!vendorData?.annualGrossIncome) return '—';
+        if (!annualGrossIncome) return '—';
         return (
             ANNUAL_GROSS_INCOME_OPTIONS.find(
-                (opt) => opt.value === vendorData.annualGrossIncome,
-            )?.label || formatCurrency(vendorData.annualGrossIncome)
+                (opt) => opt.value === annualGrossIncome,
+            )?.label || formatCurrency(annualGrossIncome)
         );
-    }, [vendorData?.annualGrossIncome]);
+    }, [annualGrossIncome]);
 
     return (
         <div className="space-y-4 max-w-4xl mx-auto pb-4">

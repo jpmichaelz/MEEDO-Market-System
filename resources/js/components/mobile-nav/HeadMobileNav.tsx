@@ -30,7 +30,7 @@ export default function HeadMobileNav() {
     }
 
     const currentUrl = page.url || '';
-    const pendingUsers = navigationBadges['manageUsers'] || 0;
+    const pendingUsers = Number(navigationBadges['manageUsers'] || 0);
 
     // Secondary categories organized for Head Administrator
     const headSections: ActionSheetSection[] = useMemo(

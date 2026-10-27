@@ -23,13 +23,13 @@ import type {
 interface UseStallMappingProps {
     initialStalls: Stall[];
     currentEstablishment: string;
-    transformRef?: React.RefObject<any>;
+    transformRef?: React.RefObject<unknown>;
 }
 
 export const useStallMapping = ({
     initialStalls,
     currentEstablishment,
-    transformRef,
+    transformRef: _transformRef,
 }: UseStallMappingProps) => {
     // Essential state
     const [selectedStall, setSelectedStall] = useState<string | null>(null);
@@ -43,8 +43,6 @@ export const useStallMapping = ({
         w: 800,
         h: 600,
     });
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
     // Bulk edit & assign states
     const [selectedStalls, setSelectedStalls] = useState<Set<string>>(
@@ -95,8 +93,10 @@ export const useStallMapping = ({
         },
     );
 
-    // Update dynamicStallMap & occupiedStalls whenever initialStalls changes
-    useEffect(() => {
+    const [prevInitialStalls, setPrevInitialStalls] = useState(initialStalls);
+
+    if (prevInitialStalls !== initialStalls) {
+        setPrevInitialStalls(initialStalls);
         const newMap = new Map<string, Stall>();
         const newOccupied: string[] = [];
         initialStalls.forEach((stall) => {
@@ -107,7 +107,7 @@ export const useStallMapping = ({
         });
         setDynamicStallMap(newMap);
         setOccupiedStalls(newOccupied);
-    }, [initialStalls]);
+    }
 
     // Computed values
     const stallMap = useMemo(() => {
@@ -404,8 +404,6 @@ export const useStallMapping = ({
         occupiedStalls,
         markerPos,
         containerSize,
-        isLoading,
-        error,
         isDrawerOpen,
         isEditMode,
         isFetchingStall,

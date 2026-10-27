@@ -102,7 +102,7 @@ export default function VendorFloatingSupport() {
         return null;
     }
 
-    const ticketBadgeCount = navigationBadges['maintenanceTickets'] || 0;
+    const ticketBadgeCount = Number(navigationBadges['maintenanceTickets'] || 0);
 
     // Pointer drag handlers (touch & mouse)
     const handlePointerDown = (e: React.PointerEvent) => {

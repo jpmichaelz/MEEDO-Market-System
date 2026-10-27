@@ -1,3 +1,5 @@
+import { Head } from '@inertiajs/react';
+import React, { useMemo, useState } from 'react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type {
     BreadcrumbItem,
@@ -5,8 +7,6 @@ import type {
     MaintenanceStall,
     MaintenanceTicket,
 } from '@/types';
-import { Head } from '@inertiajs/react';
-import React, { useMemo, useState } from 'react';
 import { MaintenanceFilters } from './components/MaintenanceFilters';
 import { MaintenanceHeader } from './components/MaintenanceHeader';
 import { MaintenanceTicketList } from './components/MaintenanceTicketList';

@@ -1,5 +1,3 @@
-import { Button } from '@/components/ui/button';
-import type { MaintenanceCounts, MaintenanceStall } from '@/types';
 import {
     AlertCircle,
     CheckCircle2,
@@ -9,6 +7,8 @@ import {
     Wrench,
 } from 'lucide-react';
 import React from 'react';
+import { Button } from '@/components/ui/button';
+import type { MaintenanceCounts, MaintenanceStall } from '@/types';
 
 interface MaintenanceHeaderProps {
     counts: MaintenanceCounts;

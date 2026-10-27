@@ -16,7 +16,7 @@ export interface OutboxItem {
         | 'supervisor_termination_approval';
     title: string;
     subtitle?: string;
-    payload: Record<string, any>;
+    payload: Record<string, unknown>;
     client_timestamp: string;
     status: 'pending' | 'syncing' | 'failed' | 'conflict' | 'needs_review';
     error_msg?: string;
@@ -27,7 +27,7 @@ export interface OutboxItem {
     seq?: number;
 }
 
-export interface MasterlistCacheItem<T = any> {
+export interface MasterlistCacheItem<T = unknown> {
     key: string;
     data: T;
     updated_at: string;
@@ -250,7 +250,7 @@ export async function removeOutboxItem(client_uuid: string): Promise<void> {
 
 export async function getOutboxCount(): Promise<number> {
     const db = await getDb();
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
         const tx = db.transaction(STORE_OUTBOX, 'readonly');
         const store = tx.objectStore(STORE_OUTBOX);
         const req = store.count();
@@ -262,7 +262,7 @@ export async function getOutboxCount(): Promise<number> {
 
 // ─── CACHE METHODS ────────────────────────────────────────────────────────────
 
-export async function setMasterlistCache<T = any>(key: string, data: T): Promise<void> {
+export async function setMasterlistCache<T = unknown>(key: string, data: T): Promise<void> {
     const db = await getDb();
     const item: MasterlistCacheItem<T> = {
         key,
@@ -280,9 +280,9 @@ export async function setMasterlistCache<T = any>(key: string, data: T): Promise
     });
 }
 
-export async function getMasterlistCache<T = any>(key: string): Promise<MasterlistCacheItem<T> | null> {
+export async function getMasterlistCache<T = unknown>(key: string): Promise<MasterlistCacheItem<T> | null> {
     const db = await getDb();
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
         const tx = db.transaction(STORE_CACHE, 'readonly');
         const store = tx.objectStore(STORE_CACHE);
         const req = store.get(key);

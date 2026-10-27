@@ -1,4 +1,3 @@
-import React from 'react';
 import {
     AlertCircle,
     Calendar,
@@ -7,6 +6,7 @@ import {
     ShieldAlert,
     Store,
 } from 'lucide-react';
+import React from 'react';
 import { Badge } from '@/components/ui/badge';
 
 interface MyStallHeaderProps {

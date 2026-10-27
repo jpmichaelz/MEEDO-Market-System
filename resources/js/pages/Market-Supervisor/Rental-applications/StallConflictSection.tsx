@@ -59,6 +59,23 @@ export function StallConflictSection({
         null,
     );
 
+    const totalApplications = useMemo(
+        () =>
+            (conflictGroups || []).reduce(
+                (sum, group) => sum + (group.applications?.length || 0),
+                0,
+            ),
+        [conflictGroups],
+    );
+
+    const filteredGroups = useMemo(() => {
+        if (!conflictGroups) return [];
+        if (activeStallFilter === 'all') return conflictGroups;
+        return conflictGroups.filter(
+            (group) => group.stall_id === activeStallFilter,
+        );
+    }, [conflictGroups, activeStallFilter]);
+
     if (!conflictGroups || conflictGroups.length === 0) {
         return null;
     }
@@ -104,22 +121,6 @@ export function StallConflictSection({
             establishment.replace(/_/g, ' ')
         );
     };
-
-    const totalApplications = useMemo(
-        () =>
-            conflictGroups.reduce(
-                (sum, group) => sum + (group.applications?.length || 0),
-                0,
-            ),
-        [conflictGroups],
-    );
-
-    const filteredGroups = useMemo(() => {
-        if (activeStallFilter === 'all') return conflictGroups;
-        return conflictGroups.filter(
-            (group) => group.stall_id === activeStallFilter,
-        );
-    }, [conflictGroups, activeStallFilter]);
 
     return (
         <>

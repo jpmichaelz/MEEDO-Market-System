@@ -6,44 +6,42 @@ interface LiveDepositCountdownProps {
     isOverdue?: boolean;
 }
 
+const calculateTimeLeft = (dueAt: string) => {
+    const difference = +new Date(dueAt) - +new Date();
+    if (difference <= 0) {
+        return {
+            days: 0,
+            hours: 0,
+            minutes: 0,
+            seconds: 0,
+            isExpired: true,
+        };
+    }
+
+    return {
+        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((difference / 1000 / 60) % 60),
+        seconds: Math.floor((difference / 1000) % 60),
+        isExpired: false,
+    };
+};
+
 export default function LiveDepositCountdown({
     dueAt,
     isOverdue = false,
 }: LiveDepositCountdownProps) {
-    const [timeLeft, setTimeLeft] = useState<{
-        days: number;
-        hours: number;
-        minutes: number;
-        seconds: number;
-        isExpired: boolean;
-    }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
+    const [timeLeft, setTimeLeft] = useState(() => calculateTimeLeft(dueAt));
+    const [prevDueAt, setPrevDueAt] = useState(dueAt);
+
+    if (dueAt !== prevDueAt) {
+        setPrevDueAt(dueAt);
+        setTimeLeft(calculateTimeLeft(dueAt));
+    }
 
     useEffect(() => {
-        const calculateTimeLeft = () => {
-            const difference = +new Date(dueAt) - +new Date();
-            if (difference <= 0) {
-                return {
-                    days: 0,
-                    hours: 0,
-                    minutes: 0,
-                    seconds: 0,
-                    isExpired: true,
-                };
-            }
-
-            return {
-                days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-                hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-                minutes: Math.floor((difference / 1000 / 60) % 60),
-                seconds: Math.floor((difference / 1000) % 60),
-                isExpired: false,
-            };
-        };
-
-        setTimeLeft(calculateTimeLeft());
-
         const timer = setInterval(() => {
-            setTimeLeft(calculateTimeLeft());
+            setTimeLeft(calculateTimeLeft(dueAt));
         }, 1000);
 
         return () => clearInterval(timer);
