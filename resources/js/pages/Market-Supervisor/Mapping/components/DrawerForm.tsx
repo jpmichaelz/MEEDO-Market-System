@@ -273,8 +273,6 @@ export default function DrawerForm({
                                     className="w-full rounded border border-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-400 dark:bg-gray-700 dark:text-white"
                                 >
                                     <option value="available">Available</option>
-                                    <option value="occupied">Occupied</option>
-                                    <option value="reserved">Reserved</option>
                                     <option value="maintenance">
                                         Maintenance
                                     </option>

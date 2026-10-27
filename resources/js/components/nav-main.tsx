@@ -111,9 +111,21 @@ export function NavMain({
         const hasChildren = item.children && item.children.length > 0;
         const isExpanded = expandedItems.has(item.title);
         const isActive = item.href ? isCurrentUrl(item.href) : false;
-        const badgeCount = item.badgeKey
+        const rawCount = item.badgeKey
             ? navigationBadges[item.badgeKey]
             : undefined;
+        const badgeCount =
+            typeof rawCount === 'number'
+                ? rawCount
+                : typeof rawCount === 'string' && !isNaN(Number(rawCount))
+                  ? Number(rawCount)
+                  : undefined;
+        const resolvedVariant =
+            (item.badgeKey && navigationBadges[item.badgeKey + 'Variant']
+                ? (navigationBadges[
+                      item.badgeKey + 'Variant'
+                  ] as 'urgent' | 'warning' | 'default')
+                : item.badgeVariant) || 'default';
 
         const buttonClasses = `
             group/nav-item flex items-center rounded-lg transition-all duration-150 ease-out w-full relative overflow-hidden cursor-pointer
@@ -162,7 +174,7 @@ export function NavMain({
                                 )}
                                 <NavBadgeDot
                                     count={badgeCount}
-                                    variant={item.badgeVariant}
+                                    variant={resolvedVariant}
                                 />
                             </div>
                             <div className="flex flex-col leading-tight text-left group-data-[collapsible=icon]:hidden min-w-0 overflow-hidden whitespace-nowrap">
@@ -190,7 +202,7 @@ export function NavMain({
                             <div className="ml-auto flex items-center gap-1.5 group-data-[collapsible=icon]:hidden">
                                 <NavBadge
                                     count={badgeCount}
-                                    variant={item.badgeVariant}
+                                    variant={resolvedVariant}
                                     isActive={isActive}
                                     className={isCompact ? 'min-w-[1.1rem] h-3.5 px-1 text-[9px]' : ''}
                                 />
@@ -252,12 +264,44 @@ export function NavMain({
                                                 {child.badgeKey && (
                                                     <NavBadge
                                                         count={
-                                                            navigationBadges[
+                                                            typeof navigationBadges[
                                                                 child.badgeKey
-                                                            ]
+                                                            ] === 'number'
+                                                                ? (navigationBadges[
+                                                                      child.badgeKey
+                                                                  ] as number)
+                                                                : typeof navigationBadges[
+                                                                      child.badgeKey
+                                                                  ] === 'string' &&
+                                                                  !isNaN(
+                                                                      Number(
+                                                                          navigationBadges[
+                                                                              child.badgeKey
+                                                                          ],
+                                                                      ),
+                                                                  )
+                                                                ? Number(
+                                                                      navigationBadges[
+                                                                          child.badgeKey
+                                                                      ],
+                                                                  )
+                                                                : undefined
                                                         }
                                                         variant={
-                                                            child.badgeVariant
+                                                            (child.badgeKey &&
+                                                            navigationBadges[
+                                                                child.badgeKey +
+                                                                    'Variant'
+                                                            ]
+                                                                ? (navigationBadges[
+                                                                      child.badgeKey +
+                                                                          'Variant'
+                                                                  ] as
+                                                                      | 'urgent'
+                                                                      | 'warning'
+                                                                      | 'default')
+                                                                : child.badgeVariant) ||
+                                                            'default'
                                                         }
                                                         className={isCompact ? 'min-w-[1.1rem] h-3.5 px-1 text-[9px]' : ''}
                                                     />
@@ -308,7 +352,7 @@ export function NavMain({
                                 )}
                                 <NavBadgeDot
                                     count={badgeCount}
-                                    variant={item.badgeVariant}
+                                    variant={resolvedVariant}
                                 />
                             </div>
                             <div className={`flex flex-col ${isCompact ? 'ml-1.5' : 'ml-2'} leading-tight text-left group-data-[collapsible=icon]:hidden min-w-0 overflow-hidden whitespace-nowrap`}>
@@ -335,7 +379,7 @@ export function NavMain({
                             </div>
                             <NavBadge
                                 count={badgeCount}
-                                variant={item.badgeVariant}
+                                variant={resolvedVariant}
                                 isActive={isActive}
                                 className={isCompact ? 'min-w-[1.1rem] h-3.5 px-1 text-[9px]' : ''}
                             />

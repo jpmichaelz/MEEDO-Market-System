@@ -74,11 +74,20 @@ export default function PendingDeposits({
             {!isCollapsed && (
                 <div className="p-3 sm:p-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                        {deposits.map((item) => (
-                            <div
-                                key={item.id}
-                                className="relative overflow-hidden p-3 sm:p-3.5 rounded-lg bg-white dark:bg-[#161B26] border border-amber-200/80 dark:border-amber-900/50 shadow-2xs flex flex-col justify-between gap-2.5 transition-all"
-                            >
+                        {deposits.map((item) => {
+                            const isUrgent =
+                                typeof item.daysRemaining === 'number' &&
+                                !isNaN(item.daysRemaining) &&
+                                item.daysRemaining <= 2;
+                            const depositBorder = isUrgent
+                                ? 'border-rose-300 dark:border-rose-700/80 bg-rose-50/15 dark:bg-rose-950/20'
+                                : 'border-amber-300 dark:border-amber-700/80 bg-amber-50/15 dark:bg-amber-950/20';
+
+                            return (
+                                <div
+                                    key={item.id}
+                                    className={`relative overflow-hidden p-3 sm:p-3.5 rounded-xl border shadow-2xs flex flex-col justify-between gap-2.5 transition-all hover:shadow-xs ${depositBorder}`}
+                                >
                                 {/* Corner Status Badge sticking directly to Top-Right Corner */}
                                 <div className="absolute top-0 right-0 z-10">
                                     {typeof item.daysRemaining === 'number' && !isNaN(item.daysRemaining) ? (
@@ -146,7 +155,8 @@ export default function PendingDeposits({
                                     </Button>
                                 </div>
                             </div>
-                        ))}
+                        );
+                    })}
                     </div>
                 </div>
             )}

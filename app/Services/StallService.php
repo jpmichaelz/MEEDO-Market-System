@@ -148,9 +148,9 @@ class StallService
      */
     public function updateStall(Stall $stall, array $data): Stall
     {
-        // Check if stall is available for editing
-        if ($stall->status !== 'available') {
-            throw new \InvalidArgumentException('Cannot edit stall. Only available stalls can be edited.');
+        // Check if stall is available or under maintenance for editing
+        if (! in_array($stall->status, ['available', 'maintenance'], true)) {
+            throw new \InvalidArgumentException('Cannot edit stall. Only available or maintenance stalls can be edited.');
         }
 
         try {
@@ -234,12 +234,12 @@ class StallService
                     continue;
                 }
 
-                // Skip non-available stalls for bulk editing
-                if ($stall->status !== 'available') {
+                // Skip non-available and non-maintenance stalls for bulk editing
+                if (! in_array($stall->status, ['available', 'maintenance'], true)) {
                     $skippedStalls->push([
                         'svg_cell_id' => $svgCellId,
                         'stall_number' => $stall->stall_number,
-                        'reason' => 'Stall is not available (status: '.$stall->status.')',
+                        'reason' => 'Stall cannot be edited (status: '.$stall->status.')',
                     ]);
 
                     continue;

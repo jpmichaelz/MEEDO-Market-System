@@ -19,21 +19,21 @@ interface PaymentsHistoryTableMobileCardsProps {
 function getPayerCardTheme(rating: string) {
     if (rating === 'good') {
         return {
-            border: 'border-l-[3.5px] border-l-emerald-500 border-y border-r border-emerald-200/80 dark:border-emerald-900/60',
+            border: 'border border-emerald-200/80 dark:border-emerald-900/60',
             bg: 'bg-gradient-to-br from-emerald-50/60 via-teal-50/20 to-slate-50/60 dark:from-emerald-950/30 dark:via-[#131622] dark:to-[#11141F]',
             headerBg: 'bg-emerald-50/40 dark:bg-emerald-950/20',
         };
     }
     if (rating === 'bad') {
         return {
-            border: 'border-l-[3.5px] border-l-rose-500 border-y border-r border-rose-200/80 dark:border-rose-900/60',
+            border: 'border border-rose-200/80 dark:border-rose-900/60',
             bg: 'bg-gradient-to-br from-rose-50/60 via-rose-50/15 to-slate-50/60 dark:from-rose-950/30 dark:via-[#131622] dark:to-[#11141F]',
             headerBg: 'bg-rose-50/40 dark:bg-rose-950/20',
         };
     }
     // Neutral
     return {
-        border: 'border-l-[3.5px] border-l-amber-500 border-y border-r border-amber-200/80 dark:border-amber-900/60',
+        border: 'border border-amber-200/80 dark:border-amber-900/60',
         bg: 'bg-gradient-to-br from-amber-50/60 via-orange-50/15 to-slate-50/60 dark:from-amber-950/30 dark:via-[#131622] dark:to-[#11141F]',
         headerBg: 'bg-amber-50/40 dark:bg-amber-950/20',
     };
@@ -46,7 +46,7 @@ export function PaymentsHistoryTableMobileCards({
     top3Ids,
 }: PaymentsHistoryTableMobileCardsProps) {
     return (
-        <div className="lg:hidden space-y-3 pt-1">
+        <div className="lg:hidden space-y-3 pt-2">
             {loading ? (
                 <div className="rounded-2xl border border-slate-200 dark:border-gray-800 bg-white dark:bg-gray-800 p-4 shadow-xs">
                     <div className="animate-pulse space-y-3">

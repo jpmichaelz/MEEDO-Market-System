@@ -1,14 +1,12 @@
 import {
     ArrowRight,
     CheckCircle2,
-    Clock,
     Loader2,
     Search,
-    ShieldAlert,
     Store,
     X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,14 +50,56 @@ export default function VendorDirectory({
         'all' | 'with_balance' | 'pending_deposit'
     >('all');
 
+    // Draggable scroll refs for mouse/touch gesture
+    const chipsScrollRef = useRef<HTMLDivElement>(null);
+    const isPointerDownRef = useRef(false);
+    const startXRef = useRef(0);
+    const scrollLeftRef = useRef(0);
+    const isDraggingRef = useRef(false);
+
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.button !== 0) return;
+        const el = chipsScrollRef.current;
+        if (!el) return;
+        isPointerDownRef.current = true;
+        startXRef.current = e.pageX - el.offsetLeft;
+        scrollLeftRef.current = el.scrollLeft;
+        isDraggingRef.current = false;
+    };
+
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (!isPointerDownRef.current) return;
+        const el = chipsScrollRef.current;
+        if (!el) return;
+        const x = e.pageX - el.offsetLeft;
+        const walk = x - startXRef.current;
+        if (Math.abs(walk) > 5) {
+            isDraggingRef.current = true;
+        }
+        el.scrollLeft = scrollLeftRef.current - walk;
+    };
+
+    const handlePointerUp = () => {
+        isPointerDownRef.current = false;
+        setTimeout(() => {
+            isDraggingRef.current = false;
+        }, 50);
+    };
+
     // Counts for filter tabs
     const counts = useMemo(() => {
         let withBalance = 0;
         let pendingDeposit = 0;
         for (const v of vendors) {
-            if (v.stalls.some((s) => s.current_balance > 0)) withBalance++;
-            if (v.stalls.some((s) => s.rental_status === 'pending'))
-                pendingDeposit++;
+            const hasDeposit = v.stalls.some(
+                (s) => s.rental_status === 'pending',
+            );
+            const totalBalance = v.stalls.reduce(
+                (sum, s) => sum + (s.current_balance || 0),
+                0,
+            );
+            if (hasDeposit) pendingDeposit++;
+            if (totalBalance > 0) withBalance++;
         }
         return {
             all: vendors.length,
@@ -92,7 +132,7 @@ export default function VendorDirectory({
 
         if (activeFilter === 'with_balance') {
             list = list.filter((v) =>
-                v.stalls.some((s) => s.current_balance > 0),
+                v.stalls.some((s) => (s.current_balance || 0) > 0),
             );
         } else if (activeFilter === 'pending_deposit') {
             list = list.filter((v) =>
@@ -108,7 +148,10 @@ export default function VendorDirectory({
             {/* Search & Filter Bar */}
             <div className="bg-slate-50/70 dark:bg-slate-900/40 p-2.5 sm:p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-2.5">
                 <div className="relative">
-                    <label htmlFor="vendor-directory-search" className="sr-only">
+                    <label
+                        htmlFor="vendor-directory-search"
+                        className="sr-only"
+                    >
                         Search vendor directory
                     </label>
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -135,44 +178,79 @@ export default function VendorDirectory({
                     )}
                 </div>
 
-                {/* Filter Pills & Result Counter */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-                        <button
-                            type="button"
-                            onClick={() => setActiveFilter('all')}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                                activeFilter === 'all'
-                                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xs'
-                                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
-                            }`}
+                {/* Filter Controls Bar: Drag-scrollable on mobile/desktop like other system pages */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+                    <div
+                        ref={chipsScrollRef}
+                        onPointerDown={handlePointerDown}
+                        onPointerMove={handlePointerMove}
+                        onPointerUp={handlePointerUp}
+                        onPointerCancel={handlePointerUp}
+                        className="w-full sm:w-auto min-w-0 max-w-full overflow-x-auto pb-0.5 select-none touch-pan-x cursor-grab active:cursor-grabbing no-scrollbar"
+                        style={{
+                            scrollbarWidth: 'none',
+                            msOverflowStyle: 'none',
+                            WebkitOverflowScrolling: 'touch',
+                        }}
+                    >
+                        <div
+                            role="tablist"
+                            aria-label="Vendor Status Filter"
+                            className="flex items-center gap-1.5 w-max pr-2"
                         >
-                            All Active ({counts.all})
-                        </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={activeFilter === 'all'}
+                                onClick={() => {
+                                    if (isDraggingRef.current) return;
+                                    setActiveFilter('all');
+                                }}
+                                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                                    activeFilter === 'all'
+                                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xs'
+                                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200 dark:border-slate-700'
+                                }`}
+                            >
+                                All Active ({counts.all})
+                            </button>
 
-                        <button
-                            type="button"
-                            onClick={() => setActiveFilter('with_balance')}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                                activeFilter === 'with_balance'
-                                    ? 'bg-rose-600 text-white shadow-2xs'
-                                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
-                            }`}
-                        >
-                            With Balance ({counts.withBalance})
-                        </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={activeFilter === 'with_balance'}
+                                onClick={() => {
+                                    if (isDraggingRef.current) return;
+                                    setActiveFilter('with_balance');
+                                }}
+                                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                                    activeFilter === 'with_balance'
+                                        ? 'bg-rose-600 text-white shadow-2xs'
+                                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200 dark:border-slate-700'
+                                }`}
+                            >
+                                With Balance ({counts.withBalance})
+                            </button>
 
-                        <button
-                            type="button"
-                            onClick={() => setActiveFilter('pending_deposit')}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                                activeFilter === 'pending_deposit'
-                                    ? 'bg-amber-600 text-white shadow-2xs'
-                                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
-                            }`}
-                        >
-                            Pending Deposit ({counts.pendingDeposit})
-                        </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={
+                                    activeFilter === 'pending_deposit'
+                                }
+                                onClick={() => {
+                                    if (isDraggingRef.current) return;
+                                    setActiveFilter('pending_deposit');
+                                }}
+                                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                                    activeFilter === 'pending_deposit'
+                                        ? 'bg-amber-600 text-white shadow-2xs'
+                                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200 dark:border-slate-700'
+                                }`}
+                            >
+                                Pending Deposit ({counts.pendingDeposit})
+                            </button>
+                        </div>
                     </div>
 
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0">
@@ -202,15 +280,25 @@ export default function VendorDirectory({
                             <table className="w-full text-left text-xs">
                                 <thead className="bg-slate-50/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                     <tr>
-                                        <th scope="col" className="py-3 px-4">Vendor</th>
+                                        <th scope="col" className="py-3 px-4">
+                                            Vendor
+                                        </th>
                                         <th scope="col" className="py-3 px-4">
                                             Stall / Location
                                         </th>
-                                        <th scope="col" className="py-3 px-4">Status</th>
-                                        <th scope="col" className="py-3 px-4 text-right">
+                                        <th scope="col" className="py-3 px-4">
+                                            Status
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="py-3 px-4 text-right"
+                                        >
                                             Balance Due
                                         </th>
-                                        <th scope="col" className="py-3 px-4 text-right">
+                                        <th
+                                            scope="col"
+                                            className="py-3 px-4 text-right"
+                                        >
                                             Action
                                         </th>
                                     </tr>
@@ -416,6 +504,14 @@ export default function VendorDirectory({
                                   ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200 border-rose-200 dark:border-rose-800'
                                   : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
 
+                            const cardBorderClass = isSelected
+                                ? 'bg-emerald-50/60 dark:bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/20'
+                                : hasPendingDeposit
+                                  ? 'bg-white dark:bg-[#161B26] border-amber-300 dark:border-amber-700/80 hover:border-amber-400'
+                                  : totalBalance > 0
+                                    ? 'bg-white dark:bg-[#161B26] border-rose-300 dark:border-rose-700/80 hover:border-rose-400'
+                                    : 'bg-white dark:bg-[#161B26] border-emerald-200 dark:border-emerald-800/70 hover:border-emerald-300';
+
                             return (
                                 <div
                                     key={vendor.vendor_id}
@@ -437,11 +533,7 @@ export default function VendorDirectory({
                                             onSelectVendor(vendor);
                                         }
                                     }}
-                                    className={`relative rounded-xl border text-left transition-all duration-200 cursor-pointer overflow-hidden shadow-xs hover:shadow-sm ${
-                                        isSelected
-                                            ? 'bg-emerald-50/60 dark:bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/20'
-                                            : 'bg-white dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                                    }`}
+                                    className={`relative rounded-xl border text-left transition-all duration-200 cursor-pointer overflow-hidden shadow-xs hover:shadow-sm ${cardBorderClass}`}
                                 >
                                     {/* Corner Status Badge sticking directly to Top-Right Corner */}
                                     <div className="absolute top-0 right-0 z-10">
@@ -451,7 +543,8 @@ export default function VendorDirectory({
                                             </span>
                                         ) : totalBalance > 0 ? (
                                             <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900/60">
-                                                {formatCurrency(totalBalance)} Due
+                                                {formatCurrency(totalBalance)}{' '}
+                                                Due
                                             </span>
                                         ) : (
                                             <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900/60">

@@ -234,6 +234,56 @@ class RccWorkflowNotificationTest extends TestCase
         $counts = $service->getBadgeCounts($rccUser);
 
         $this->assertArrayHasKey('paymentTransactions', $counts);
-        $this->assertEquals(3, $counts['paymentTransactions']);
+        $this->assertArrayHasKey('pendingDeposits', $counts);
+        $this->assertEquals(1, $counts['overduePayments']);
+        $this->assertEquals(1, $counts['pendingDeposits']);
+        // Overdue takes priority: red/urgent variant with overdue count
+        $this->assertEquals(1, $counts['paymentTransactions']);
+        $this->assertEquals('urgent', $counts['paymentTransactionsVariant']);
+    }
+
+    public function test_rcc_navigation_badge_shows_amber_warning_when_only_security_deposits_pending(): void
+    {
+        $rccUser = User::factory()->create([
+            'role' => 'revenue_clerk_collector',
+        ]);
+
+        $vendorUser = User::factory()->create([
+            'role' => 'vendor',
+        ]);
+
+        $vendor = Vendor::factory()->create([
+            'user_id' => $vendorUser->user_id,
+            'first_name' => 'Ana',
+            'last_name' => 'Reyes',
+            'approval_status' => 'approved',
+            'account_status' => 'active',
+        ]);
+
+        $establishment = Establishment::factory()->create();
+        $section = Section::factory()->create();
+        $stall = Stall::factory()->create(['section_id' => $section->section_id, 'establishment_id' => $establishment->id]);
+
+        // Only Pending Deposit Rental, no overdue
+        StallRental::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall->stall_id,
+            'occupancy_start_date' => now(),
+            'start_date' => now(),
+            'end_date' => now()->addYear(),
+            'monthly_rent' => 400.00,
+            'total_amount' => 400.00,
+            'current_balance' => 400.00,
+            'rental_status' => 'pending',
+        ]);
+
+        /** @var NavigationBadgeService $service */
+        $service = app(NavigationBadgeService::class);
+        $counts = $service->getBadgeCounts($rccUser);
+
+        $this->assertEquals(0, $counts['overduePayments']);
+        $this->assertEquals(1, $counts['pendingDeposits']);
+        $this->assertEquals(1, $counts['paymentTransactions']);
+        $this->assertEquals('warning', $counts['paymentTransactionsVariant']);
     }
 }

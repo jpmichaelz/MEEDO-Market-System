@@ -70,13 +70,13 @@ export default function PaymentsHistoryFilters({
                     placeholder="Search vendors by name or email..."
                     className="w-full sm:w-72 md:w-80 flex-1 sm:flex-none"
                 />
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-3">
                     <StatusFilter
                         value={filters.status}
                         onChange={(value) => onFilterChange('status', value)}
                         options={paymentStatusOptions}
-                        emptyLabel="Payment Status"
-                        className="cursor-pointer"
+                        emptyLabel="Status"
+                        className="cursor-pointer w-full justify-center px-1 sm:px-3 text-[11px] sm:text-xs font-semibold tracking-tight [&_svg]:w-3.5 [&_svg]:h-3.5 sm:[&_svg]:w-4 sm:[&_svg]:h-4 [&_svg]:shrink-0 gap-1 sm:gap-1.5"
                     />
                     <StatusFilter
                         value={filters.payerRating}
@@ -84,15 +84,15 @@ export default function PaymentsHistoryFilters({
                         onFilterChange('payerRating', value)
                         }
                         options={payerRatingOptions}
-                        emptyLabel="Payer Rating"
-                        className="cursor-pointer"
+                        emptyLabel="Rating"
+                        className="cursor-pointer w-full justify-center px-1 sm:px-3 text-[11px] sm:text-xs font-semibold tracking-tight [&_svg]:w-3.5 [&_svg]:h-3.5 sm:[&_svg]:w-4 sm:[&_svg]:h-4 [&_svg]:shrink-0 gap-1 sm:gap-1.5"
                     />
                     <AlphabeticalSortFilter
                         value={filters.alphabeticalSort}
                         onChange={(value) =>
                             onFilterChange('alphabeticalSort', value)
                         }
-                        className="cursor-pointer"
+                        className="cursor-pointer w-full justify-center px-1 sm:px-3 text-[11px] sm:text-xs font-semibold tracking-tight [&_svg]:w-3.5 [&_svg]:h-3.5 sm:[&_svg]:w-4 sm:[&_svg]:h-4 [&_svg]:shrink-0 gap-1 sm:gap-1.5"
                     />
                 </div>
             </div>

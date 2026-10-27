@@ -200,7 +200,9 @@ function PaymentsHistory() {
                         />
 
                         {/* Payments History Table */}
-                        <PaymentsHistoryTable vendors={sortedVendors} />
+                        <div className="px-3 sm:px-4 pb-4">
+                            <PaymentsHistoryTable vendors={sortedVendors} />
+                        </div>
                     </div>
                 </div>
             </div>

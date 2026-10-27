@@ -45,7 +45,7 @@ class StallPolicy
      */
     public function update(User $user, Stall $stall): bool
     {
-        return $user->role === UserRole::SUPERVISOR && $stall->status === 'available';
+        return $user->role === UserRole::SUPERVISOR && in_array($stall->status, ['available', 'maintenance'], true);
     }
 
     /**

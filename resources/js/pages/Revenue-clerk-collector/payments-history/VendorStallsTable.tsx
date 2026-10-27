@@ -229,29 +229,39 @@ export default function VendorStallsTable({
     return (
         <div className="space-y-4">
             {/* Search and Filters Header */}
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <div className="w-full sm:w-72">
+            <div className="space-y-2">
+                <div className="flex items-center gap-2 sm:gap-3 justify-between">
+                    <div className="flex-1 min-w-0">
                         <SearchBarFilter
                             value={stallSearch}
                             onChange={setStallSearch}
-                            placeholder="Search by stall no., facility..."
+                            placeholder="Search stall, facility..."
+                            className="w-full"
                         />
                     </div>
-                    <span className="shrink-0 px-2.5 py-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 rounded-xl text-xs font-bold shadow-2xs inline-flex items-center gap-1.5">
-                        <Store className="w-3.5 h-3.5" />
-                        {active_stalls.length} Active Stall
-                        {active_stalls.length === 1 ? '' : 's'}
-                    </span>
+
+                    <div className="shrink-0">
+                        <StatusFilter
+                            value={statusFilter}
+                            onChange={setStatusFilter}
+                            options={statusOptions}
+                            emptyLabel="Status"
+                            className="cursor-pointer shrink-0 text-xs font-semibold px-2 sm:px-3 h-9"
+                        />
+                    </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                    <StatusFilter
-                        value={statusFilter}
-                        onChange={setStatusFilter}
-                        options={statusOptions}
-                        emptyLabel="All Payment Statuses"
-                    />
+                {/* Active Stalls Count Badge below Search */}
+                <div className="flex items-center gap-2 pt-0.5">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border border-blue-600/30 bg-blue-600/15 text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 shadow-2xs">
+                        <Store className="w-3.5 h-3.5" />
+                        {active_stalls.length} Active Stall{active_stalls.length === 1 ? '' : 's'}
+                    </span>
+                    {stallSearch && (
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                            • Showing {filteredStalls.length} matching
+                        </span>
+                    )}
                 </div>
             </div>
 

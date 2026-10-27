@@ -122,7 +122,7 @@ export default function StallDrawer({
     const qrCodeUrl = vendorDetails?.qr_code
         ? `/storage/qrcodes/${vendorDetails.qr_code}`
         : (vendorUserId ? `/staff/vendors/${vendorUserId}/qr-image` : null);
-    const canEditStall = stall.status === 'available';
+    const canEditStall = stall.status === 'available' || stall.status === 'maintenance';
 
     // Resolve section name
     const sectionName =
@@ -985,7 +985,7 @@ export default function StallDrawer({
                             ? 'Occupied'
                             : stall.status === 'missed_payments'
                               ? 'Missed Payments'
-                              : 'Under Maintenance'}
+                              : 'Locked'}
                     </div>
                 ) : null}
 

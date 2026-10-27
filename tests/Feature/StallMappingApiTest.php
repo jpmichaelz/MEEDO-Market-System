@@ -17,6 +17,7 @@ use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
 use function Pest\Laravel\put;
+use function Pest\Laravel\putJson;
 
 test('can get occupied stalls', function () {
     // Create authenticated user
@@ -125,7 +126,7 @@ test('can update existing stall', function () {
     $stall->refresh();
 
     $updateData = [
-        'stall_number' => 'GYM-001',
+        'stall_number' => 'Lambago-6',
         'status' => 'maintenance',
         'rental_rate' => 1200.00,
         'establishment' => 'public_gymnasium',
@@ -135,14 +136,37 @@ test('can update existing stall', function () {
     $response = put("/api/stalls/{$stall->stall_id}", $updateData);
 
     $response->assertStatus(200)
-        ->assertJsonPath('stall_number', 'GYM-001')
+        ->assertJsonPath('stall_number', 'Lambago-6')
         ->assertJsonPath('status', 'maintenance');
 
     assertDatabaseHas('stalls', [
         'stall_id' => $stall->stall_id,
+        'stall_number' => 'Lambago-6',
         'status' => 'maintenance',
         'rental_rate' => 1200.00,
     ]);
+
+    // Verify stall can be updated back to available from maintenance
+    $restoreData = [
+        'stall_number' => 'Lambago-6',
+        'status' => 'available',
+        'rental_rate' => 1200.00,
+        'establishment' => 'public_gymnasium',
+        'section_id' => $section->section_id,
+    ];
+
+    $responseRestore = put("/api/stalls/{$stall->stall_id}", $restoreData);
+    $responseRestore->assertStatus(200)
+        ->assertJsonPath('status', 'available');
+
+    // Verify manual assignment of occupied or reserved is rejected
+    $rejectOccupied = putJson("/api/stalls/{$stall->stall_id}", array_merge($restoreData, ['status' => 'occupied']));
+    $rejectOccupied->assertStatus(422)
+        ->assertJsonValidationErrors(['status']);
+
+    $rejectReserved = putJson("/api/stalls/{$stall->stall_id}", array_merge($restoreData, ['status' => 'reserved']));
+    $rejectReserved->assertStatus(422)
+        ->assertJsonValidationErrors(['status']);
 });
 
 test('validates stall creation data', function () {

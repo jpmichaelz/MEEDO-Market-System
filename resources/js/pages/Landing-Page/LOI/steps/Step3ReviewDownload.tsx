@@ -26,9 +26,9 @@ export default function Step3ReviewDownload({
             {/* Header Logos & Official Heading */}
             <div className="flex items-center justify-between border-b border-slate-200 pb-3 sm:pb-4 font-sans gap-2 sm:gap-4">
                 <img
-                    src="/Images/LGUlogo.png"
+                    src="/Images/LGUlogo-loi.png"
                     alt="LGU Logo"
-                    className="h-10 sm:h-14 w-auto object-contain shrink-0"
+                    className="h-12 sm:h-16 w-12 sm:w-16 object-contain shrink-0"
                 />
                 <div className="text-center space-y-0.5 min-w-0 flex-1">
                     <p className="text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-500 font-medium">
@@ -45,9 +45,9 @@ export default function Step3ReviewDownload({
                     </p>
                 </div>
                 <img
-                    src="/Images/MEEDOLogo.png"
+                    src="/Images/MEEDOLogo-loi.png"
                     alt="MEEDO Logo"
-                    className="h-10 sm:h-14 w-auto object-contain shrink-0"
+                    className="h-12 sm:h-16 w-12 sm:w-16 object-contain shrink-0"
                 />
             </div>
 

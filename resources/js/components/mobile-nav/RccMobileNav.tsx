@@ -20,6 +20,21 @@ export default function RccMobileNav() {
     }
 
     const currentUrl = page.url || '';
+    const navigationBadges = page.props?.navigationBadges || {};
+    const pendingDeposits =
+        typeof navigationBadges['pendingDeposits'] === 'number'
+            ? navigationBadges['pendingDeposits']
+            : Number(navigationBadges['pendingDeposits'] || 0);
+    const paymentTransactions =
+        typeof navigationBadges['paymentTransactions'] === 'number'
+            ? navigationBadges['paymentTransactions']
+            : Number(navigationBadges['paymentTransactions'] || 0);
+    const paymentTransactionsVariant =
+        (navigationBadges['paymentTransactionsVariant'] as
+            | 'urgent'
+            | 'warning'
+            | 'default') || 'urgent';
+
     const isScanActive = currentUrl.startsWith(
         '/rcc/payment-transaction/scan-qr',
     );
@@ -40,6 +55,8 @@ export default function RccMobileNav() {
             active:
                 currentUrl === '/rcc/dashboard' ||
                 currentUrl.startsWith('/rcc/dashboard?'),
+            badge: undefined as number | undefined,
+            badgeVariant: 'default' as const,
         },
         {
             type: 'link' as const,
@@ -48,6 +65,8 @@ export default function RccMobileNav() {
             href: '/rcc/record-payment',
             icon: PhilippinePeso,
             active: currentUrl.startsWith('/rcc/record-payment'),
+            badge: pendingDeposits,
+            badgeVariant: 'warning' as const,
         },
         {
             type: 'scan' as const,
@@ -56,6 +75,8 @@ export default function RccMobileNav() {
             href: '/rcc/payment-transaction/scan-qr',
             icon: QrCode,
             active: isScanActive,
+            badge: undefined as number | undefined,
+            badgeVariant: 'default' as const,
         },
         {
             type: 'link' as const,
@@ -66,6 +87,8 @@ export default function RccMobileNav() {
             active:
                 currentUrl.startsWith('/rcc/payment-transaction') &&
                 !isScanActive,
+            badge: paymentTransactions,
+            badgeVariant: paymentTransactionsVariant,
         },
         {
             type: 'link' as const,
@@ -74,6 +97,8 @@ export default function RccMobileNav() {
             href: '/rcc/payments-history',
             icon: FileClock,
             active: currentUrl.startsWith('/rcc/payments-history'),
+            badge: undefined as number | undefined,
+            badgeVariant: 'default' as const,
         },
     ];
 
@@ -141,6 +166,17 @@ export default function RccMobileNav() {
                                             : 'stroke-[2.1] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400'
                                     }`}
                                 />
+                                {tab.badge && tab.badge > 0 ? (
+                                    <span
+                                        className={`absolute -top-1.5 -right-2.5 min-w-[15px] h-3.5 px-1 rounded-full text-[8.5px] font-black flex items-center justify-center ${
+                                            tab.badgeVariant === 'urgent'
+                                                ? 'bg-rose-500 text-white ring-1 ring-white dark:ring-slate-900 shadow-xs'
+                                                : 'bg-amber-500 text-white ring-1 ring-white dark:ring-slate-900 shadow-xs'
+                                        }`}
+                                    >
+                                        {tab.badge > 99 ? '99+' : tab.badge}
+                                    </span>
+                                ) : null}
                             </div>
                             <span
                                 className={`text-[10px] sm:text-[10.5px] tracking-tight truncate max-w-full leading-none mt-1 text-center ${

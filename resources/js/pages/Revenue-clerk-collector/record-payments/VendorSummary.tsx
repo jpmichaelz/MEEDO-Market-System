@@ -284,14 +284,14 @@ export default function VendorSummary({
                             Boolean(item.isAdvance);
                         const isOverdue = item.status === 'overdue';
 
-                        // Card border styling
+                        // Card border styling based on payment status
                         const borderTheme = isDeposit
-                            ? 'border-amber-300 dark:border-amber-800/80 bg-amber-50/20 dark:bg-amber-950/10'
+                            ? 'border-amber-300 dark:border-amber-700/80 bg-amber-50/20 dark:bg-amber-950/20 hover:border-amber-400'
                             : isOverdue
-                              ? 'border-rose-300 dark:border-rose-800/80 bg-rose-50/20 dark:bg-rose-950/10'
+                              ? 'border-rose-300 dark:border-rose-700/80 bg-rose-50/20 dark:bg-rose-950/20 hover:border-rose-400'
                               : isPaidUp || isAdvance
-                                ? 'border-emerald-300/80 dark:border-emerald-800/60 bg-emerald-50/20 dark:bg-emerald-950/10'
-                                : 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26]';
+                                ? 'border-emerald-300 dark:border-emerald-700/80 bg-emerald-50/20 dark:bg-emerald-950/20 hover:border-emerald-400'
+                                : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-[#161B26] hover:border-slate-400';
 
                         return (
                             <div

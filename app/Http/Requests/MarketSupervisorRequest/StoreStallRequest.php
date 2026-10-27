@@ -48,7 +48,7 @@ class StoreStallRequest extends FormRequest
                     }),
             ],
             'title' => 'nullable|string|max:150',
-            'status' => 'required|in:available,occupied,reserved,maintenance',
+            'status' => 'required|in:available,maintenance',
             'rental_rate' => 'required|numeric|min:0.01',
             'establishment' => 'required|exists:establishments,name',
             'svg_cell_id' => 'required|string|max:255',

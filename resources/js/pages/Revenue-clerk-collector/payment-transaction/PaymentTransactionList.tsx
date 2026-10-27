@@ -171,18 +171,30 @@ function getInitials(name?: string) {
 }
 
 function getMobileCardTheme(payment: Payment) {
+    const isVoided = payment.isVoided || payment.status === 'voided';
     const isOverdue =
         payment.status === 'overdue' ||
         (payment.overdueBalance !== undefined &&
             Number(payment.overdueBalance) > 0) ||
         Boolean(payment.unpaidBills?.some((b) => b.status === 'overdue'));
 
+    if (isVoided) {
+        return {
+            border: 'border border-rose-300/80 dark:border-rose-900/60',
+            bg: 'bg-gradient-to-br from-rose-50/70 via-slate-50/50 to-rose-100/30 dark:from-rose-950/30 dark:via-[#161B26] dark:to-[#11141F]',
+            avatarBg:
+                'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200 border-rose-200 dark:border-rose-700/60',
+            stallBadge:
+                'bg-rose-100/90 text-rose-950 border-rose-300/80 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-800/80',
+        };
+    }
+
     if (
         payment.isPendingSecurityDeposit ||
         payment.paymentTransactionType === 'security_deposit'
     ) {
         return {
-            border: 'border-l-[3.5px] border-l-amber-500 border-y border-r border-amber-200/80 dark:border-amber-900/60',
+            border: 'border border-amber-200/80 dark:border-amber-900/60',
             bg: 'bg-gradient-to-br from-amber-50/60 via-orange-50/20 to-slate-50/60 dark:from-amber-950/30 dark:via-[#131622] dark:to-[#11141F]',
             avatarBg:
                 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200 border-amber-200 dark:border-amber-700/60',
@@ -192,7 +204,7 @@ function getMobileCardTheme(payment: Payment) {
     }
     if (isOverdue) {
         return {
-            border: 'border-l-[3.5px] border-l-rose-500 border-y border-r border-rose-200/80 dark:border-rose-900/60',
+            border: 'border border-rose-200/80 dark:border-rose-900/60',
             bg: 'bg-gradient-to-br from-rose-50/60 via-rose-50/15 to-slate-50/60 dark:from-rose-950/30 dark:via-[#131622] dark:to-[#11141F]',
             avatarBg:
                 'bg-rose-100 text-rose-900 dark:bg-rose-900/50 dark:text-rose-200 border-rose-200 dark:border-rose-700/60',
@@ -202,7 +214,7 @@ function getMobileCardTheme(payment: Payment) {
     }
     if (payment.status === 'partial') {
         return {
-            border: 'border-l-[3.5px] border-l-orange-500 border-y border-r border-orange-200/80 dark:border-orange-900/60',
+            border: 'border border-orange-200/80 dark:border-orange-900/60',
             bg: 'bg-gradient-to-br from-orange-50/60 via-amber-50/15 to-slate-50/60 dark:from-orange-950/30 dark:via-[#131622] dark:to-[#11141F]',
             avatarBg:
                 'bg-orange-100 text-orange-900 dark:bg-orange-900/50 dark:text-orange-200 border-orange-200 dark:border-orange-700/60',
@@ -216,7 +228,7 @@ function getMobileCardTheme(payment: Payment) {
         payment.paymentTransactionType === 'advance_payment'
     ) {
         return {
-            border: 'border-l-[3.5px] border-l-blue-500 border-y border-r border-blue-200/80 dark:border-blue-900/60',
+            border: 'border border-blue-200/80 dark:border-blue-900/60',
             bg: 'bg-gradient-to-br from-blue-50/60 via-indigo-50/15 to-slate-50/60 dark:from-blue-950/30 dark:via-[#131622] dark:to-[#11141F]',
             avatarBg:
                 'bg-blue-100 text-blue-900 dark:bg-blue-900/50 dark:text-blue-200 border-blue-200 dark:border-blue-700/60',
@@ -226,7 +238,7 @@ function getMobileCardTheme(payment: Payment) {
     }
     if (payment.status === 'completed') {
         return {
-            border: 'border-l-[3.5px] border-l-emerald-500 border-y border-r border-emerald-200/70 dark:border-emerald-900/50',
+            border: 'border border-emerald-200/70 dark:border-emerald-900/50',
             bg: 'bg-gradient-to-br from-emerald-50/50 via-teal-50/15 to-slate-50/60 dark:from-emerald-950/25 dark:via-[#131622] dark:to-[#11141F]',
             avatarBg:
                 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200 border-emerald-200 dark:border-emerald-700/60',
@@ -236,7 +248,7 @@ function getMobileCardTheme(payment: Payment) {
     }
     // Default / Pending
     return {
-        border: 'border-l-[3.5px] border-l-slate-400 border-y border-r border-slate-200/90 dark:border-gray-800',
+        border: 'border border-slate-200/90 dark:border-gray-800',
         bg: 'bg-gradient-to-br from-slate-100/80 via-slate-50/40 to-white dark:from-slate-900/40 dark:via-[#131622] dark:to-[#11141F]',
         avatarBg:
             'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700',
@@ -294,6 +306,8 @@ export default function PaymentTransactionList({
                     </div>
                 ) : (
                     paginatedPayments.map((payment) => {
+                        const isVoided =
+                            payment.isVoided || payment.status === 'voided';
                         const theme = getMobileCardTheme(payment);
                         const initials = getInitials(payment.vendorName);
 
@@ -306,6 +320,23 @@ export default function PaymentTransactionList({
                                 <div className="absolute top-0 right-0 z-10">
                                     <CornerTransactionBadge payment={payment} />
                                 </div>
+
+                                {/* Diagonal VOIDED Stamp Watermark */}
+                                {isVoided && (
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+                                    >
+                                        <div className="transform -rotate-12 select-none border-2 border-dashed border-rose-600 dark:border-rose-400 px-4 py-1.5 text-center rounded-lg bg-white/90 dark:bg-rose-950/85 shadow-md backdrop-blur-xs">
+                                            <span className="text-2xl font-black tracking-widest text-rose-600 dark:text-rose-400 uppercase leading-none block">
+                                                VOIDED
+                                            </span>
+                                            <span className="text-[8px] tracking-wider font-extrabold text-rose-700 dark:text-rose-300 uppercase block mt-0.5">
+                                                Cancelled & Reversed
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
 
                                 {/* Card Top: Stall Badge + Location */}
                                 <div className="flex items-center gap-2 min-w-0 pr-24">
@@ -355,18 +386,28 @@ export default function PaymentTransactionList({
                                 </div>
 
                                 {/* Card Bottom: Amount & Primary Action */}
-                                <div className="flex items-center justify-between pt-2.5 border-t border-gray-200/60 dark:border-gray-800/80 gap-3">
+                                <div className="relative z-10 flex items-center justify-between pt-2.5 border-t border-gray-200/60 dark:border-gray-800/80 gap-3">
                                     <div className="min-w-0">
-                                        <span className="text-base font-bold text-gray-900 dark:text-white font-mono tracking-tight block">
+                                        <span
+                                            className={`text-base font-bold font-mono tracking-tight block ${
+                                                isVoided
+                                                    ? 'line-through text-slate-400 dark:text-slate-500'
+                                                    : 'text-gray-900 dark:text-white'
+                                            }`}
+                                        >
                                             {formatCurrency(
                                                 payment.amount,
                                                 'PHP',
                                             )}
                                         </span>
                                         <p className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 truncate">
-                                            {payment.isPendingSecurityDeposit
-                                                ? '1-Month Security Deposit'
-                                                : payment.status ===
+                                            {isVoided ? (
+                                                <span className="text-rose-600 dark:text-rose-400 font-bold">
+                                                    Voided Transaction
+                                                </span>
+                                            ) : payment.isPendingSecurityDeposit ? (
+                                                '1-Month Security Deposit'
+                                            ) : payment.status ===
                                                         'advance' ||
                                                     payment.isAdvance ||
                                                     (payment.status ===
@@ -419,13 +460,12 @@ export default function PaymentTransactionList({
                                         <Button
                                             variant="outline"
                                             size="sm"
-                                            className="h-9 px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 bg-white/90 dark:bg-gray-800/90 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl cursor-pointer shadow-2xs gap-1.5"
+                                            className="h-9 px-3.5 text-xs font-bold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 hover:border-blue-500 dark:hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 rounded-xl cursor-pointer shadow-xs gap-1.5 transition-all duration-150"
                                             onClick={() =>
                                                 setSelectedPayment(payment)
                                             }
                                             title={
-                                                payment.isVoided ||
-                                                payment.status === 'voided'
+                                                isVoided
                                                     ? 'View Voided Details'
                                                     : 'View Details'
                                             }
@@ -633,7 +673,7 @@ export default function PaymentTransactionList({
                                                 </div>
                                             </TableCell>
                                             <TableCell
-                                                className="py-2 px-2 text-center whitespace-nowrap"
+                                                className="py-2 px-2 text-center whitespace-nowrap w-[90px]"
                                                 onClick={(e) =>
                                                     e.stopPropagation()
                                                 }
@@ -678,9 +718,9 @@ export default function PaymentTransactionList({
                                                             </Button>
                                                         )}
                                                     <Button
-                                                        variant="outline"
+                                                        variant="ghost"
                                                         size="sm"
-                                                        className="h-7 px-2.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer gap-1"
+                                                        className="h-7 px-2.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300 rounded-lg hover:bg-blue-200/60 dark:hover:bg-blue-900/40 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer gap-1 transition-colors"
                                                         onClick={() =>
                                                             setSelectedPayment(
                                                                 payment,

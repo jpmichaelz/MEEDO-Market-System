@@ -38,7 +38,7 @@ class UpdateStallRequest extends FormRequest
                 'required',
                 'string',
                 'max:200',
-                'regex:/^[A-Z0-9\-_]+$/', // Only uppercase letters, numbers, hyphens, and underscores
+                'regex:/^[a-zA-Z0-9\-_]+$/', // Letters, numbers, hyphens, and underscores
                 Rule::unique('stalls', 'stall_number')
                     ->ignore($this->stall?->stall_id, 'stall_id')
                     ->where(function ($query) {
@@ -62,7 +62,7 @@ class UpdateStallRequest extends FormRequest
             'status' => [
                 'required',
                 'string',
-                Rule::in(['available', 'occupied', 'maintenance', 'reserved']),
+                Rule::in(['available', 'maintenance']),
             ],
             'rental_rate' => [
                 'required',
@@ -93,7 +93,7 @@ class UpdateStallRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'stall_number.regex' => 'Stall number must only contain uppercase letters, numbers, hyphens, and underscores.',
+            'stall_number.regex' => 'Stall number must only contain letters, numbers, hyphens, and underscores.',
             'stall_number.unique' => 'This stall number is already in use.',
             'rental_rate.min' => 'Monthly rental rate must be at least ₱0.01.',
             'rental_rate.decimal' => 'Rental rate must have at most 2 decimal places.',

@@ -21,7 +21,7 @@ class NavigationBadgeService
     /**
      * Get sidebar badge counts for a specific user based on their role.
      *
-     * @return array<string, int>
+     * @return array<string, int|string>
      */
     public function getBadgeCounts(?User $user): array
     {
@@ -134,34 +134,51 @@ class NavigationBadgeService
     /**
      * Badge counts for Revenue Clerk Collector role.
      *
-     * @return array<string, int>
+     * @return array<string, int|string>
      */
     protected function getRccBadges(): array
     {
-        // Count pending security deposits (rentals awaiting initial deposit payment)
+        // 1. Pending security deposits (rentals awaiting initial deposit payment)
         $pendingDeposits = StallRental::query()
             ->where('rental_status', 'pending')
             ->whereHas('vendor')
             ->count();
 
-        // Count active tenancies with outstanding balance OR pending security deposits
-        $pendingPayments = StallRental::query()
+        // 2. Overdue payments (active tenancies with overdue status or overdue unpaid bills)
+        $overduePayments = StallRental::query()
+            ->where('rental_status', 'active')
             ->where(function ($query) {
-                $query->where('rental_status', 'pending')
-                    ->orWhere(function ($q) {
-                        $q->where('rental_status', 'active')
-                            ->where(function ($sub) {
-                                $sub->where('current_balance', '>', 0)
-                                    ->orWhere('payment_status', '!=', 'paid');
-                            });
+                $query->where('payment_status', 'overdue')
+                    ->orWhereHas('rentalBills', function ($b) {
+                        $b->where(function ($sub) {
+                            $sub->where('status', 'overdue')
+                                ->orWhere(function ($due) {
+                                    $due->whereIn('status', ['pending', 'partial'])
+                                        ->where('due_date', '<', now()->startOfDay());
+                                });
+                        });
                     });
             })
             ->whereHas('vendor')
             ->count();
 
+        // Priority: Red ('urgent') for overdue dues, Amber ('warning') for pending security deposits
+        if ($overduePayments > 0) {
+            $paymentTransactionsCount = $overduePayments;
+            $paymentTransactionsVariant = 'urgent';
+        } elseif ($pendingDeposits > 0) {
+            $paymentTransactionsCount = $pendingDeposits;
+            $paymentTransactionsVariant = 'warning';
+        } else {
+            $paymentTransactionsCount = 0;
+            $paymentTransactionsVariant = 'default';
+        }
+
         return [
             'pendingDeposits' => $pendingDeposits,
-            'paymentTransactions' => $pendingPayments,
+            'overduePayments' => $overduePayments,
+            'paymentTransactions' => $paymentTransactionsCount,
+            'paymentTransactionsVariant' => $paymentTransactionsVariant,
         ];
     }
 

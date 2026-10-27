@@ -108,7 +108,7 @@ export default function HeroBanner() {
                             prefetch={['mount', 'hover']}
                             className="inline-flex h-11 sm:h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm sm:text-base font-semibold text-white shadow-md transition-all hover:bg-blue-700 active:scale-[0.99]"
                         >
-                            <span>Apply for a Stall</span>
+                            <span>Generate LOI to Apply</span>
                             <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
                         </Link>
                         <InstallShortcutButton className="h-11 sm:h-12 w-full sm:w-auto justify-center rounded-xl border border-slate-700 bg-slate-800/80 px-6 text-sm sm:text-base font-medium text-white shadow-sm transition-colors hover:border-slate-600 hover:bg-slate-800" />

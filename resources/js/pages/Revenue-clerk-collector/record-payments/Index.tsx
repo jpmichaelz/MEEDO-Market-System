@@ -5,7 +5,6 @@ import {
     Maximize2,
     QrCode,
     RefreshCw,
-    Users,
     WifiOff,
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
@@ -446,15 +445,10 @@ export default function RecordPaymentsIndex({
                         ) : (
                             /* Clean Vendor Directory View */
                             <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                        <Users className="h-4 w-4 text-emerald-600" />
-                                        <span>Vendor Directory</span>
-                                    </h2>
-                                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                        Select vendor to collect dues or issue
-                                        receipts
-                                    </span>
+                                <div className="flex items-center justify-between pb-1">
+                                    <p className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                        Select a vendor below to collect rent or issue an official receipt.
+                                    </p>
                                 </div>
 
                                 <VendorDirectory

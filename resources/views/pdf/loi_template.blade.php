@@ -70,7 +70,7 @@
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
         <tr>
             <td style="width: 15%; text-align: left; vertical-align: middle;">
-                <img src="{{ file_exists(public_path('Images/LGUlogo-loi.png')) ? public_path('Images/LGUlogo-loi.png') : public_path('Images/LGUlogo.png') }}" style="height: 65px; width: auto;" alt="LGU Logo">
+                <img src="{{ file_exists(public_path('Images/LGUlogo-loi.png')) ? public_path('Images/LGUlogo-loi.png') : public_path('Images/LGUlogo.png') }}" style="height: 80px; width: 80px; object-fit: contain;" alt="LGU Logo">
             </td>
             <td style="width: 70%; text-align: center; vertical-align: middle;">
                 <p style="font-size: 9pt; letter-spacing: 1px; margin: 0;">Republic of the Philippines</p>
@@ -79,7 +79,7 @@
                 <div style="font-size: 13pt; font-weight: bold; text-decoration: underline; margin-top: 8px;">LETTER OF INTENT</div>
             </td>
             <td style="width: 15%; text-align: right; vertical-align: middle;">
-                <img src="{{ file_exists(public_path('Images/MEEDOLogo-loi.png')) ? public_path('Images/MEEDOLogo-loi.png') : public_path('Images/MEEDOLogo.png') }}" style="height: 65px; width: auto;" alt="MEEDO Logo">
+                <img src="{{ file_exists(public_path('Images/MEEDOLogo-loi.png')) ? public_path('Images/MEEDOLogo-loi.png') : public_path('Images/MEEDOLogo.png') }}" style="height: 80px; width: 80px; object-fit: contain;" alt="MEEDO Logo">
             </td>
         </tr>
     </table>

@@ -9,7 +9,7 @@ export type SharedData = {
     name: string;
     auth: Auth;
     sidebarOpen: boolean;
-    navigationBadges?: Record<string, number>;
+    navigationBadges?: Record<string, number | string>;
     unread_notifications_count?: number;
     pending_toasts?: Array<{
         id: string;
