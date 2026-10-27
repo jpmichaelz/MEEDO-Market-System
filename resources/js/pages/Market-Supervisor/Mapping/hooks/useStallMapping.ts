@@ -406,6 +406,8 @@ export const useStallMapping = ({
         containerSize,
         isDrawerOpen,
         isEditMode,
+        isLoading: isFetchingStall,
+        error: submitError,
         isFetchingStall,
         isSubmitting,
         submitError,
