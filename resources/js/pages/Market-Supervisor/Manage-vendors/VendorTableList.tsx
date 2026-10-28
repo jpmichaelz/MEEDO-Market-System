@@ -148,6 +148,32 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
         return `${firstInitial}${lastInitial}`.toUpperCase();
     };
 
+    const formatStallDisplay = (
+        stallNumber?: string | null,
+        sectionName?: string | null,
+    ) => {
+        if (!stallNumber) return '';
+        const formattedNumber = stallNumber
+            .trim()
+            .replace(/^#/, '')
+            .split('-')
+            .map((part, idx) =>
+                idx === 0 && part.length > 2
+                    ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()
+                    : part,
+            )
+            .join('-');
+
+        const cleanSection = sectionName?.trim();
+        if (!cleanSection) return formattedNumber;
+
+        const sectionWithSuffix = /section$/i.test(cleanSection)
+            ? cleanSection
+            : `${cleanSection} section`;
+
+        return `${formattedNumber} | ${sectionWithSuffix}`;
+    };
+
     const handleSelectionChange = (_selectedRows: vendor[]) => {
         // Selection handled
     };
@@ -192,7 +218,10 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                     return (
                         <div>
                             <div className="font-medium text-xs sm:text-sm">
-                                {vendor.stall_number}
+                                {formatStallDisplay(
+                                    vendor.stall_number,
+                                    vendor.section_name,
+                                )}
                             </div>
                             <div className="text-[11px] sm:text-xs text-muted-foreground">
                                 {vendor.establishment}
@@ -398,7 +427,10 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 return vendor.stall_number ? (
                     <div className="flex flex-col items-center justify-center text-center gap-0.5">
                         <span className="inline-flex items-center justify-center px-1.5 md:px-2 py-0.5 rounded-md text-[10px] md:text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/40 shadow-2xs">
-                            Stall #{vendor.stall_number}
+                            {formatStallDisplay(
+                                vendor.stall_number,
+                                vendor.section_name,
+                            )}
                         </span>
 
                         <span className="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[100px] md:max-w-[120px]">

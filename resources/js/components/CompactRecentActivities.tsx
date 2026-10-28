@@ -169,11 +169,11 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
             ) : (
                 <div className="space-y-2">
                     {/* Mobile Card View */}
-                    <div className="sm:hidden">
+                    <div className="sm:hidden space-y-2">
                         {activities.map((activity) => (
                             <div
                                 key={`mobile-${activity.id}`}
-                                className="bg-gray-50 rounded-md p-2 border border-gray-200"
+                                className="bg-white dark:bg-zinc-800/80 rounded-xl p-2.5 border border-slate-200/80 dark:border-zinc-700/80 shadow-2xs"
                             >
                                 <div className="flex items-start justify-between mb-1">
                                     <div className="flex items-center space-x-1.5 flex-1 min-w-0">
@@ -191,17 +191,17 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
                                             {activity.formatted_action}
                                         </Badge>
                                     </div>
-                                    <span className="text-[10px] text-gray-500 flex-shrink-0 ml-2">
+                                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 flex-shrink-0 ml-2">
                                         {formatRelativeTime(
                                             activity.created_at,
                                         )}
                                     </span>
                                 </div>
                                 <div className="space-y-0.5">
-                                    <p className="text-xs text-gray-700 break-words">
+                                    <p className="text-xs text-slate-700 dark:text-zinc-200 break-words">
                                         {activity.description}
                                     </p>
-                                    <p className="text-[10px] text-gray-500">
+                                    <p className="text-[10px] text-slate-500 dark:text-zinc-400">
                                         by{' '}
                                         {activity.user?.username || 'Unknown'}
                                     </p>

@@ -73,6 +73,7 @@ export interface DelinquentAccountItem {
     overdue_bills_count: number;
     oldest_due_date: string;
     days_overdue: number;
+    aging_bucket?: 'days_1_30' | 'days_31_60' | 'days_61_90' | 'over_90';
     total_overdue_amount: number;
 }
 
@@ -178,6 +179,93 @@ export interface AgingOfReceivables {
     buckets: AgingBucketItem[];
 }
 
+export interface RevenueLeakageMetrics {
+    monthly_potential: number;
+    contracted_monthly: number;
+    vacancy_loss: number;
+    maintenance_loss: number;
+    reserved_pipeline: number;
+    total_leakage: number;
+    utilization_yield_rate: number;
+    leakage_rate: number;
+}
+
+export interface CollectorPerformanceItem {
+    user_id: number;
+    collector_name: string;
+    position: string;
+    total_collected: number;
+    cash_collected: number;
+    digital_collected: number;
+    transactions_count: number;
+    voided_count: number;
+    share_percent: number;
+}
+
+export interface OperationalMetrics {
+    maintenance: {
+        total_tickets: number;
+        open_tickets: number;
+        resolved_tickets: number;
+        urgent_open_count: number;
+        avg_resolution_hours: number;
+        issue_breakdown: Array<{
+            issue_type: string;
+            label: string;
+            count: number;
+        }>;
+    };
+    tenancy: {
+        pending_applications: number;
+        contested_stalls: number;
+        pending_terminations: number;
+        terminated_this_year: number;
+    };
+}
+
+export interface ClientFilterDataset {
+    stalls: Array<{
+        stall_id: number;
+        status: string;
+        section_id: number;
+        section_name: string;
+        establishment_name: string;
+    }>;
+    payments: Array<{
+        payment_id: number;
+        amount: number;
+        payment_date: string;
+        payment_date_label: string;
+        payment_method: string;
+        or_number: string;
+        vendor_name: string;
+        stall_number: string;
+        section_id?: number;
+        section_name: string;
+        establishment_name: string;
+        collector_user_id: number;
+        collector_name: string;
+        collector_position: string;
+    }>;
+    bills: Array<{
+        bill_id: number;
+        rental_id: number;
+        billing_date: string;
+        due_date: string;
+        amount_due: number;
+        amount_paid: number;
+        balance: number;
+        status: string;
+        is_overdue: boolean;
+        days_overdue: number;
+        aging_bucket: 'days_1_30' | 'days_31_60' | 'days_61_90' | 'over_90';
+        vendor_name: string;
+        stall_number: string;
+        section_name: string;
+        establishment_name: string;
+    }>;
+}
+
 export interface AnalyticsProps {
     financialMetrics: FinancialMetrics;
     monthlyTrend: MonthlyTrendItem[];
@@ -187,6 +275,10 @@ export interface AnalyticsProps {
     delinquentAccounts: DelinquentAccountItem[];
     recentCollections: RecentCollectionItem[];
     agingOfReceivables?: AgingOfReceivables;
+    revenueLeakage?: RevenueLeakageMetrics;
+    collectorPerformance?: CollectorPerformanceItem[];
+    operationalMetrics?: OperationalMetrics;
+    clientDataset?: ClientFilterDataset;
 }
 
 export interface PageProps {

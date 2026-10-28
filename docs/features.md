@@ -86,8 +86,8 @@ Located in `App\Services\PaymentLedgerService`:
 
 Automated billing operations run via scheduled console commands:
 
-- **`GenerateMonthlyRentBills`**: Runs on the 1st of every month at midnight. Queries all active tenancies (`StallRental`), computes monthly rates, generates standardized invoice numbers, and issues database/in-app notifications.
-- **`UpdateOverdueBills`**: Runs daily to inspect unpaid bills past their due date, transitioning statuses from `unpaid` to `overdue`.
+- **`GenerateMonthlyRentBills`**: Runs on the 1st of every month at midnight. Queries all active tenancies (`StallRental`), computes monthly rent (`monthly_rent`), generates standardized invoice numbers, and issues database/in-app notifications.
+- **`UpdateOverdueBills`**: Runs daily to inspect pending bills past their due date, transitioning statuses from `pending` to `overdue`.
 
 ---
 

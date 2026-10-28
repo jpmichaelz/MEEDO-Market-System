@@ -83,31 +83,24 @@ class NavigationBadgeService
             ->awaitingReview()
             ->count();
 
-        // 2 & 4. Combine StallRental checks into a single query to reduce DB roundtrips
-        $stallRentalCounts = StallRental::query()
+        // 2. Pending contract termination requests
+        $pendingTerminations = StallRental::query()
             ->whereHas('vendor')
-            ->selectRaw('
-                COUNT(CASE WHEN (rental_status = \'pending\' OR (rental_status = \'active\' AND (current_balance > 0 OR payment_status != \'paid\'))) THEN 1 END) as pending_payments,
-                COUNT(CASE WHEN termination_request_status = \'pending\' THEN 1 END) as pending_terminations
-            ')
-            ->first();
-
-        $pendingPayments = (int) ($stallRentalCounts?->pending_payments ?? 0);
-        $pendingTerminations = (int) ($stallRentalCounts?->pending_terminations ?? 0);
+            ->where('termination_request_status', 'pending')
+            ->count();
 
         // 3. Vendors needing approval
         $pendingVendors = Vendor::query()
             ->where('approval_status', 'pending')
             ->count();
 
-        // 5. Active maintenance tickets awaiting supervisor/staff action
+        // 4. Active maintenance tickets awaiting supervisor/staff action
         $pendingMaintenance = MaintenanceTicket::query()
             ->whereIn('status', ['pending', 'in_progress'])
             ->count();
 
         return [
             'rentalApplications' => $pendingRentalApplications,
-            'paymentTransactions' => $pendingPayments,
             'manageVendors' => $pendingVendors,
             'contractTerminations' => $pendingTerminations,
             'maintenanceTickets' => $pendingMaintenance,

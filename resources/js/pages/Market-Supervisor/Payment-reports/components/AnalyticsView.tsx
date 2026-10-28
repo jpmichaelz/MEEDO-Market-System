@@ -1,17 +1,16 @@
 import {
     AlertTriangle,
-    ArrowDownRight,
-    ArrowUpRight,
-    Building2,
+    Building,
     CheckCircle2,
-    ChevronRight,
     Clock,
     FileCheck,
+    Layers,
     Receipt,
-    ShieldCheck,
+    RotateCcw,
     TrendingUp,
+    UserCheck,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     Bar,
     BarChart,
@@ -24,429 +23,830 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
-import type { AnalyticsProps } from '../type';
+import { PesoSign } from '@/components/CurrencyIcon';
+import { Button } from '@/components/ui/button';
+import type {
+    AnalyticsProps,
+    Period,
+    ReferenceData,
+    ReportFilters,
+} from '../type';
 import { formatCompactPHP, formatPercent, formatPHP } from '../utils';
 
 interface AnalyticsViewProps {
     analytics: AnalyticsProps;
+    filters: ReportFilters;
+    referenceData: ReferenceData;
     onSelectReport?: (reportType: string) => void;
+    onFilterChange?: (active: {
+        period: Period;
+        month: number;
+        year: number;
+        establishment: string;
+        section: string;
+    }) => void;
+}
+
+function formatEstablishmentLabel(rawName: string): string {
+    if (!rawName) return 'Market Building';
+    return rawName
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 export default function AnalyticsView({
     analytics,
+    filters,
+    referenceData,
     onSelectReport,
+    onFilterChange,
 }: AnalyticsViewProps) {
     const {
-        financialMetrics,
-        monthlyTrend,
-        revenueByEstablishment = [],
-        occupancyMetrics,
-        delinquentAccounts,
-        recentCollections,
-        agingOfReceivables,
+        financialMetrics: initialFinancial,
+        monthlyTrend: initialMonthlyTrend,
+        revenueBySection: initialRevenueBySection = [],
+        occupancyMetrics: initialOccupancy,
+        delinquentAccounts: initialDelinquent,
+        recentCollections: initialRecentCollections,
+        agingOfReceivables: initialAging,
+        collectorPerformance: initialCollectors = [],
+        clientDataset,
     } = analytics;
 
+    const [period, setPeriod] = useState<Period>('all');
+    const [selectedMonth, setSelectedMonth] = useState<number>(
+        filters.month || new Date().getMonth() + 1,
+    );
+    const [selectedYear, setSelectedYear] = useState<number>(
+        filters.year || new Date().getFullYear(),
+    );
+    const [selectedEstablishment, setSelectedEstablishment] = useState<string>(
+        filters.establishment || 'all',
+    );
+    const [selectedSection, setSelectedSection] = useState<string>(
+        filters.section || 'all',
+    );
+    const [selectedAgingBucket, setSelectedAgingBucket] = useState<
+        string | null
+    >(null);
     const [isChartsReady, setIsChartsReady] = useState(false);
 
     useEffect(() => {
-        // Defer mounting heavy recharts until the primary DOM and cards paint
         const frame = requestAnimationFrame(() => {
             setIsChartsReady(true);
         });
         return () => cancelAnimationFrame(frame);
     }, []);
 
-    // Data for Occupancy Donut with high-contrast, accessible palette
+    useEffect(() => {
+        onFilterChange?.({
+            period,
+            month: selectedMonth,
+            year: selectedYear,
+            establishment: selectedEstablishment,
+            section: selectedSection,
+        });
+    }, [
+        period,
+        selectedMonth,
+        selectedYear,
+        selectedEstablishment,
+        selectedSection,
+        onFilterChange,
+    ]);
+
+    const handleResetFilters = () => {
+        setPeriod('all');
+        setSelectedMonth(new Date().getMonth() + 1);
+        setSelectedYear(new Date().getFullYear());
+        setSelectedEstablishment('all');
+        setSelectedSection('all');
+        setSelectedAgingBucket(null);
+    };
+
+    const months = [
+        { val: 1, name: 'Jan' },
+        { val: 2, name: 'Feb' },
+        { val: 3, name: 'Mar' },
+        { val: 4, name: 'Apr' },
+        { val: 5, name: 'May' },
+        { val: 6, name: 'Jun' },
+        { val: 7, name: 'Jul' },
+        { val: 8, name: 'Aug' },
+        { val: 9, name: 'Sep' },
+        { val: 10, name: 'Oct' },
+        { val: 11, name: 'Nov' },
+        { val: 12, name: 'Dec' },
+    ];
+
+    const currentYear = new Date().getFullYear();
+    const years = [
+        currentYear,
+        currentYear - 1,
+        currentYear - 2,
+        currentYear - 3,
+    ];
+
+    const periodOptions: { value: Period; label: string }[] = [
+        { value: 'all', label: 'All' },
+        { value: 'daily', label: 'Today' },
+        { value: 'weekly', label: 'Week' },
+        { value: 'monthly', label: 'Month' },
+        { value: 'yearly', label: 'Year' },
+    ];
+
+    const shortBucketLabels: Record<string, string> = {
+        days_1_30: '1–30 Days Late',
+        days_31_60: '31–60 Days Late',
+        days_61_90: '61–90 Days Late',
+        over_90: '90+ Days Late',
+    };
+
+    // ─── INSTANT IN-MEMORY LOCAL REACT FILTERING (NO URL QUERY PARAMS) ───
+    const computed = useMemo(() => {
+        if (!clientDataset) {
+            return {
+                financialMetrics: initialFinancial,
+                monthlyTrend: initialMonthlyTrend,
+                revenueBySection: initialRevenueBySection,
+                occupancyMetrics: initialOccupancy,
+                delinquentAccounts: initialDelinquent,
+                recentCollections: initialRecentCollections,
+                agingOfReceivables: initialAging,
+                collectorPerformance: initialCollectors,
+            };
+        }
+
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+        // Start and end of current week (Monday - Sunday)
+        const dayOfWeek = now.getDay() || 7;
+        const weekStart = new Date(now);
+        weekStart.setDate(now.getDate() - dayOfWeek + 1);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+        const weekStartStr = `${weekStart.getFullYear()}-${String(weekStart.getMonth() + 1).padStart(2, '0')}-${String(weekStart.getDate()).padStart(2, '0')}`;
+        const weekEndStr = `${weekEnd.getFullYear()}-${String(weekEnd.getMonth() + 1).padStart(2, '0')}-${String(weekEnd.getDate()).padStart(2, '0')}`;
+
+        const monthPrefix = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
+        const yearPrefix = `${selectedYear}-`;
+
+        const matchesDate = (dateStr: string): boolean => {
+            if (!dateStr) return false;
+            if (period === 'all') return true;
+            if (period === 'daily') return dateStr === todayStr;
+            if (period === 'weekly')
+                return dateStr >= weekStartStr && dateStr <= weekEndStr;
+            if (period === 'monthly') return dateStr.startsWith(monthPrefix);
+            if (period === 'yearly') return dateStr.startsWith(yearPrefix);
+            return true;
+        };
+
+        const matchesLocation = (item: {
+            establishment_name?: string;
+            section_name?: string;
+        }): boolean => {
+            if (
+                selectedEstablishment !== 'all' &&
+                item.establishment_name !== selectedEstablishment
+            ) {
+                return false;
+            }
+            if (
+                selectedSection !== 'all' &&
+                item.section_name !== selectedSection
+            ) {
+                return false;
+            }
+            return true;
+        };
+
+        // 1. Occupancy Metrics
+        const filteredStalls = clientDataset.stalls.filter(matchesLocation);
+        const totalStalls = filteredStalls.length;
+        const occupiedStalls = filteredStalls.filter(
+            (s) => s.status === 'occupied',
+        ).length;
+        const vacantStalls = filteredStalls.filter(
+            (s) => s.status === 'available',
+        ).length;
+        const maintenanceStalls = filteredStalls.filter(
+            (s) => s.status === 'maintenance',
+        ).length;
+        const reservedStalls = filteredStalls.filter(
+            (s) => s.status === 'reserved',
+        ).length;
+        const occupancyRate =
+            totalStalls > 0
+                ? Math.round((occupiedStalls / totalStalls) * 1000) / 10
+                : 0;
+
+        const occupancyMetrics = {
+            total_stalls: totalStalls,
+            occupied_stalls: occupiedStalls,
+            vacant_stalls: vacantStalls,
+            maintenance_stalls: maintenanceStalls,
+            reserved_stalls: reservedStalls,
+            occupancy_rate: occupancyRate,
+        };
+
+        // 2. Payments & Bills in Period + Location
+        const filteredPayments = clientDataset.payments.filter(
+            (p) => matchesLocation(p) && matchesDate(p.payment_date),
+        );
+        const filteredBills = clientDataset.bills.filter(
+            (b) =>
+                matchesLocation(b) &&
+                matchesDate(b.billing_date || b.due_date),
+        );
+        const overdueBills = clientDataset.bills.filter(
+            (b) => b.is_overdue && matchesLocation(b),
+        );
+
+        const totalCollected = filteredPayments.reduce(
+            (sum, p) => sum + p.amount,
+            0,
+        );
+        const totalBilled = filteredBills.reduce(
+            (sum, b) => sum + b.amount_due,
+            0,
+        );
+        const totalOutstanding = filteredBills
+            .filter((b) =>
+                ['pending', 'partial', 'overdue'].includes(b.status),
+            )
+            .reduce((sum, b) => sum + b.balance, 0);
+        const totalOverdue = overdueBills.reduce(
+            (sum, b) => sum + b.balance,
+            0,
+        );
+        const overdueRentalIds = new Set(overdueBills.map((b) => b.rental_id));
+        const collectionRate =
+            totalBilled > 0
+                ? Math.min(
+                      100,
+                      Math.round((totalCollected / totalBilled) * 1000) / 10,
+                  )
+                : 0;
+
+        const financialMetrics = {
+            ...initialFinancial,
+            total_collected: totalCollected,
+            completed_transactions_count: filteredPayments.length,
+            total_billed: totalBilled,
+            total_outstanding: totalOutstanding,
+            total_overdue: totalOverdue,
+            overdue_accounts_count: overdueRentalIds.size,
+            collection_rate: collectionRate,
+        };
+
+        // 3. Monthly Trend for selectedYear (filtered by location)
+        const monthShortNames = [
+            'Jan',
+            'Feb',
+            'Mar',
+            'Apr',
+            'May',
+            'Jun',
+            'Jul',
+            'Aug',
+            'Sep',
+            'Oct',
+            'Nov',
+            'Dec',
+        ];
+        const monthlyTrend = monthShortNames.map((label, idx) => {
+            const mNum = idx + 1;
+            const prefix = `${selectedYear}-${String(mNum).padStart(2, '0')}`;
+            const mCollected = clientDataset.payments
+                .filter(
+                    (p) =>
+                        matchesLocation(p) &&
+                        p.payment_date.startsWith(prefix),
+                )
+                .reduce((sum, p) => sum + p.amount, 0);
+            const mBilled = clientDataset.bills
+                .filter(
+                    (b) =>
+                        matchesLocation(b) &&
+                        (b.billing_date || b.due_date).startsWith(prefix),
+                )
+                .reduce((sum, b) => sum + b.amount_due, 0);
+
+            return {
+                label,
+                month_num: mNum,
+                revenue: mCollected,
+                collected: mCollected,
+                billed: mBilled,
+                balance: Math.max(0, mBilled - mCollected),
+            };
+        });
+
+        // 4. Aging of Receivables (filtered by location)
+        const bucketCodes: Array<
+            'days_1_30' | 'days_31_60' | 'days_61_90' | 'over_90'
+        > = ['days_1_30', 'days_31_60', 'days_61_90', 'over_90'];
+        const buckets = bucketCodes.map((code) => {
+            const bBills = overdueBills.filter((b) => b.aging_bucket === code);
+            const bAmount = bBills.reduce((sum, b) => sum + b.balance, 0);
+            const bVendors = new Set(bBills.map((b) => b.rental_id)).size;
+            return {
+                code,
+                label: shortBucketLabels[code],
+                sublabel: '',
+                amount: bAmount,
+                accounts_count: bVendors,
+                percent_of_total:
+                    totalOverdue > 0
+                        ? Math.round((bAmount / totalOverdue) * 1000) / 10
+                        : 0,
+                severity: (code === 'over_90'
+                    ? 'critical'
+                    : code === 'days_61_90'
+                      ? 'high'
+                      : code === 'days_31_60'
+                        ? 'medium'
+                        : 'low') as 'low' | 'medium' | 'high' | 'critical',
+            };
+        });
+
+        const agingOfReceivables = {
+            total_arrears: totalOverdue,
+            critical_default_count:
+                buckets.find((b) => b.code === 'over_90')?.accounts_count ?? 0,
+            buckets,
+        };
+
+        // 5. Delinquent Accounts Watchlist
+        const delinquentMap = new Map<
+            number,
+            {
+                rental_id: number;
+                vendor_id: number;
+                vendor_name: string;
+                contact_number: string;
+                stall_number: string;
+                section_name: string;
+                establishment_name: string;
+                overdue_bills_count: number;
+                oldest_due_date: string;
+                days_overdue: number;
+                aging_bucket:
+                    | 'days_1_30'
+                    | 'days_31_60'
+                    | 'days_61_90'
+                    | 'over_90';
+                total_overdue_amount: number;
+            }
+        >();
+
+        for (const b of overdueBills) {
+            const existing = delinquentMap.get(b.rental_id);
+            if (!existing) {
+                delinquentMap.set(b.rental_id, {
+                    rental_id: b.rental_id,
+                    vendor_id: b.rental_id,
+                    vendor_name: b.vendor_name,
+                    contact_number: '',
+                    stall_number: b.stall_number,
+                    section_name: b.section_name,
+                    establishment_name: b.establishment_name,
+                    overdue_bills_count: 1,
+                    oldest_due_date: b.due_date,
+                    days_overdue: b.days_overdue,
+                    aging_bucket: b.aging_bucket,
+                    total_overdue_amount: b.balance,
+                });
+            } else {
+                existing.overdue_bills_count += 1;
+                existing.total_overdue_amount += b.balance;
+                if (b.days_overdue > existing.days_overdue) {
+                    existing.days_overdue = b.days_overdue;
+                    existing.oldest_due_date = b.due_date;
+                    existing.aging_bucket = b.aging_bucket;
+                }
+            }
+        }
+
+        const delinquentAccounts = Array.from(delinquentMap.values()).sort(
+            (a, b) => b.total_overdue_amount - a.total_overdue_amount,
+        );
+
+        // 6. Recent Collections
+        const recentCollections = filteredPayments.slice(0, 8).map((p) => ({
+            payment_id: p.payment_id,
+            or_number: p.or_number,
+            payment_tracking_number: p.or_number,
+            vendor_name: p.vendor_name,
+            stall_number: p.stall_number,
+            amount: p.amount,
+            payment_method: p.payment_method,
+            payment_date: p.payment_date_label,
+            collector_name: p.collector_name,
+        }));
+
+        // 7. Revenue by Section (respects period & establishment filter)
+        const revenueBySection = referenceData.sections
+            .map((sec) => {
+                const secStalls = clientDataset.stalls.filter(
+                    (s) =>
+                        s.section_name === sec.section_name &&
+                        (selectedEstablishment === 'all' ||
+                            s.establishment_name === selectedEstablishment),
+                );
+                const secTotal = secStalls.length;
+                const secOccupied = secStalls.filter(
+                    (s) => s.status === 'occupied',
+                ).length;
+                const secRev = clientDataset.payments
+                    .filter(
+                        (p) =>
+                            p.section_name === sec.section_name &&
+                            (selectedEstablishment === 'all' ||
+                                p.establishment_name ===
+                                    selectedEstablishment) &&
+                            matchesDate(p.payment_date),
+                    )
+                    .reduce((sum, p) => sum + p.amount, 0);
+
+                return {
+                    section_id: sec.section_id,
+                    section_name: sec.section_name,
+                    revenue: secRev,
+                    total_stalls: secTotal,
+                    occupied_stalls: secOccupied,
+                    occupancy_rate:
+                        secTotal > 0
+                            ? Math.round((secOccupied / secTotal) * 1000) / 10
+                            : 0,
+                };
+            })
+            .filter((sec) => sec.total_stalls > 0 || sec.revenue > 0)
+            .sort((a, b) => b.revenue - a.revenue);
+
+        // 8. Collector Performance
+        const collectorMap = new Map<
+            number,
+            {
+                user_id: number;
+                collector_name: string;
+                position: string;
+                total_collected: number;
+                cash_collected: number;
+                digital_collected: number;
+                transactions_count: number;
+                voided_count: number;
+                share_percent: number;
+            }
+        >();
+
+        for (const p of filteredPayments) {
+            const uid = p.collector_user_id || 0;
+            const existing = collectorMap.get(uid);
+            if (!existing) {
+                collectorMap.set(uid, {
+                    user_id: uid,
+                    collector_name: p.collector_name,
+                    position: p.collector_position,
+                    total_collected: p.amount,
+                    cash_collected: p.amount,
+                    digital_collected: 0,
+                    transactions_count: 1,
+                    voided_count: 0,
+                    share_percent: 0,
+                });
+            } else {
+                existing.total_collected += p.amount;
+                existing.transactions_count += 1;
+            }
+        }
+
+        const collectorPerformance = Array.from(collectorMap.values())
+            .map((c) => ({
+                ...c,
+                share_percent:
+                    totalCollected > 0
+                        ? Math.round(
+                              (c.total_collected / totalCollected) * 1000,
+                          ) / 10
+                        : 0,
+            }))
+            .sort((a, b) => b.total_collected - a.total_collected);
+
+        return {
+            financialMetrics,
+            monthlyTrend,
+            revenueBySection,
+            occupancyMetrics,
+            delinquentAccounts,
+            recentCollections,
+            agingOfReceivables,
+            collectorPerformance,
+        };
+    }, [
+        clientDataset,
+        period,
+        selectedMonth,
+        selectedYear,
+        selectedEstablishment,
+        selectedSection,
+        initialFinancial,
+        initialMonthlyTrend,
+        initialRevenueBySection,
+        initialOccupancy,
+        initialDelinquent,
+        initialRecentCollections,
+        initialAging,
+        initialCollectors,
+        referenceData.sections,
+    ]);
+
+    const {
+        financialMetrics,
+        monthlyTrend,
+        revenueBySection,
+        occupancyMetrics,
+        delinquentAccounts,
+        recentCollections,
+        agingOfReceivables,
+        collectorPerformance,
+    } = computed;
+
     const occupancyPieData = [
         {
             name: 'Occupied',
             value: occupancyMetrics.occupied_stalls,
-            color: '#1d4ed8', // blue-700
+            color: '#1d4ed8',
         },
         {
-            name: 'Available / Vacant',
+            name: 'Vacant',
             value: occupancyMetrics.vacant_stalls,
-            color: '#059669', // emerald-600
+            color: '#059669',
         },
         {
-            name: 'Under Maintenance',
+            name: 'Repair',
             value: occupancyMetrics.maintenance_stalls,
-            color: '#d97706', // amber-600
+            color: '#d97706',
         },
         {
             name: 'Reserved',
             value: occupancyMetrics.reserved_stalls,
-            color: '#7c3aed', // purple-600
+            color: '#7c3aed',
         },
     ].filter((item) => item.value > 0);
 
     return (
-        <div className="space-y-4 sm:space-y-5 pb-8 sm:pb-12">
-            {/* ─── 1. TOP EXECUTIVE KPI CARDS ──────────────────────────────── */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                {/* Card 1: Total Collections */}
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs relative overflow-hidden transition-all">
-                    <div className="space-y-1">
-                        <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                            Total Collections
-                        </span>
-                        <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                            {formatPHP(financialMetrics.total_collected)}
-                        </h3>
-                    </div>
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium">
-                        <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                            <Receipt className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
-                            {financialMetrics.completed_transactions_count} OR
-                            transactions
-                        </span>
-                        {financialMetrics.collection_growth_percent !== 0 && (
-                            <span
-                                className={`inline-flex items-center font-semibold text-xs ${
-                                    financialMetrics.collection_growth_percent >
-                                    0
-                                        ? 'text-emerald-700 dark:text-emerald-300'
-                                        : 'text-rose-700 dark:text-rose-300'
-                                }`}
-                                aria-label={`Collection growth: ${financialMetrics.collection_growth_percent > 0 ? 'increase' : 'decrease'} of ${Math.abs(financialMetrics.collection_growth_percent)}%`}
-                            >
-                                {financialMetrics.collection_growth_percent >
-                                0 ? (
-                                    <>
-                                        <ArrowUpRight
-                                            className="w-3.5 h-3.5 mr-0.5 shrink-0"
-                                            aria-hidden="true"
-                                        />
-                                        <span>
-                                            +
-                                            {Math.abs(
-                                                financialMetrics.collection_growth_percent,
-                                            )}
-                                            % increase
-                                        </span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <ArrowDownRight
-                                            className="w-3.5 h-3.5 mr-0.5 shrink-0"
-                                            aria-hidden="true"
-                                        />
-                                        <span>
-                                            -
-                                            {Math.abs(
-                                                financialMetrics.collection_growth_percent,
-                                            )}
-                                            % decrease
-                                        </span>
-                                    </>
-                                )}
-                            </span>
-                        )}
-                    </div>
-                </div>
-
-                {/* Card 2: Gross Billed Dues */}
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs relative overflow-hidden transition-all">
-                    <div className="space-y-1">
-                        <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                            Gross Billed Dues
-                        </span>
-                        <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                            {formatPHP(financialMetrics.total_billed)}
-                        </h3>
-                    </div>
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium">
-                        <span className="text-slate-600 dark:text-slate-400">
-                            Unpaid:{' '}
-                            <strong className="text-slate-900 dark:text-slate-100 font-semibold">
-                                {formatPHP(financialMetrics.total_outstanding)}
-                            </strong>
-                        </span>
-                        <span className="font-semibold text-slate-600 dark:text-slate-300">
-                            {formatPercent(financialMetrics.collection_rate)}{' '}
-                            collected
-                        </span>
-                    </div>
-                </div>
-
-                {/* Card 3: Overdue Arrears */}
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs relative overflow-hidden transition-all">
-                    <div className="space-y-1">
-                        <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                            Uncollected Arrears
-                        </span>
-                        <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                            {formatPHP(financialMetrics.total_overdue)}
-                        </h3>
-                    </div>
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                        <span className="text-slate-600 dark:text-slate-400 font-medium">
-                            <strong className="text-rose-600 dark:text-rose-400 font-semibold">
-                                {financialMetrics.overdue_accounts_count}
-                            </strong>{' '}
-                            delinquent accounts
-                        </span>
-                        {onSelectReport && (
+        <div className="space-y-2.5 sm:space-y-3 pb-8">
+            {/* ─── 1. COMPACT FILTER BAR (LOCAL REACT STATE — NO URL PARAMS) ─ */}
+            <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                    <div
+                        role="group"
+                        aria-label="Analytics Time Period"
+                        className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    >
+                        {periodOptions.map((opt) => (
                             <button
-                                onClick={() =>
-                                    onSelectReport('vendor_delinquency')
-                                }
-                                className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white font-medium hover:underline cursor-pointer flex items-center text-xs"
+                                key={opt.value}
+                                type="button"
+                                onClick={() => setPeriod(opt.value)}
+                                className={`px-2.5 py-1 text-xs rounded-md transition-all cursor-pointer whitespace-nowrap ${
+                                    period === opt.value
+                                        ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 font-bold shadow-2xs'
+                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium'
+                                }`}
                             >
-                                View list{' '}
-                                <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
+                                {opt.label}
                             </button>
-                        )}
+                        ))}
+                    </div>
+
+                    {period === 'monthly' && (
+                        <select
+                            id="analytics_month_select"
+                            aria-label="Analytics Month"
+                            value={selectedMonth}
+                            onChange={(e) =>
+                                setSelectedMonth(Number(e.target.value))
+                            }
+                            className="h-8 text-xs font-medium px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                        >
+                            {months.map((m) => (
+                                <option key={m.val} value={m.val}>
+                                    {m.name}
+                                </option>
+                            ))}
+                        </select>
+                    )}
+
+                    {(period === 'monthly' || period === 'yearly') && (
+                        <select
+                            id="analytics_year_select"
+                            aria-label="Analytics Year"
+                            value={selectedYear}
+                            onChange={(e) =>
+                                setSelectedYear(Number(e.target.value))
+                            }
+                            className="h-8 text-xs font-medium px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                        >
+                            {years.map((y) => (
+                                <option key={y} value={y}>
+                                    {y}
+                                </option>
+                            ))}
+                        </select>
+                    )}
+
+                    <select
+                        id="analytics_establishment_select"
+                        aria-label="Analytics Establishment"
+                        value={selectedEstablishment}
+                        onChange={(e) => {
+                            const nextEst = e.target.value;
+                            setSelectedEstablishment(nextEst);
+                            if (
+                                nextEst.toLowerCase().replace(/\s+/g, '_') !==
+                                'public_market'
+                            ) {
+                                setSelectedSection('all');
+                            }
+                        }}
+                        className="h-8 text-xs font-medium px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[160px] truncate cursor-pointer"
+                    >
+                        <option value="all">All Buildings</option>
+                        {referenceData.establishments.map((est) => (
+                            <option key={est} value={est}>
+                                {formatEstablishmentLabel(est)}
+                            </option>
+                        ))}
+                    </select>
+
+                    {selectedEstablishment
+                        .toLowerCase()
+                        .replace(/\s+/g, '_') === 'public_market' && (
+                        <select
+                            id="analytics_section_select"
+                            aria-label="Analytics Section"
+                            value={selectedSection}
+                            onChange={(e) => setSelectedSection(e.target.value)}
+                            className="h-8 text-xs font-medium px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[160px] truncate cursor-pointer"
+                        >
+                            <option value="all">All Sections</option>
+                            {referenceData.sections.map((s) => (
+                                <option
+                                    key={s.section_id}
+                                    value={s.section_name}
+                                >
+                                    {s.section_name}
+                                </option>
+                            ))}
+                        </select>
+                    )}
+                </div>
+
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleResetFilters}
+                    className="h-8 px-2.5 text-xs font-semibold gap-1 cursor-pointer"
+                >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Reset</span>
+                </Button>
+            </div>
+
+            {/* ─── 2. 4 COMPACT METRIC CARDS (MATCHING DASHBOARD METRICS.TSX) ─ */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
+                {/* Card 1: Money Collected */}
+                <div className="relative bg-emerald-100/70 dark:bg-emerald-950/40 border border-emerald-300/60 dark:border-emerald-800/50 rounded-xl p-2.5 sm:p-3 shadow-xs overflow-hidden group">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-emerald-600" />
+                    <PesoSign className="absolute top-4 -right-2 w-12 sm:w-14 h-12 sm:h-14 text-emerald-500 opacity-10 pointer-events-none" />
+
+                    <div className="relative z-10 flex items-start space-x-2 sm:space-x-2.5">
+                        <PesoSign className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                            <p className="text-[10px] sm:text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 uppercase tracking-wide truncate">
+                                Money Collected
+                            </p>
+                            <p className="text-base sm:text-xl font-bold text-emerald-950 dark:text-emerald-100 mt-0.5 truncate">
+                                {formatPHP(financialMetrics.total_collected)}
+                            </p>
+                            <p className="text-[10px] sm:text-[11px] text-emerald-800/80 dark:text-emerald-400 mt-0.5 truncate">
+                                {financialMetrics.completed_transactions_count}{' '}
+                                Official Receipts
+                            </p>
+                        </div>
                     </div>
                 </div>
 
-                {/* Card 4: Market Stall Occupancy */}
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs relative overflow-hidden transition-all">
-                    <div className="space-y-1">
-                        <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                            Stall Occupancy Rate
-                        </span>
-                        <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                            {formatPercent(occupancyMetrics.occupancy_rate)}
-                        </h3>
+                {/* Card 2: Expected Rent */}
+                <div className="relative bg-blue-100/80 dark:bg-blue-950/40 border border-blue-300/60 dark:border-blue-800/50 rounded-xl p-2.5 sm:p-3 shadow-xs overflow-hidden group">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-blue-600" />
+                    <FileCheck className="absolute top-4 -right-2 w-12 sm:w-14 h-12 sm:h-14 text-blue-500 opacity-10 pointer-events-none" />
+
+                    <div className="relative z-10 flex items-start space-x-2 sm:space-x-2.5">
+                        <FileCheck className="w-5 h-5 sm:w-6 sm:h-6 text-blue-700 dark:text-blue-400 shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                            <p className="text-[10px] sm:text-[11px] font-semibold text-blue-800 dark:text-blue-300 uppercase tracking-wide truncate">
+                                Expected Rent
+                            </p>
+                            <p className="text-base sm:text-xl font-bold text-blue-950 dark:text-blue-100 mt-0.5 truncate">
+                                {formatPHP(financialMetrics.total_billed)}
+                            </p>
+                            <p className="text-[10px] sm:text-[11px] text-blue-800/80 dark:text-blue-400 mt-0.5 truncate">
+                                {formatPercent(
+                                    financialMetrics.collection_rate,
+                                )}{' '}
+                                paid •{' '}
+                                {formatPHP(financialMetrics.total_outstanding)}{' '}
+                                unpaid
+                            </p>
+                        </div>
                     </div>
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 font-medium">
-                        <span>
-                            <strong className="text-slate-900 dark:text-slate-100 font-semibold">
-                                {occupancyMetrics.occupied_stalls}
-                            </strong>{' '}
-                            / {occupancyMetrics.total_stalls} Stalls Occupied
-                        </span>
-                        <span className="text-slate-600 dark:text-slate-300 font-medium">
-                            {occupancyMetrics.vacant_stalls} Vacant
-                        </span>
+                </div>
+
+                {/* Card 3: Overdue Rent */}
+                <div className="relative bg-rose-100/70 dark:bg-rose-950/40 border border-rose-300/60 dark:border-rose-800/50 rounded-xl p-2.5 sm:p-3 shadow-xs overflow-hidden group">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-rose-600" />
+                    <AlertTriangle className="absolute top-4 -right-2 w-12 sm:w-14 h-12 sm:h-14 text-rose-500 opacity-10 pointer-events-none" />
+
+                    <div className="relative z-10 flex items-start space-x-2 sm:space-x-2.5">
+                        <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-rose-700 dark:text-rose-400 shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                            <p className="text-[10px] sm:text-[11px] font-semibold text-rose-800 dark:text-rose-300 uppercase tracking-wide truncate">
+                                Overdue Rent
+                            </p>
+                            <p className="text-base sm:text-xl font-bold text-rose-950 dark:text-rose-100 mt-0.5 truncate">
+                                {formatPHP(financialMetrics.total_overdue)}
+                            </p>
+                            <p className="text-[10px] sm:text-[11px] text-rose-800/80 dark:text-rose-400 mt-0.5 truncate">
+                                {financialMetrics.overdue_accounts_count}{' '}
+                                vendors behind
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Card 4: Occupied Stalls */}
+                <div className="relative bg-indigo-100/70 dark:bg-indigo-950/40 border border-indigo-300/60 dark:border-indigo-800/50 rounded-xl p-2.5 sm:p-3 shadow-xs overflow-hidden group">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-indigo-600" />
+                    <Building className="absolute top-4 -right-2 w-12 sm:w-14 h-12 sm:h-14 text-indigo-500 opacity-10 pointer-events-none" />
+
+                    <div className="relative z-10 flex items-start space-x-2 sm:space-x-2.5">
+                        <Building className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-700 dark:text-indigo-400 shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                            <p className="text-[10px] sm:text-[11px] font-semibold text-indigo-800 dark:text-indigo-300 uppercase tracking-wide truncate">
+                                Occupied Stalls
+                            </p>
+                            <p className="text-base sm:text-xl font-bold text-indigo-950 dark:text-indigo-100 mt-0.5 truncate">
+                                {occupancyMetrics.occupied_stalls} /{' '}
+                                {occupancyMetrics.total_stalls} (
+                                {formatPercent(occupancyMetrics.occupancy_rate)}
+                                )
+                            </p>
+                            <p className="text-[10px] sm:text-[11px] text-indigo-800/80 dark:text-indigo-400 mt-0.5 truncate">
+                                {occupancyMetrics.vacant_stalls} empty stalls
+                                available
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            {/* ─── 2. OFFICIAL RECEIPT (AF #51) AUDIT CONTINUITY RIBBON ──────── */}
-            {financialMetrics.or_audit_summary && (
-                <div className="rounded-xl border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-4 py-3 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 rounded-lg shrink-0">
-                            <ShieldCheck className="w-5 h-5" />
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wide">
-                                    Accountable Form No. 51 Audit Status
-                                </span>
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                                    COA Compliant
-                                </span>
-                            </div>
-                            <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
-                                OR Sequence:{' '}
-                                <strong className="font-mono text-slate-900 dark:text-slate-100 font-bold">
-                                    {financialMetrics.or_audit_summary
-                                        .earliest_or || 'None'}
-                                </strong>{' '}
-                                to{' '}
-                                <strong className="font-mono text-slate-900 dark:text-slate-100 font-bold">
-                                    {financialMetrics.or_audit_summary
-                                        .latest_or || 'None'}
-                                </strong>{' '}
-                                • Total Valid Issued:{' '}
-                                <strong className="text-slate-900 dark:text-slate-100 font-bold">
-                                    {
-                                        financialMetrics.or_audit_summary
-                                            .total_or_issued
-                                    }{' '}
-                                    Receipts
-                                </strong>
-                                {financialMetrics.or_audit_summary
-                                    .voided_count > 0 && (
-                                    <span className="ml-2 text-rose-700 dark:text-rose-400 font-bold">
-                                        (
-                                        {
-                                            financialMetrics.or_audit_summary
-                                                .voided_count
-                                        }{' '}
-                                        Voided)
-                                    </span>
-                                )}
-                            </p>
-                        </div>
-                    </div>
-                    {onSelectReport && (
-                        <button
-                            onClick={() => onSelectReport('rcd')}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 border border-blue-300 dark:border-blue-800 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors cursor-pointer shrink-0"
-                        >
-                            <FileCheck className="w-3.5 h-3.5" />
-                            <span>Generate Official RCD (A.F. #51)</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                    )}
-                </div>
-            )}
-
-            {/* ─── 3. AGING OF RECEIVABLES (COA ARREARS SCHEDULE) ───────────── */}
-            {agingOfReceivables && (
-                <div className="rounded-xl border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                        <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                                    <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                                    Aging of Accounts Receivable (Arrears
-                                    Schedule)
-                                </h4>
-                                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
-                                    COA Audit Standard
-                                </span>
-                            </div>
-                            <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
-                                Stratification of unpaid vendor rental dues by
-                                days past statutory due date
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs flex-wrap">
-                            <span className="text-slate-600 dark:text-slate-400 font-medium">
-                                Total Arrears:
-                            </span>
-                            <span className="text-sm font-bold text-rose-700 dark:text-rose-400">
-                                {formatPHP(agingOfReceivables.total_arrears)}
-                            </span>
-                            {agingOfReceivables.critical_default_count > 0 && (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-300 dark:border-rose-700">
-                                    {agingOfReceivables.critical_default_count}{' '}
-                                    in Critical Default (&gt;90d)
-                                </span>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-                        {agingOfReceivables.buckets.map((b) => {
-                            const badgeColor =
-                                b.code === 'over_90'
-                                    ? 'border-rose-300 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 text-rose-950 dark:text-rose-200'
-                                    : b.code === 'days_61_90'
-                                      ? 'border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/40 text-amber-950 dark:text-amber-200'
-                                      : b.code === 'days_31_60'
-                                        ? 'border-yellow-300 dark:border-yellow-800 bg-yellow-50/80 dark:bg-yellow-950/40 text-yellow-950 dark:text-yellow-200'
-                                        : 'border-blue-300 dark:border-blue-800 bg-blue-50/80 dark:bg-blue-950/40 text-blue-950 dark:text-blue-200';
-
-                            const progressBg =
-                                b.code === 'over_90'
-                                    ? 'bg-rose-600'
-                                    : b.code === 'days_61_90'
-                                      ? 'bg-amber-600'
-                                      : b.code === 'days_31_60'
-                                        ? 'bg-yellow-500'
-                                        : 'bg-blue-600';
-
-                            return (
-                                <div
-                                    key={b.code}
-                                    className={`rounded-lg border p-3.5 space-y-2 transition-all ${badgeColor}`}
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <span className="font-bold text-xs uppercase tracking-wide">
-                                            {b.label}
-                                        </span>
-                                        <span className="text-[11px] font-semibold opacity-90">
-                                            {b.sublabel}
-                                        </span>
-                                    </div>
-                                    <div className="text-lg font-black tracking-tight">
-                                        {formatPHP(b.amount)}
-                                    </div>
-                                    {/* Progress Bar */}
-                                    <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                                        <div
-                                            className={`h-full rounded-full ${progressBg}`}
-                                            style={{
-                                                width: `${Math.min(100, b.percent_of_total)}%`,
-                                            }}
-                                        />
-                                    </div>
-                                    <div className="flex items-center justify-between text-[11px] opacity-90 pt-0.5 font-medium">
-                                        <span>{b.accounts_count} accounts</span>
-                                        <span className="font-bold">
-                                            {b.percent_of_total}% of total
-                                        </span>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            )}
-
-            {/* ─── 4. CHARTS ROW: REVENUE TREND & OCCUPANCY BREAKDOWN ───────── */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {/* Monthly Collection Trend (2 Cols) */}
-                <div className="lg:col-span-2 rounded-xl border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4">
-                        <div>
-                            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                                <TrendingUp className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                                Monthly Collections vs. Billing Obligations
+            {/* ─── 3. CHARTS ROW: MONTHLY COLLECTED & STALL STATUS ─────────── */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 sm:gap-3">
+                {/* Left: Monthly Collected vs Expected */}
+                <div className="lg:col-span-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <TrendingUp className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                                Monthly Collected vs. Expected Rent (
+                                {selectedYear})
                             </h4>
-                            <p className="text-xs text-slate-700 dark:text-slate-300 font-medium mt-0.5">
-                                Verified monthly revenue receipts compared with
-                                generated rental billing
-                            </p>
                         </div>
-                        <div className="flex items-center gap-3 text-xs">
-                            <div className="flex items-center gap-1.5">
-                                <span className="w-3 h-3 rounded-xs bg-blue-600"></span>
-                                <span className="text-slate-800 dark:text-slate-200 font-bold">
-                                    Collected
-                                </span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                                <span className="w-3 h-3 rounded-xs bg-slate-300 dark:bg-slate-600"></span>
-                                <span className="text-slate-700 dark:text-slate-300 font-medium">
-                                    Billed
-                                </span>
-                            </div>
+                        <div className="flex items-center gap-3 text-[11px] shrink-0">
+                            <span className="flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
+                                <span className="w-2.5 h-2.5 rounded-xs bg-blue-600" />
+                                Collected
+                            </span>
+                            <span className="flex items-center gap-1 font-medium text-slate-500 dark:text-slate-400">
+                                <span className="w-2.5 h-2.5 rounded-xs bg-slate-300 dark:bg-slate-600" />
+                                Expected
+                            </span>
                         </div>
                     </div>
 
-                    <div
-                        className="h-64 sm:h-72 w-full"
-                        role="img"
-                        aria-label="Monthly Billing versus Collections comparison bar chart"
-                    >
-                        <div className="sr-only">
-                            <table>
-                                <caption>
-                                    Monthly Billing versus Collections
-                                    Comparison
-                                </caption>
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Month</th>
-                                        <th scope="col">Amount Billed</th>
-                                        <th scope="col">Amount Collected</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {monthlyTrend.map((m) => (
-                                        <tr key={m.label}>
-                                            <td>{m.label}</td>
-                                            <td>{formatPHP(m.billed)}</td>
-                                            <td>{formatPHP(m.collected)}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                    <div className="h-56 sm:h-60 w-full">
                         {isChartsReady ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart
                                     data={monthlyTrend}
                                     margin={{
-                                        top: 10,
-                                        right: 10,
+                                        top: 5,
+                                        right: 5,
                                         left: -10,
                                         bottom: 0,
                                     }}
@@ -455,14 +855,15 @@ export default function AnalyticsView({
                                         strokeDasharray="3 3"
                                         vertical={false}
                                         stroke="#cbd5e1"
+                                        opacity={0.5}
                                     />
                                     <XAxis
                                         dataKey="label"
                                         axisLine={false}
                                         tickLine={false}
                                         tick={{
-                                            fontSize: 12,
-                                            fill: '#334155',
+                                            fontSize: 11,
+                                            fill: '#475569',
                                             fontWeight: 600,
                                         }}
                                     />
@@ -471,7 +872,7 @@ export default function AnalyticsView({
                                         tickLine={false}
                                         tick={{
                                             fontSize: 11,
-                                            fill: '#334155',
+                                            fill: '#475569',
                                             fontWeight: 600,
                                         }}
                                         tickFormatter={(v) =>
@@ -482,8 +883,8 @@ export default function AnalyticsView({
                                         formatter={(v: any, name: any) => [
                                             formatPHP(v),
                                             name === 'collected'
-                                                ? 'Collected Revenue'
-                                                : 'Amount Billed',
+                                                ? 'Collected'
+                                                : 'Expected Rent',
                                         ]}
                                         contentStyle={{
                                             backgroundColor: '#0f172a',
@@ -498,57 +899,37 @@ export default function AnalyticsView({
                                         dataKey="billed"
                                         fill="#cbd5e1"
                                         radius={[4, 4, 0, 0]}
-                                        maxBarSize={32}
+                                        maxBarSize={28}
                                     />
                                     <Bar
                                         dataKey="collected"
                                         fill="#1d4ed8"
                                         radius={[4, 4, 0, 0]}
-                                        maxBarSize={32}
+                                        maxBarSize={28}
                                     />
                                 </BarChart>
                             </ResponsiveContainer>
                         ) : (
-                            <div className="w-full h-full rounded-lg bg-slate-100 dark:bg-slate-800/40 animate-pulse flex items-center justify-center">
-                                <span className="text-xs text-slate-500 font-medium">
-                                    Loading chart analytics...
-                                </span>
-                            </div>
+                            <div className="w-full h-full rounded-lg bg-slate-100 dark:bg-slate-800/40 animate-pulse" />
                         )}
                     </div>
                 </div>
 
-                {/* Stall Occupancy Gauge / Donut (1 Col) */}
-                <div className="rounded-xl border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs flex flex-col justify-between">
-                    <div>
-                        <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                            Market Stall Capacity
-                        </h4>
-                        <p className="text-xs text-slate-700 dark:text-slate-300 font-medium mt-0.5">
-                            Status distribution across all usable market spaces
-                        </p>
+                {/* Right: Stall Status Donut */}
+                <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <Building className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                                Stall Status
+                            </h4>
+                        </div>
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                            {occupancyMetrics.total_stalls} Total
+                        </span>
                     </div>
 
-                    <div
-                        className="h-48 w-full my-auto relative flex items-center justify-center"
-                        role="img"
-                        aria-label={`Market Stall Capacity distribution chart: ${formatPercent(occupancyMetrics.occupancy_rate)} occupancy rate`}
-                    >
-                        <div className="sr-only">
-                            <p>
-                                Market Stall Capacity: Current occupancy rate is{' '}
-                                {formatPercent(occupancyMetrics.occupancy_rate)}
-                                .
-                            </p>
-                            <ul>
-                                {occupancyPieData.map((item) => (
-                                    <li key={item.name}>
-                                        {item.name}: {item.value} stalls
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+                    <div className="h-40 w-full my-auto relative flex items-center justify-center">
                         {isChartsReady ? (
                             <>
                                 <ResponsiveContainer width="100%" height="100%">
@@ -557,8 +938,8 @@ export default function AnalyticsView({
                                             data={occupancyPieData}
                                             cx="50%"
                                             cy="50%"
-                                            innerRadius={55}
-                                            outerRadius={75}
+                                            innerRadius={46}
+                                            outerRadius={64}
                                             paddingAngle={3}
                                             dataKey="value"
                                         >
@@ -588,246 +969,229 @@ export default function AnalyticsView({
                                     </PieChart>
                                 </ResponsiveContainer>
                                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                                    <span className="text-3xl font-black text-slate-900 dark:text-slate-50">
+                                    <span className="text-xl font-black text-slate-900 dark:text-slate-50">
                                         {formatPercent(
                                             occupancyMetrics.occupancy_rate,
                                         )}
                                     </span>
-                                    <span className="text-[10px] uppercase tracking-wider text-slate-700 dark:text-slate-300 font-bold">
-                                        Occupancy
+                                    <span className="text-[10px] uppercase text-slate-500 dark:text-slate-400 font-bold">
+                                        Occupied
                                     </span>
                                 </div>
                             </>
                         ) : (
-                            <div className="w-32 h-32 rounded-full border-4 border-slate-300 dark:border-slate-700 border-t-blue-600 animate-pulse flex items-center justify-center">
-                                <span className="text-xs font-bold text-slate-600">
-                                    {formatPercent(
-                                        occupancyMetrics.occupancy_rate,
-                                    )}
-                                </span>
-                            </div>
+                            <div className="w-28 h-28 rounded-full border-4 border-slate-200 animate-pulse" />
                         )}
                     </div>
 
-                    {/* Legend stats */}
-                    <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                    <div className="grid grid-cols-2 gap-1.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-[11px]">
                         {occupancyPieData.map((item) => (
                             <div
                                 key={item.name}
-                                className="flex items-center gap-1.5"
+                                className="flex items-center justify-between px-2 py-1 rounded bg-slate-50 dark:bg-slate-800/50 truncate"
                             >
-                                <span
-                                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                                    style={{ backgroundColor: item.color }}
-                                />
-                                <span className="text-slate-700 dark:text-slate-300 truncate font-medium">
-                                    {item.name}:{' '}
-                                    <strong className="text-slate-900 dark:text-slate-100 font-bold">
-                                        {item.value}
-                                    </strong>
+                                <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate">
+                                    <span
+                                        className="w-2 h-2 rounded-full shrink-0"
+                                        style={{ backgroundColor: item.color }}
+                                    />
+                                    {item.name}
                                 </span>
+                                <strong className="text-slate-900 dark:text-slate-100 font-bold ml-1">
+                                    {item.value}
+                                </strong>
                             </div>
                         ))}
                     </div>
                 </div>
             </div>
 
-            {/* ─── 5. MUNICIPAL ESTABLISHMENTS PERFORMANCE & CAPACITY ─────── */}
-            {revenueByEstablishment.length > 0 && (
-                <div className="rounded-xl border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-[#161B26] p-4 sm:p-5 shadow-2xs dark:shadow-xl transition-colors duration-300">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
-                        <div>
-                            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                                <Building2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                                Municipal Establishments Performance & Occupancy
+            {/* ─── 4. OVERDUE BY DAYS LATE (COMPACT 4-BOX STRIP) ────────────── */}
+            {agingOfReceivables && (
+                <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-2xs space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                                Overdue Rent by Days Late
                             </h4>
-                            <p className="text-xs text-slate-700 dark:text-slate-300 font-medium mt-0.5">
-                                Revenue generation, capacity allocation, and
-                                occupancy metrics across all MEEDO commercial
-                                centers
-                            </p>
+                            <span className="hidden sm:inline text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                (Click a box to filter unpaid vendors below)
+                            </span>
                         </div>
+                        <span className="text-xs font-bold text-rose-700 dark:text-rose-400 whitespace-nowrap">
+                            Total: {formatPHP(agingOfReceivables.total_arrears)}
+                        </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                        {revenueByEstablishment.map((est) => (
-                            <div
-                                key={est.establishment_id}
-                                className="rounded-lg border border-slate-300 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-900/60 p-3.5 space-y-2.5 transition-colors duration-200"
-                            >
-                                <div className="flex items-center justify-between">
-                                    <span className="font-bold text-xs text-slate-900 dark:text-slate-100 truncate">
-                                        {est.name}
-                                    </span>
-                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                                        {formatPercent(est.occupancy_rate)}
-                                    </span>
-                                </div>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
+                        {agingOfReceivables.buckets.map((b) => {
+                            const isSelected = selectedAgingBucket === b.code;
+                            const style =
+                                b.code === 'over_90'
+                                    ? 'border-rose-200 dark:border-rose-800/70 bg-rose-50/70 dark:bg-rose-950/30 text-rose-950 dark:text-rose-200'
+                                    : b.code === 'days_61_90'
+                                      ? 'border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 text-amber-950 dark:text-amber-200'
+                                      : b.code === 'days_31_60'
+                                        ? 'border-yellow-200 dark:border-yellow-800/70 bg-yellow-50/70 dark:bg-yellow-950/30 text-yellow-950 dark:text-yellow-200'
+                                        : 'border-blue-200 dark:border-blue-800/70 bg-blue-50/70 dark:bg-blue-950/30 text-blue-950 dark:text-blue-200';
 
-                                {/* Capacity Bar */}
-                                <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                                    <div
-                                        className="bg-blue-600 dark:bg-blue-500 h-full rounded-full transition-all duration-500"
-                                        style={{
-                                            width: `${Math.min(100, est.occupancy_rate)}%`,
-                                        }}
-                                    />
-                                </div>
-
-                                <div className="space-y-1 text-[11px]">
-                                    <div className="flex items-center justify-between text-slate-700 dark:text-slate-300 font-medium">
-                                        <span>Stall Capacity:</span>
-                                        <span className="font-bold text-slate-900 dark:text-slate-100">
-                                            {est.occupied_stalls} /{' '}
-                                            {est.total_stalls} occupied
+                            return (
+                                <button
+                                    key={b.code}
+                                    type="button"
+                                    onClick={() =>
+                                        setSelectedAgingBucket(
+                                            isSelected ? null : b.code,
+                                        )
+                                    }
+                                    className={`text-left rounded-lg border p-2.5 sm:p-3 transition-all cursor-pointer ${style} ${
+                                        isSelected
+                                            ? 'ring-2 ring-blue-600 dark:ring-blue-400'
+                                            : 'hover:opacity-90'
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-between gap-1">
+                                        <span className="text-[11px] font-bold uppercase tracking-wide truncate">
+                                            {shortBucketLabels[b.code] ||
+                                                b.label}
+                                        </span>
+                                        <span className="text-[10px] font-semibold opacity-80 whitespace-nowrap">
+                                            {b.accounts_count} vendors
                                         </span>
                                     </div>
-                                    <div className="flex items-center justify-between text-slate-700 dark:text-slate-300 font-medium">
-                                        <span>Vacant Stalls:</span>
-                                        <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                                            {est.vacant_stalls} available
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-medium">
-                                        <span>Collected Revenue:</span>
-                                        <span className="font-black text-slate-900 dark:text-slate-100">
-                                            {formatPHP(est.revenue)}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
+                                    <p className="text-sm sm:text-base font-bold mt-1 truncate">
+                                        {formatPHP(b.amount)}
+                                    </p>
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
             )}
 
-            {/* ─── 6. BOTTOM OPERATIONAL TABLES: DELINQUENCY & RECENT RECEIPTS */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {/* Left: Top Delinquent Accounts */}
-                <div className="rounded-xl border border-amber-300 dark:border-amber-800/80 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
-                    <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-2">
-                            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
-                                Priority Delinquency Watchlist
+            {/* ─── 5. UNPAID VENDORS & RECENT PAYMENTS TABLES ──────────────── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3">
+                {/* Left: Vendors with Unpaid Rent */}
+                <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                                Vendors with Unpaid Rent
                             </h4>
+                            {selectedAgingBucket && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedAgingBucket(null)}
+                                    className="px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 text-[10px] font-bold whitespace-nowrap cursor-pointer"
+                                >
+                                    {shortBucketLabels[selectedAgingBucket]} ×
+                                </button>
+                            )}
                         </div>
-                        {onSelectReport && (
-                            <button
-                                onClick={() =>
-                                    onSelectReport('vendor_delinquency')
-                                }
-                                className="text-xs text-amber-800 dark:text-amber-300 font-bold hover:underline cursor-pointer"
-                            >
-                                Full Report
-                            </button>
-                        )}
                     </div>
 
-                    {delinquentAccounts.length === 0 ? (
-                        <div className="p-6 text-center text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
-                            <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-1.5 opacity-90" />
-                            No delinquent or overdue accounts detected.
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs">
-                                <thead>
-                                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px]">
-                                        <th scope="col" className="pb-2">
-                                            Vendor / Stall
-                                        </th>
-                                        <th scope="col" className="pb-2">
-                                            Overdue
-                                        </th>
-                                        <th
-                                            scope="col"
-                                            className="pb-2 text-right"
-                                        >
-                                            Balance Due
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                                    {delinquentAccounts
-                                        .slice(0, 5)
-                                        .map((acc, i) => (
-                                            <tr
-                                                key={i}
-                                                className="hover:bg-amber-50/60 dark:hover:bg-amber-950/20"
-                                            >
-                                                <td className="py-2.5 font-semibold text-slate-900 dark:text-slate-100">
-                                                    <div>{acc.vendor_name}</div>
-                                                    <div className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">
-                                                        Stall {acc.stall_number}{' '}
-                                                        ({acc.section_name})
-                                                    </div>
-                                                </td>
-                                                <td className="py-2.5 text-amber-900 dark:text-amber-300 font-semibold">
-                                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-[11px] font-bold border border-amber-300 dark:border-amber-800">
-                                                        {acc.days_overdue} days
-                                                        (
-                                                        {
-                                                            acc.overdue_bills_count
-                                                        }{' '}
-                                                        bills)
-                                                    </span>
-                                                </td>
-                                                <td className="py-2.5 text-right font-black text-rose-700 dark:text-rose-400">
-                                                    {formatPHP(
-                                                        acc.total_overdue_amount,
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
+                    {(() => {
+                        const filteredDelinquent = selectedAgingBucket
+                            ? delinquentAccounts.filter((acc) => {
+                                  const bucket =
+                                      acc.aging_bucket ||
+                                      (acc.days_overdue <= 30
+                                          ? 'days_1_30'
+                                          : acc.days_overdue <= 60
+                                            ? 'days_31_60'
+                                            : acc.days_overdue <= 90
+                                              ? 'days_61_90'
+                                              : 'over_90');
+                                  return bucket === selectedAgingBucket;
+                              })
+                            : delinquentAccounts;
+
+                        if (filteredDelinquent.length === 0) {
+                            return (
+                                <div className="p-5 text-center text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
+                                    <CheckCircle2 className="w-6 h-6 text-emerald-600 mx-auto mb-1" />
+                                    No overdue vendors found.
+                                </div>
+                            );
+                        }
+
+                        return (
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-xs">
+                                    <thead>
+                                        <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+                                            <th className="pb-2">Vendor</th>
+                                            <th className="pb-2">Days Late</th>
+                                            <th className="pb-2 text-right">
+                                                Amount Unpaid
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                                        {filteredDelinquent
+                                            .slice(0, 5)
+                                            .map((acc, i) => (
+                                                <tr
+                                                    key={acc.rental_id || i}
+                                                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                                                >
+                                                    <td className="py-2 pr-2">
+                                                        <div className="font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[160px]">
+                                                            {acc.vendor_name}
+                                                        </div>
+                                                        <div className="text-[11px] text-slate-500 truncate max-w-[160px]">
+                                                            Stall{' '}
+                                                            {acc.stall_number} •{' '}
+                                                            {acc.section_name}
+                                                        </div>
+                                                    </td>
+                                                    <td className="py-2 whitespace-nowrap">
+                                                        <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 text-[11px] font-semibold">
+                                                            {acc.days_overdue}d
+                                                            ({acc.overdue_bills_count})
+                                                        </span>
+                                                    </td>
+                                                    <td className="py-2 text-right font-bold text-rose-700 dark:text-rose-400 whitespace-nowrap">
+                                                        {formatPHP(
+                                                            acc.total_overdue_amount,
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        );
+                    })()}
                 </div>
 
-                {/* Right: Recent Official Collections (OR) */}
-                <div className="rounded-xl border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
-                    <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-2">
-                            <Receipt className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
-                                Recent Official Receipts Issued
+                {/* Right: Recent Payments (OR) */}
+                <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <Receipt className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                                Latest Payments (Official Receipts)
                             </h4>
                         </div>
-                        {onSelectReport && (
-                            <button
-                                onClick={() =>
-                                    onSelectReport('daily_collection')
-                                }
-                                className="text-xs text-blue-800 dark:text-blue-300 font-bold hover:underline cursor-pointer"
-                            >
-                                View DCR
-                            </button>
-                        )}
                     </div>
 
                     {recentCollections.length === 0 ? (
-                        <div className="p-6 text-center text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
-                            <Clock className="w-8 h-8 text-slate-400 mx-auto mb-1.5 opacity-60" />
-                            No payment transactions recorded yet.
+                        <div className="p-5 text-center text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
+                            <Clock className="w-6 h-6 text-slate-400 mx-auto mb-1" />
+                            No payments recorded in this period.
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-xs">
                                 <thead>
-                                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px]">
-                                        <th scope="col" className="pb-2">
-                                            OR / Date
-                                        </th>
-                                        <th scope="col" className="pb-2">
-                                            Vendor / Stall
-                                        </th>
-                                        <th
-                                            scope="col"
-                                            className="pb-2 text-right"
-                                        >
-                                            Amount
+                                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+                                        <th className="pb-2">OR #</th>
+                                        <th className="pb-2">Vendor</th>
+                                        <th className="pb-2 text-right">
+                                            Paid
                                         </th>
                                     </tr>
                                 </thead>
@@ -839,24 +1203,144 @@ export default function AnalyticsView({
                                                 key={pay.payment_id}
                                                 className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
                                             >
-                                                <td className="py-2.5 font-mono text-[11px] font-bold text-blue-700 dark:text-blue-400">
-                                                    <div>{pay.or_number}</div>
-                                                    <div className="text-[10px] text-slate-600 dark:text-slate-400 font-sans font-medium">
+                                                <td className="py-2 pr-2 whitespace-nowrap">
+                                                    <div className="font-mono font-bold text-blue-700 dark:text-blue-400">
+                                                        {pay.or_number}
+                                                    </div>
+                                                    <div className="text-[10px] text-slate-500">
                                                         {pay.payment_date}
                                                     </div>
                                                 </td>
-                                                <td className="py-2.5 font-semibold text-slate-900 dark:text-slate-100">
-                                                    <div>{pay.vendor_name}</div>
-                                                    <div className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">
+                                                <td className="py-2 pr-2">
+                                                    <div className="font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[160px]">
+                                                        {pay.vendor_name}
+                                                    </div>
+                                                    <div className="text-[11px] text-slate-500 truncate max-w-[160px]">
                                                         Stall {pay.stall_number}{' '}
                                                         • {pay.payment_method}
                                                     </div>
                                                 </td>
-                                                <td className="py-2.5 text-right font-black text-emerald-700 dark:text-emerald-400">
+                                                <td className="py-2 text-right font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                                                     {formatPHP(pay.amount)}
                                                 </td>
                                             </tr>
                                         ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* ─── 6. SECTIONS & COLLECTORS SUMMARY ────────────────────────── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3">
+                {/* Left: Market Sections */}
+                <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                                Collections by Market Section
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs">
+                            <thead>
+                                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+                                    <th className="pb-2">Section</th>
+                                    <th className="pb-2">Occupied</th>
+                                    <th className="pb-2 text-right">
+                                        Collected
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                                {revenueBySection.map((sec) => (
+                                    <tr
+                                        key={sec.section_id}
+                                        onClick={() =>
+                                            setSelectedSection(
+                                                selectedSection ===
+                                                    sec.section_name
+                                                    ? 'all'
+                                                    : sec.section_name,
+                                            )
+                                        }
+                                        className={`cursor-pointer ${
+                                            selectedSection === sec.section_name
+                                                ? 'bg-blue-50/70 dark:bg-blue-950/30'
+                                                : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
+                                        }`}
+                                    >
+                                        <td className="py-2 pr-2 font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[160px]">
+                                            {sec.section_name}
+                                        </td>
+                                        <td className="py-2 whitespace-nowrap text-slate-600 dark:text-slate-300">
+                                            {sec.occupied_stalls} /{' '}
+                                            {sec.total_stalls} (
+                                            {formatPercent(sec.occupancy_rate)})
+                                        </td>
+                                        <td className="py-2 text-right font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                                            {formatPHP(sec.revenue)}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {/* Right: Collectors (RCC) */}
+                <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <UserCheck className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                                Collections by Collector (RCC)
+                            </h4>
+                        </div>
+                    </div>
+
+                    {collectorPerformance.length === 0 ? (
+                        <div className="p-5 text-center text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
+                            No collector payments in this period.
+                        </div>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead>
+                                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+                                        <th className="pb-2">Collector</th>
+                                        <th className="pb-2">Receipts</th>
+                                        <th className="pb-2 text-right">
+                                            Collected
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                                    {collectorPerformance.map((col) => (
+                                        <tr
+                                            key={col.user_id}
+                                            className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                                        >
+                                            <td className="py-2 pr-2">
+                                                <div className="font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[160px]">
+                                                    {col.collector_name}
+                                                </div>
+                                                <div className="text-[11px] text-slate-500 truncate max-w-[160px]">
+                                                    {col.position}
+                                                </div>
+                                            </td>
+                                            <td className="py-2 whitespace-nowrap text-slate-700 dark:text-slate-300">
+                                                {col.transactions_count} ORs
+                                            </td>
+                                            <td className="py-2 text-right font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                                                {formatPHP(col.total_collected)}
+                                            </td>
+                                        </tr>
+                                    ))}
                                 </tbody>
                             </table>
                         </div>

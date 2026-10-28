@@ -70,9 +70,20 @@ export default function ReportsGeneratorView({
                 report_no: selectedReportNo,
             },
             {
+                only: ['generatedReport', 'filters'],
                 preserveState: true,
                 preserveScroll: true,
-                onFinish: () => setIsApplying(false),
+                replace: true,
+                onFinish: () => {
+                    setIsApplying(false);
+                    if (typeof window !== 'undefined') {
+                        window.history.replaceState(
+                            {},
+                            '',
+                            window.location.pathname,
+                        );
+                    }
+                },
             }
         );
     };

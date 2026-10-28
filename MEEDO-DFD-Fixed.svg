@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1350px" height="1360px" viewBox="0 0 1350 1360" content="&lt;mxfile host=&quot;app.diagrams.net&quot;&gt;&lt;diagram name=&quot;DFD Overall (Fixed)&quot; id=&quot;dfd-style-a&quot;&gt;&lt;mxGraphModel dx=&quot;1350&quot; dy=&quot;1360&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1350&quot; pageHeight=&quot;1360&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;2&quot; value=&quot;Supervisor&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#a8dadc;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;fontSize=13;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;95&quot; y=&quot;55&quot; width=&quot;110&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;3&quot; value=&quot;Vendor&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#a8dadc;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;fontSize=13;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;95&quot; y=&quot;270&quot; width=&quot;110&quot; height=&quot;85&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;4&quot; value=&quot;Collector&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#a8dadc;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;fontSize=13;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;95&quot; y=&quot;555&quot; width=&quot;110&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;5&quot; value=&quot;Head&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#a8dadc;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;fontSize=13;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;95&quot; y=&quot;1030&quot; width=&quot;110&quot; height=&quot;75&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;6&quot; value=&quot;1.0&quot; style=&quot;swimlane;startSize=22;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;600&quot; y=&quot;40&quot; width=&quot;120&quot; height=&quot;110&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;7&quot; value=&quot;Authenticate
+&amp;amp; Manage Users&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=1;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;6&quot;&gt;&lt;mxGeometry x=&quot;5&quot; y=&quot;30&quot; width=&quot;110&quot; height=&quot;75&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;8&quot; value=&quot;2.0&quot; style=&quot;swimlane;startSize=22;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;600&quot; y=&quot;210&quot; width=&quot;120&quot; height=&quot;105&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;9&quot; value=&quot;Manage Vendor
+Registration&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=1;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;8&quot;&gt;&lt;mxGeometry x=&quot;5&quot; y=&quot;30&quot; width=&quot;110&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;10&quot; value=&quot;3.0&quot; style=&quot;swimlane;startSize=22;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;600&quot; y=&quot;375&quot; width=&quot;120&quot; height=&quot;110&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;11&quot; value=&quot;Process Rental
+Application&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=1;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;10&quot;&gt;&lt;mxGeometry x=&quot;5&quot; y=&quot;30&quot; width=&quot;110&quot; height=&quot;75&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;12&quot; value=&quot;4.0&quot; style=&quot;swimlane;startSize=22;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;600&quot; y=&quot;545&quot; width=&quot;120&quot; height=&quot;110&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;13&quot; value=&quot;Manage Payment
+Collection&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=1;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;12&quot;&gt;&lt;mxGeometry x=&quot;5&quot; y=&quot;30&quot; width=&quot;110&quot; height=&quot;75&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;14&quot; value=&quot;5.0&quot; style=&quot;swimlane;startSize=22;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;600&quot; y=&quot;715&quot; width=&quot;120&quot; height=&quot;105&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;15&quot; value=&quot;Manage Stall
+Information&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=1;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;14&quot;&gt;&lt;mxGeometry x=&quot;5&quot; y=&quot;30&quot; width=&quot;110&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;16&quot; value=&quot;6.0&quot; style=&quot;swimlane;startSize=22;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;600&quot; y=&quot;870&quot; width=&quot;120&quot; height=&quot;105&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;17&quot; value=&quot;Manage
+Maintenance
+Requests&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=1;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;16&quot;&gt;&lt;mxGeometry x=&quot;5&quot; y=&quot;30&quot; width=&quot;110&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;18&quot; value=&quot;7.0&quot; style=&quot;swimlane;startSize=22;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;600&quot; y=&quot;1030&quot; width=&quot;120&quot; height=&quot;115&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;19&quot; value=&quot;Generate
+Reports and
+Analytics&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=1;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;18&quot;&gt;&lt;mxGeometry x=&quot;5&quot; y=&quot;30&quot; width=&quot;110&quot; height=&quot;80&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;20&quot; value=&quot;D1: User Accounts&quot; style=&quot;shape=partialRectangle;whiteSpace=wrap;html=1;right=0;fillColor=#cdeb8b;strokeColor=#36393d;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;960&quot; y=&quot;60&quot; width=&quot;165&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;21&quot; value=&quot;D2: Vendor Records&quot; style=&quot;shape=partialRectangle;whiteSpace=wrap;html=1;right=0;fillColor=#cdeb8b;strokeColor=#36393d;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;960&quot; y=&quot;225&quot; width=&quot;165&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;22&quot; value=&quot;D3: Rental Application Records&quot; style=&quot;shape=partialRectangle;whiteSpace=wrap;html=1;right=0;fillColor=#cdeb8b;strokeColor=#36393d;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;960&quot; y=&quot;390&quot; width=&quot;165&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;23&quot; value=&quot;D4: Stall Records&quot; style=&quot;shape=partialRectangle;whiteSpace=wrap;html=1;right=0;fillColor=#cdeb8b;strokeColor=#36393d;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;960&quot; y=&quot;560&quot; width=&quot;165&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;24&quot; value=&quot;D5: Payment Records&quot; style=&quot;shape=partialRectangle;whiteSpace=wrap;html=1;right=0;fillColor=#cdeb8b;strokeColor=#36393d;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;960&quot; y=&quot;725&quot; width=&quot;165&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;25&quot; value=&quot;D6: Maintenance Records&quot; style=&quot;shape=partialRectangle;whiteSpace=wrap;html=1;right=0;fillColor=#cdeb8b;strokeColor=#36393d;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;960&quot; y=&quot;885&quot; width=&quot;165&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;26&quot; value=&quot;D7: Activity &amp;amp; Audit Logs&quot; style=&quot;shape=partialRectangle;whiteSpace=wrap;html=1;right=0;fillColor=#cdeb8b;strokeColor=#36393d;fontStyle=1;fontSize=12;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;960&quot; y=&quot;1040&quot; width=&quot;165&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;27&quot; value=&quot;Login Credentials&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;2&quot; target=&quot;6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;28&quot; value=&quot;Authentication Result&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;6&quot; target=&quot;2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;29&quot; value=&quot;Vendor Verification Info&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;2&quot; target=&quot;8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;445&quot; y=&quot;96&quot;/&gt;&lt;mxPoint x=&quot;445&quot; y=&quot;228&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;30&quot; value=&quot;Verified Vendor Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;8&quot; target=&quot;2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;430&quot; y=&quot;244&quot;/&gt;&lt;mxPoint x=&quot;430&quot; y=&quot;112&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;31&quot; value=&quot;Application Review &amp;amp; Approval&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;2&quot; target=&quot;10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;180&quot; y=&quot;142&quot;/&gt;&lt;mxPoint x=&quot;415&quot; y=&quot;142&quot;/&gt;&lt;mxPoint x=&quot;415&quot; y=&quot;392&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;32&quot; value=&quot;Application &amp;amp; Lease Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;10&quot; target=&quot;2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;400&quot; y=&quot;408&quot;/&gt;&lt;mxPoint x=&quot;400&quot; y=&quot;158&quot;/&gt;&lt;mxPoint x=&quot;160&quot; y=&quot;158&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;33&quot; value=&quot;Stall &amp;amp; Map Configuration&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;2&quot; target=&quot;14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;65&quot; y=&quot;75&quot;/&gt;&lt;mxPoint x=&quot;65&quot; y=&quot;735&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;34&quot; value=&quot;Stall Map &amp;amp; Occupancy Data&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;14&quot; target=&quot;2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;50&quot; y=&quot;758&quot;/&gt;&lt;mxPoint x=&quot;50&quot; y=&quot;90&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;35&quot; value=&quot;Ticket Triage &amp;amp; Resolution&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;2&quot; target=&quot;16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;35&quot; y=&quot;102&quot;/&gt;&lt;mxPoint x=&quot;35&quot; y=&quot;912&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;36&quot; value=&quot;Maintenance Ticket Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;16&quot; target=&quot;2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;20&quot; y=&quot;932&quot;/&gt;&lt;mxPoint x=&quot;20&quot; y=&quot;115&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;37&quot; value=&quot;Report Criteria&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;2&quot; target=&quot;18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;115&quot; y=&quot;985&quot;/&gt;&lt;mxPoint x=&quot;600&quot; y=&quot;985&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;38&quot; value=&quot;Generated Reports&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;18&quot; target=&quot;2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;485&quot; y=&quot;1058&quot;/&gt;&lt;mxPoint x=&quot;485&quot; y=&quot;1005&quot;/&gt;&lt;mxPoint x=&quot;8&quot; y=&quot;1005&quot;/&gt;&lt;mxPoint x=&quot;8&quot; y=&quot;60&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;39&quot; value=&quot;Login Credentials&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;3&quot; target=&quot;6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;465&quot; y=&quot;276&quot;/&gt;&lt;mxPoint x=&quot;465&quot; y=&quot;94&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;40&quot; value=&quot;Authentication Result&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;6&quot; target=&quot;3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;480&quot; y=&quot;108&quot;/&gt;&lt;mxPoint x=&quot;480&quot; y=&quot;292&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;41&quot; value=&quot;Registration &amp;amp; LOI Information&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;3&quot; target=&quot;8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;500&quot; y=&quot;310&quot;/&gt;&lt;mxPoint x=&quot;500&quot; y=&quot;268&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;42&quot; value=&quot;Registration Confirmation &amp;amp; QR Pass&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;8&quot; target=&quot;3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;515&quot; y=&quot;290&quot;/&gt;&lt;mxPoint x=&quot;515&quot; y=&quot;328&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;43&quot; value=&quot;Rental Application Details&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;3&quot; target=&quot;10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;530&quot; y=&quot;346&quot;/&gt;&lt;mxPoint x=&quot;530&quot; y=&quot;424&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;44&quot; value=&quot;Application Status&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;10&quot; target=&quot;3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;190&quot; y=&quot;444&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;45&quot; value=&quot;Assigned Stall Information&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;10&quot; target=&quot;3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;170&quot; y=&quot;466&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;46&quot; value=&quot;Billing Statement &amp;amp; Payment Status&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;12&quot; target=&quot;3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;150&quot; y=&quot;560&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;47&quot; value=&quot;Interactive Stall Map View&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;14&quot; target=&quot;3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;130&quot; y=&quot;780&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;48&quot; value=&quot;Maintenance Ticket Request&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;3&quot; target=&quot;16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;108&quot; y=&quot;882&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;49&quot; value=&quot;Maintenance Resolution Status&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;16&quot; target=&quot;3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;95&quot; y=&quot;952&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;50&quot; value=&quot;Login Credentials&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;4&quot; target=&quot;6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;545&quot; y=&quot;565&quot;/&gt;&lt;mxPoint x=&quot;545&quot; y=&quot;122&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;51&quot; value=&quot;Authentication Result&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;6&quot; target=&quot;4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;560&quot; y=&quot;134&quot;/&gt;&lt;mxPoint x=&quot;560&quot; y=&quot;582&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;52&quot; value=&quot;QR Lookup, Payment &amp;amp; Void Details&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;4&quot; target=&quot;12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;53&quot; value=&quot;Official Receipt&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;12&quot; target=&quot;4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;54&quot; value=&quot;Updated Payment Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;12&quot; target=&quot;4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;160&quot; y=&quot;640&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;55&quot; value=&quot;Login &amp;amp; User Account Mgmt&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;5&quot; target=&quot;6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;575&quot; y=&quot;1036&quot;/&gt;&lt;mxPoint x=&quot;575&quot; y=&quot;144&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;56&quot; value=&quot;Authentication Result&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;6&quot; target=&quot;5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;588&quot; y=&quot;150&quot;/&gt;&lt;mxPoint x=&quot;588&quot; y=&quot;1052&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;57&quot; value=&quot;Dashboard &amp;amp; Audit Criteria&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;5&quot; target=&quot;18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;58&quot; value=&quot;Analytics &amp;amp; Report Criteria&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;5&quot; target=&quot;18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;59&quot; value=&quot;Generated Reports &amp;amp; Audit Trail&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;18&quot; target=&quot;5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;520&quot; y=&quot;1118&quot;/&gt;&lt;mxPoint x=&quot;520&quot; y=&quot;1140&quot;/&gt;&lt;mxPoint x=&quot;180&quot; y=&quot;1140&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;60&quot; value=&quot;Dashboard Information&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;18&quot; target=&quot;5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;615&quot; y=&quot;1168&quot;/&gt;&lt;mxPoint x=&quot;155&quot; y=&quot;1168&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;61&quot; value=&quot;Analytics Reports&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;18&quot; target=&quot;5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;635&quot; y=&quot;1196&quot;/&gt;&lt;mxPoint x=&quot;130&quot; y=&quot;1196&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;62&quot; value=&quot;Vendor and Stall Statistics&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;18&quot; target=&quot;5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;655&quot; y=&quot;1224&quot;/&gt;&lt;mxPoint x=&quot;105&quot; y=&quot;1224&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;63&quot; value=&quot;Verify / Save User Account&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;6&quot; target=&quot;20&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;64&quot; value=&quot;User Account Data&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;20&quot; target=&quot;6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;65&quot; value=&quot;Save / Update Vendor Record&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;8&quot; target=&quot;21&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;66&quot; value=&quot;Vendor Record Data&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;21&quot; target=&quot;8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;67&quot; value=&quot;Rental Application Record&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;10&quot; target=&quot;22&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;68&quot; value=&quot;Application &amp;amp; Lease Data&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;22&quot; target=&quot;10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;69&quot; value=&quot;Stall Assignment Record&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;10&quot; target=&quot;23&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;910&quot; y=&quot;458&quot;/&gt;&lt;mxPoint x=&quot;910&quot; y=&quot;570&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;70&quot; value=&quot;Payment &amp;amp; Allocation Record&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;12&quot; target=&quot;24&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;865&quot; y=&quot;585&quot;/&gt;&lt;mxPoint x=&quot;865&quot; y=&quot;738&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;71&quot; value=&quot;Billing &amp;amp; Payment Data&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;24&quot; target=&quot;12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;845&quot; y=&quot;760&quot;/&gt;&lt;mxPoint x=&quot;845&quot; y=&quot;615&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;72&quot; value=&quot;Stall Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;23&quot; target=&quot;14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;885&quot; y=&quot;588&quot;/&gt;&lt;mxPoint x=&quot;885&quot; y=&quot;745&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;73&quot; value=&quot;Updated Stall Record&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;14&quot; target=&quot;23&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;900&quot; y=&quot;778&quot;/&gt;&lt;mxPoint x=&quot;900&quot; y=&quot;604&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;74&quot; value=&quot;Save / Update Ticket Record&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;16&quot; target=&quot;25&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;75&quot; value=&quot;Maintenance Ticket Data&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;25&quot; target=&quot;16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;76&quot; value=&quot;Audit Log &amp;amp; Report Record&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;18&quot; target=&quot;26&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;77&quot; value=&quot;Audit Trail Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;26&quot; target=&quot;18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;78&quot; value=&quot;Vendor Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;21&quot; target=&quot;18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1165&quot; y=&quot;252&quot;/&gt;&lt;mxPoint x=&quot;1165&quot; y=&quot;1115&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;79&quot; value=&quot;Rental Application Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;22&quot; target=&quot;18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1185&quot; y=&quot;420&quot;/&gt;&lt;mxPoint x=&quot;1185&quot; y=&quot;1140&quot;/&gt;&lt;mxPoint x=&quot;710&quot; y=&quot;1140&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;80&quot; value=&quot;Stall Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;23&quot; target=&quot;18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1205&quot; y=&quot;588&quot;/&gt;&lt;mxPoint x=&quot;1205&quot; y=&quot;1165&quot;/&gt;&lt;mxPoint x=&quot;695&quot; y=&quot;1165&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;81&quot; value=&quot;Payment Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;24&quot; target=&quot;18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1225&quot; y=&quot;752&quot;/&gt;&lt;mxPoint x=&quot;1225&quot; y=&quot;1190&quot;/&gt;&lt;mxPoint x=&quot;680&quot; y=&quot;1190&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;82&quot; value=&quot;Maintenance Records&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=1;strokeColor=#457b9d;fontColor=#1D3557;fontStyle=1;strokeWidth=2;fontSize=11;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;25&quot; target=&quot;18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1245&quot; y=&quot;912&quot;/&gt;&lt;mxPoint x=&quot;1245&quot; y=&quot;1215&quot;/&gt;&lt;mxPoint x=&quot;670&quot; y=&quot;1215&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;" style="background-color: #ffffff;">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  
+      <g>
+        <rect x="95" y="55" width="110" height="70" fill="#a8dadc" stroke="#457b9d" stroke-width="2"/>
+        <text x="150" y="95" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1D3557" text-anchor="middle">Supervisor</text>
+      </g>
+    
+
+      <g>
+        <rect x="95" y="270" width="110" height="85" fill="#a8dadc" stroke="#457b9d" stroke-width="2"/>
+        <text x="150" y="317.5" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1D3557" text-anchor="middle">Vendor</text>
+      </g>
+    
+
+      <g>
+        <rect x="95" y="555" width="110" height="70" fill="#a8dadc" stroke="#457b9d" stroke-width="2"/>
+        <text x="150" y="595" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1D3557" text-anchor="middle">Collector</text>
+      </g>
+    
+
+      <g>
+        <rect x="95" y="1030" width="110" height="75" fill="#a8dadc" stroke="#457b9d" stroke-width="2"/>
+        <text x="150" y="1072.5" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1D3557" text-anchor="middle">Head</text>
+      </g>
+    
+
+      <g>
+        <rect x="600" y="40" width="120" height="110" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <line x1="600" y1="62" x2="720" y2="62" stroke="#000000" stroke-width="2"/>
+        <text x="660" y="56" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">1.0</text>
+        <text x="660" y="102" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle"><tspan x="660" dy="0">Authenticate</tspan><tspan x="660" dy="16">&amp; Manage Users</tspan></text>
+      </g>
+    
+
+      <g>
+        <rect x="600" y="210" width="120" height="105" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <line x1="600" y1="232" x2="720" y2="232" stroke="#000000" stroke-width="2"/>
+        <text x="660" y="226" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">2.0</text>
+        <text x="660" y="269.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle"><tspan x="660" dy="0">Manage Vendor</tspan><tspan x="660" dy="16">Registration</tspan></text>
+      </g>
+    
+
+      <g>
+        <rect x="600" y="375" width="120" height="110" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <line x1="600" y1="397" x2="720" y2="397" stroke="#000000" stroke-width="2"/>
+        <text x="660" y="391" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">3.0</text>
+        <text x="660" y="437" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle"><tspan x="660" dy="0">Process Rental</tspan><tspan x="660" dy="16">Application</tspan></text>
+      </g>
+    
+
+      <g>
+        <rect x="600" y="545" width="120" height="110" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <line x1="600" y1="567" x2="720" y2="567" stroke="#000000" stroke-width="2"/>
+        <text x="660" y="561" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">4.0</text>
+        <text x="660" y="607" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle"><tspan x="660" dy="0">Manage Payment</tspan><tspan x="660" dy="16">Collection</tspan></text>
+      </g>
+    
+
+      <g>
+        <rect x="600" y="715" width="120" height="105" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <line x1="600" y1="737" x2="720" y2="737" stroke="#000000" stroke-width="2"/>
+        <text x="660" y="731" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">5.0</text>
+        <text x="660" y="774.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle"><tspan x="660" dy="0">Manage Stall</tspan><tspan x="660" dy="16">Information</tspan></text>
+      </g>
+    
+
+      <g>
+        <rect x="600" y="870" width="120" height="105" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <line x1="600" y1="892" x2="720" y2="892" stroke="#000000" stroke-width="2"/>
+        <text x="660" y="886" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">6.0</text>
+        <text x="660" y="921.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle"><tspan x="660" dy="0">Manage</tspan><tspan x="660" dy="16">Maintenance</tspan><tspan x="660" dy="16">Requests</tspan></text>
+      </g>
+    
+
+      <g>
+        <rect x="600" y="1030" width="120" height="115" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <line x1="600" y1="1052" x2="720" y2="1052" stroke="#000000" stroke-width="2"/>
+        <text x="660" y="1046" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">7.0</text>
+        <text x="660" y="1086.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle"><tspan x="660" dy="0">Generate</tspan><tspan x="660" dy="16">Reports and</tspan><tspan x="660" dy="16">Analytics</tspan></text>
+      </g>
+    
+
+      <g>
+        <path d="M 1125 115 L 960 115 L 960 60 L 1125 60" fill="#cdeb8b" stroke="#36393d" stroke-width="2" stroke-miterlimit="10"/>
+        <line x1="994" y1="60" x2="994" y2="115" stroke="#36393d" stroke-width="2"/>
+        <text x="977" y="91.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">D1:</text>
+        <text x="1004" y="91.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="start"><tspan x="1004" dy="0">User Accounts</tspan></text>
+      </g>
+    
+
+      <g>
+        <path d="M 1125 280 L 960 280 L 960 225 L 1125 225" fill="#cdeb8b" stroke="#36393d" stroke-width="2" stroke-miterlimit="10"/>
+        <line x1="994" y1="225" x2="994" y2="280" stroke="#36393d" stroke-width="2"/>
+        <text x="977" y="256.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">D2:</text>
+        <text x="1004" y="249.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="start"><tspan x="1004" dy="0">Vendor</tspan><tspan x="1004" dy="14">Records</tspan></text>
+      </g>
+    
+
+      <g>
+        <path d="M 1125 450 L 960 450 L 960 390 L 1125 390" fill="#cdeb8b" stroke="#36393d" stroke-width="2" stroke-miterlimit="10"/>
+        <line x1="994" y1="390" x2="994" y2="450" stroke="#36393d" stroke-width="2"/>
+        <text x="977" y="424" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">D3:</text>
+        <text x="1004" y="410" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="start"><tspan x="1004" dy="0">Rental</tspan><tspan x="1004" dy="14">Application</tspan><tspan x="1004" dy="14">Records</tspan></text>
+      </g>
+    
+
+      <g>
+        <path d="M 1125 615 L 960 615 L 960 560 L 1125 560" fill="#cdeb8b" stroke="#36393d" stroke-width="2" stroke-miterlimit="10"/>
+        <line x1="994" y1="560" x2="994" y2="615" stroke="#36393d" stroke-width="2"/>
+        <text x="977" y="591.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">D4:</text>
+        <text x="1004" y="591.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="start"><tspan x="1004" dy="0">Stall Records</tspan></text>
+      </g>
+    
+
+      <g>
+        <path d="M 1125 780 L 960 780 L 960 725 L 1125 725" fill="#cdeb8b" stroke="#36393d" stroke-width="2" stroke-miterlimit="10"/>
+        <line x1="994" y1="725" x2="994" y2="780" stroke="#36393d" stroke-width="2"/>
+        <text x="977" y="756.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">D5:</text>
+        <text x="1004" y="749.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="start"><tspan x="1004" dy="0">Payment</tspan><tspan x="1004" dy="14">Records</tspan></text>
+      </g>
+    
+
+      <g>
+        <path d="M 1125 940 L 960 940 L 960 885 L 1125 885" fill="#cdeb8b" stroke="#36393d" stroke-width="2" stroke-miterlimit="10"/>
+        <line x1="994" y1="885" x2="994" y2="940" stroke="#36393d" stroke-width="2"/>
+        <text x="977" y="916.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">D6:</text>
+        <text x="1004" y="909.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="start"><tspan x="1004" dy="0">Maintenance</tspan><tspan x="1004" dy="14">Records</tspan></text>
+      </g>
+    
+
+      <g>
+        <path d="M 1125 1095 L 960 1095 L 960 1040 L 1125 1040" fill="#cdeb8b" stroke="#36393d" stroke-width="2" stroke-miterlimit="10"/>
+        <line x1="994" y1="1040" x2="994" y2="1095" stroke="#36393d" stroke-width="2"/>
+        <text x="977" y="1071.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">D7:</text>
+        <text x="1004" y="1064.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#000000" text-anchor="start"><tspan x="1004" dy="0">Activity &amp;</tspan><tspan x="1004" dy="14">Audit Logs</tspan></text>
+      </g>
+    
+
+    <g>
+      <path d="M 205 62 L 600 62" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 62 L 591.00 57.50 L 593.50 62.00 L 591.00 66.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="56" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Login Credentials</text>
+    </g>
+
+    <g>
+      <path d="M 600 78 L 205 78" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 205 78 L 214.00 82.50 L 211.50 78.00 L 214.00 73.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="73" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Authentication Result</text>
+    </g>
+
+    <g>
+      <path d="M 205 96 L 445 96 L 445 228 L 600 228" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 228 L 591.00 223.50 L 593.50 228.00 L 591.00 232.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="91" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Vendor Verification Info</text>
+    </g>
+
+    <g>
+      <path d="M 600 244 L 430 244 L 430 112 L 205 112" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 205 112 L 214.00 116.50 L 211.50 112.00 L 214.00 107.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="107" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Verified Vendor Records</text>
+    </g>
+
+    <g>
+      <path d="M 180 125 L 180 142 L 415 142 L 415 392 L 600 392" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 392 L 591.00 387.50 L 593.50 392.00 L 591.00 396.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="137" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Application Review &amp; Approval</text>
+    </g>
+
+    <g>
+      <path d="M 600 408 L 400 408 L 400 158 L 160 158 L 160 125" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 160 125 L 155.50 134.00 L 160.00 131.50 L 164.50 134.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="153" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Application &amp; Lease Records</text>
+    </g>
+
+    <g>
+      <path d="M 95 75 L 65 75 L 65 735 L 600 735" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 735 L 591.00 730.50 L 593.50 735.00 L 591.00 739.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="729" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Stall &amp; Map Configuration</text>
+    </g>
+
+    <g>
+      <path d="M 600 758 L 50 758 L 50 90 L 95 90" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 95 90 L 86.00 85.50 L 88.50 90.00 L 86.00 94.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="752" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Stall Map &amp; Occupancy Data</text>
+    </g>
+
+    <g>
+      <path d="M 95 102 L 35 102 L 35 912 L 600 912" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 912 L 591.00 907.50 L 593.50 912.00 L 591.00 916.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="906" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Ticket Triage &amp; Resolution</text>
+    </g>
+
+    <g>
+      <path d="M 600 932 L 20 932 L 20 115 L 95 115" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 95 115 L 86.00 110.50 L 88.50 115.00 L 86.00 119.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="926" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Maintenance Ticket Records</text>
+    </g>
+
+    <g>
+      <path d="M 115 125 L 115 985 L 600 985 L 600 1042" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 1042 L 604.50 1033.00 L 600.00 1035.50 L 595.50 1033.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="979" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Report Criteria</text>
+    </g>
+
+    <g>
+      <path d="M 600 1058 L 485 1058 L 485 1005 L 8 1005 L 8 60 L 95 60" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 95 60 L 86.00 55.50 L 88.50 60.00 L 86.00 64.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="1000" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Generated Reports</text>
+    </g>
+
+    <g>
+      <path d="M 205 276 L 465 276 L 465 94 L 600 94" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 94 L 591.00 89.50 L 593.50 94.00 L 591.00 98.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="270" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Login Credentials</text>
+    </g>
+
+    <g>
+      <path d="M 600 108 L 480 108 L 480 292 L 205 292" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 205 292 L 214.00 296.50 L 211.50 292.00 L 214.00 287.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="287" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Authentication Result</text>
+    </g>
+
+    <g>
+      <path d="M 205 310 L 500 310 L 500 268 L 600 268" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 268 L 591.00 263.50 L 593.50 268.00 L 591.00 272.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="305" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Registration &amp; LOI Information</text>
+    </g>
+
+    <g>
+      <path d="M 600 290 L 515 290 L 515 328 L 205 328" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 205 328 L 214.00 332.50 L 211.50 328.00 L 214.00 323.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="323" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Registration Confirmation &amp; QR Pass</text>
+    </g>
+
+    <g>
+      <path d="M 205 346 L 530 346 L 530 424 L 600 424" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 424 L 591.00 419.50 L 593.50 424.00 L 591.00 428.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="341" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Rental Application Details</text>
+    </g>
+
+    <g>
+      <path d="M 600 444 L 190 444 L 190 355" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 190 355 L 185.50 364.00 L 190.00 361.50 L 194.50 364.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="438" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Application Status</text>
+    </g>
+
+    <g>
+      <path d="M 600 466 L 170 466 L 170 355" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 170 355 L 165.50 364.00 L 170.00 361.50 L 174.50 364.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="460" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Assigned Stall Information</text>
+    </g>
+
+    <g>
+      <path d="M 600 560 L 150 560 L 150 355" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 150 355 L 145.50 364.00 L 150.00 361.50 L 154.50 364.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="534" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Billing Statement &amp; Payment Status</text>
+    </g>
+
+    <g>
+      <path d="M 600 780 L 130 780 L 130 355" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 130 355 L 125.50 364.00 L 130.00 361.50 L 134.50 364.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="774" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Interactive Stall Map View</text>
+    </g>
+
+    <g>
+      <path d="M 108 355 L 108 882 L 600 882" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 882 L 591.00 877.50 L 593.50 882.00 L 591.00 886.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="876" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Maintenance Ticket Request</text>
+    </g>
+
+    <g>
+      <path d="M 600 952 L 95 952 L 95 355" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 95 355 L 90.50 364.00 L 95.00 361.50 L 99.50 364.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="946" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Maintenance Resolution Status</text>
+    </g>
+
+    <g>
+      <path d="M 205 565 L 545 565 L 545 122 L 600 122" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 122 L 591.00 117.50 L 593.50 122.00 L 591.00 126.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="559" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Login Credentials</text>
+    </g>
+
+    <g>
+      <path d="M 600 134 L 560 134 L 560 582 L 205 582" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 205 582 L 214.00 586.50 L 211.50 582.00 L 214.00 577.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="577" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Authentication Result</text>
+    </g>
+
+    <g>
+      <path d="M 205 600 L 600 600" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 600 L 591.00 595.50 L 593.50 600.00 L 591.00 604.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="594" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">QR Lookup, Payment &amp; Void Details</text>
+    </g>
+
+    <g>
+      <path d="M 600 620 L 205 620" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 205 620 L 214.00 624.50 L 211.50 620.00 L 214.00 615.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="615" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Official Receipt</text>
+    </g>
+
+    <g>
+      <path d="M 600 640 L 160 640 L 160 625" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 160 625 L 155.50 634.00 L 160.00 631.50 L 164.50 634.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="635" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Updated Payment Records</text>
+    </g>
+
+    <g>
+      <path d="M 205 1036 L 575 1036 L 575 144 L 600 144" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 144 L 591.00 139.50 L 593.50 144.00 L 591.00 148.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="1030" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Login &amp; User Account Mgmt</text>
+    </g>
+
+    <g>
+      <path d="M 600 150 L 588 150 L 588 1052 L 205 1052" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 205 1052 L 214.00 1056.50 L 211.50 1052.00 L 214.00 1047.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="1047" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Authentication Result</text>
+    </g>
+
+    <g>
+      <path d="M 205 1072 L 600 1072" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 1072 L 591.00 1067.50 L 593.50 1072.00 L 591.00 1076.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="1066" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Dashboard &amp; Audit Criteria</text>
+    </g>
+
+    <g>
+      <path d="M 205 1094 L 600 1094" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 600 1094 L 591.00 1089.50 L 593.50 1094.00 L 591.00 1098.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="1088" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Analytics &amp; Report Criteria</text>
+    </g>
+
+    <g>
+      <path d="M 600 1118 L 520 1118 L 520 1140 L 180 1140 L 180 1105" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 180 1105 L 175.50 1114.00 L 180.00 1111.50 L 184.50 1114.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="1134" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Generated Reports &amp; Audit Trail</text>
+    </g>
+
+    <g>
+      <path d="M 615 1145 L 615 1168 L 155 1168 L 155 1105" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 155 1105 L 150.50 1114.00 L 155.00 1111.50 L 159.50 1114.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="1162" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Dashboard Information</text>
+    </g>
+
+    <g>
+      <path d="M 635 1145 L 635 1196 L 130 1196 L 130 1105" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 130 1105 L 125.50 1114.00 L 130.00 1111.50 L 134.50 1114.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="1190" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Analytics Reports</text>
+    </g>
+
+    <g>
+      <path d="M 655 1145 L 655 1224 L 105 1224 L 105 1105" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 105 1105 L 100.50 1114.00 L 105.00 1111.50 L 109.50 1114.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="220" y="1218" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Vendor and Stall Statistics</text>
+    </g>
+
+    <g>
+      <path d="M 720 76 L 960 76" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 960 76 L 951.00 71.50 L 953.50 76.00 L 951.00 80.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="70" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Verify / Save User Account</text>
+    </g>
+
+    <g>
+      <path d="M 960 100 L 720 100" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 720 100 L 729.00 104.50 L 726.50 100.00 L 729.00 95.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="94" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">User Account Data</text>
+    </g>
+
+    <g>
+      <path d="M 720 242 L 960 242" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 960 242 L 951.00 237.50 L 953.50 242.00 L 951.00 246.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="236" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Save / Update Vendor Record</text>
+    </g>
+
+    <g>
+      <path d="M 960 266 L 720 266" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 720 266 L 729.00 270.50 L 726.50 266.00 L 729.00 261.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="260" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Vendor Record Data</text>
+    </g>
+
+    <g>
+      <path d="M 720 405 L 960 405" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 960 405 L 951.00 400.50 L 953.50 405.00 L 951.00 409.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="399" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Rental Application Record</text>
+    </g>
+
+    <g>
+      <path d="M 960 428 L 720 428" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 720 428 L 729.00 432.50 L 726.50 428.00 L 729.00 423.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="422" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Application &amp; Lease Data</text>
+    </g>
+
+    <g>
+      <path d="M 720 458 L 910 458 L 910 570 L 960 570" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 960 570 L 951.00 565.50 L 953.50 570.00 L 951.00 574.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="452" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Stall Assignment Record</text>
+    </g>
+
+    <g>
+      <path d="M 720 585 L 865 585 L 865 738 L 960 738" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 960 738 L 951.00 733.50 L 953.50 738.00 L 951.00 742.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="730" y="579" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Payment &amp; Allocation Record</text>
+    </g>
+
+    <g>
+      <path d="M 960 760 L 845 760 L 845 615 L 720 615" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 720 615 L 729.00 619.50 L 726.50 615.00 L 729.00 610.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="730" y="609" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Billing &amp; Payment Data</text>
+    </g>
+
+    <g>
+      <path d="M 960 588 L 885 588 L 885 745 L 720 745" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 720 745 L 729.00 749.50 L 726.50 745.00 L 729.00 740.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="739" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Stall Records</text>
+    </g>
+
+    <g>
+      <path d="M 720 778 L 900 778 L 900 604 L 960 604" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 960 604 L 951.00 599.50 L 953.50 604.00 L 951.00 608.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="772" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Updated Stall Record</text>
+    </g>
+
+    <g>
+      <path d="M 720 902 L 960 902" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 960 902 L 951.00 897.50 L 953.50 902.00 L 951.00 906.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="896" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Save / Update Ticket Record</text>
+    </g>
+
+    <g>
+      <path d="M 960 926 L 720 926" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 720 926 L 729.00 930.50 L 726.50 926.00 L 729.00 921.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="920" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Maintenance Ticket Data</text>
+    </g>
+
+    <g>
+      <path d="M 720 1055 L 960 1055" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 960 1055 L 951.00 1050.50 L 953.50 1055.00 L 951.00 1059.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="1049" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Audit Log &amp; Report Record</text>
+    </g>
+
+    <g>
+      <path d="M 960 1078 L 720 1078" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 720 1078 L 729.00 1082.50 L 726.50 1078.00 L 729.00 1073.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="735" y="1072" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Audit Trail Records</text>
+    </g>
+
+    <g>
+      <path d="M 1125 252 L 1165 252 L 1165 1115 L 720 1115" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 720 1115 L 729.00 1119.50 L 726.50 1115.00 L 729.00 1110.50 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="760" y="1109" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Vendor Records</text>
+    </g>
+
+    <g>
+      <path d="M 1125 420 L 1185 420 L 1185 1140 L 710 1140 L 710 1145" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 710 1145 L 714.50 1136.00 L 710.00 1138.50 L 705.50 1136.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="760" y="1134" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Rental Application Records</text>
+    </g>
+
+    <g>
+      <path d="M 1125 588 L 1205 588 L 1205 1165 L 695 1165 L 695 1145" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 695 1145 L 690.50 1154.00 L 695.00 1151.50 L 699.50 1154.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="760" y="1159" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Stall Records</text>
+    </g>
+
+    <g>
+      <path d="M 1125 752 L 1225 752 L 1225 1190 L 680 1190 L 680 1145" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 680 1145 L 675.50 1154.00 L 680.00 1151.50 L 684.50 1154.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="760" y="1184" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Payment Records</text>
+    </g>
+
+    <g>
+      <path d="M 1125 912 L 1245 912 L 1245 1215 L 670 1215 L 670 1145" fill="none" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <path d="M 670 1145 L 665.50 1154.00 L 670.00 1151.50 L 674.50 1154.00 Z" fill="#457b9d" stroke="#457b9d" stroke-width="2" stroke-miterlimit="10"/>
+      <text x="760" y="1209" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1D3557" text-anchor="start">Maintenance Records</text>
+    </g>
+</svg>

@@ -1,6 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { Eye, Loader2, XCircle } from 'lucide-react';
-import React from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
@@ -84,6 +83,32 @@ export default function RentalApplicationTableList({
         return establishmentMap[establishment] || establishment;
     };
 
+    const formatStallDisplay = (
+        stallNumber?: string | null,
+        sectionName?: string | null,
+    ) => {
+        if (!stallNumber) return '';
+        const formattedNumber = stallNumber
+            .trim()
+            .replace(/^#/, '')
+            .split('-')
+            .map((part, idx) =>
+                idx === 0 && part.length > 2
+                    ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()
+                    : part,
+            )
+            .join('-');
+
+        const cleanSection = sectionName?.trim();
+        if (!cleanSection) return formattedNumber;
+
+        const sectionWithSuffix = /section$/i.test(cleanSection)
+            ? cleanSection
+            : `${cleanSection} section`;
+
+        return `${formattedNumber} | ${sectionWithSuffix}`;
+    };
+
     const mobileFields: MobileTableField<RentalApplication>[] = [
         {
             key: 'stall',
@@ -93,7 +118,10 @@ export default function RentalApplicationTableList({
                     return (
                         <div>
                             <div className="font-medium text-xs sm:text-sm">
-                                Stall #{app.stall.stall_number}
+                                {formatStallDisplay(
+                                    app.stall.stall_number,
+                                    app.stall.section_name || app.stall.section,
+                                )}
                             </div>
                             <div className="text-[11px] sm:text-xs text-muted-foreground">
                                 {getEstablishmentDisplay(
@@ -205,7 +233,9 @@ export default function RentalApplicationTableList({
                 app.application_status === 'rejected' ||
                 app.application_status === 'cancelled' ||
                 Boolean(app.has_conflict || app.scheduled_raffle_at) ||
-                Boolean(app.stall_blocked && app.application_status !== 'approved') ||
+                Boolean(
+                    app.stall_blocked && app.application_status !== 'approved',
+                ) ||
                 processingApplicationIds.includes(app.application_id),
             onToggle: (app, checked) => {
                 showConfirmationDialog(app, checked);
@@ -231,10 +261,7 @@ export default function RentalApplicationTableList({
                             </span>
                             <span className="text-[9px] sm:text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:border-blue-200 dark:group-hover:border-blue-800 transition-colors">
                                 #APP-
-                                {String(app.application_id).padStart(
-                                    4,
-                                    '0',
-                                )}
+                                {String(app.application_id).padStart(4, '0')}
                             </span>
                         </div>
 
@@ -251,7 +278,8 @@ export default function RentalApplicationTableList({
             accessorKey: 'stall_number',
             header: 'Stall',
             meta: {
-                className: 'w-[160px] sm:w-[180px] px-3 sm:px-4 py-2.5 sm:py-3 text-center',
+                className:
+                    'w-[160px] sm:w-[180px] px-3 sm:px-4 py-2.5 sm:py-3 text-center',
             },
             cell: ({ row }) => {
                 const app = row.original;
@@ -259,7 +287,10 @@ export default function RentalApplicationTableList({
                 return app.stall?.stall_number ? (
                     <div className="flex flex-col items-center justify-center text-center gap-1 py-1">
                         <span className="inline-flex items-center justify-center px-2 sm:px-2.5 py-0.5 rounded-md text-[11px] sm:text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/40 shadow-2xs whitespace-nowrap">
-                            Stall #{app.stall.stall_number}
+                            {formatStallDisplay(
+                                app.stall.stall_number,
+                                app.stall.section_name || app.stall.section,
+                            )}
                         </span>
 
                         <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[120px] sm:max-w-[140px]">
@@ -288,7 +319,8 @@ export default function RentalApplicationTableList({
             accessorKey: 'quick_approve',
             header: 'Approval Status',
             meta: {
-                className: 'w-[180px] sm:w-[200px] px-3 sm:px-4 py-2.5 sm:py-3 text-center',
+                className:
+                    'w-[180px] sm:w-[200px] px-3 sm:px-4 py-2.5 sm:py-3 text-center',
             },
             cell: ({ row }) => {
                 const app = row.original;
@@ -427,7 +459,8 @@ export default function RentalApplicationTableList({
                                             : hasConflict
                                               ? 'Conflicting application - Must be resolved via raffle'
                                               : isStallBlocked
-                                                ? app.stall_blocked_reason || 'Stall is currently held by another vendor'
+                                                ? app.stall_blocked_reason ||
+                                                  'Stall is currently held by another vendor'
                                                 : isUnderReview
                                                   ? 'Application is under review'
                                                   : isApproved
@@ -444,7 +477,8 @@ export default function RentalApplicationTableList({
             accessorKey: 'submitted_at',
             header: 'Submitted',
             meta: {
-                className: 'w-[140px] sm:w-[160px] px-3 sm:px-4 py-2.5 sm:py-3 text-center',
+                className:
+                    'w-[140px] sm:w-[160px] px-3 sm:px-4 py-2.5 sm:py-3 text-center',
             },
             cell: ({ row }) => {
                 const rawDate = row.getValue('submitted_at') as string;
@@ -480,7 +514,8 @@ export default function RentalApplicationTableList({
             id: 'actions',
             header: 'Actions',
             meta: {
-                className: 'w-[90px] sm:w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 text-center',
+                className:
+                    'w-[90px] sm:w-[100px] px-3 sm:px-4 py-2.5 sm:py-3 text-center',
             },
             cell: ({ row }) => {
                 const app = row.original;
@@ -584,7 +619,7 @@ export default function RentalApplicationTableList({
                 }
                 getItemSubtitle={(app) =>
                     app.stall?.stall_number
-                        ? `Stall #${app.stall.stall_number} • ${getEstablishmentDisplay(app.stall.establishment || '')}`
+                        ? `${formatStallDisplay(app.stall.stall_number, app.stall.section_name || app.stall.section)} • ${getEstablishmentDisplay(app.stall.establishment || '')}`
                         : 'No stall assigned'
                 }
                 onRowClick={handleViewApplication}

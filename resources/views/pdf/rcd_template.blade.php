@@ -384,7 +384,15 @@
                 </tr>
             </thead>
             <tbody>
-                <tr class="grid-row-empty"><td></td><td></td><td></td></tr>
+                @if(($report['collections_section']['total_amount'] ?? 0) > 0)
+                    <tr>
+                        <td class="text-center font-bold uppercase">{{ $report['accountable_officer']['name'] ?? 'ENIEGO P. CAGAMPANG JR.' }}</td>
+                        <td class="text-center font-mono">{{ $report['report_no'] ?? '032' }}</td>
+                        <td class="text-right font-mono font-bold">{{ number_format($report['collections_section']['total_amount'], 2) }}</td>
+                    </tr>
+                @else
+                    <tr class="grid-row-empty"><td></td><td></td><td></td></tr>
+                @endif
             </tbody>
         </table>
 
@@ -399,7 +407,15 @@
                 </tr>
             </thead>
             <tbody>
-                <tr class="grid-row-empty"><td></td><td></td><td></td></tr>
+                @if(($report['collections_section']['total_amount'] ?? 0) > 0)
+                    <tr>
+                        <td class="text-center font-bold uppercase">{{ $report['liquidating_officer']['name'] ?? 'YOLANDO S. MENIANO' }} — MUNICIPAL TREASURY</td>
+                        <td class="text-center font-mono">RCD-{{ $report['report_no'] ?? '032' }}</td>
+                        <td class="text-right font-mono font-bold">{{ number_format($report['collections_section']['total_amount'], 2) }}</td>
+                    </tr>
+                @else
+                    <tr class="grid-row-empty"><td></td><td></td><td></td></tr>
+                @endif
             </tbody>
         </table>
 
@@ -475,9 +491,9 @@
                         <table class="sum-table">
                             <tr>
                                 <td>Beginning Balance</td>
-                                <td class="text-right">
+                                <td class="text-right font-mono font-bold">
                                     <span class="sum-line">
-                                        {{ isset($report['summary_collections']['beginning_balance']) && $report['summary_collections']['beginning_balance'] > 0 ? number_format($report['summary_collections']['beginning_balance'], 2) : '_________________' }}
+                                        {{ number_format($report['summary_collections']['beginning_balance'] ?? 0, 2) }}
                                     </span>
                                 </td>
                             </tr>
@@ -523,7 +539,7 @@
                                 <td class="font-bold" style="padding-top: 3px;">Balance</td>
                                 <td class="text-right font-mono font-bold" style="padding-top: 3px;">
                                     <span class="sum-line-double">
-                                        {{ isset($report['summary_collections']['balance']) && $report['summary_collections']['balance'] > 0 ? number_format($report['summary_collections']['balance'], 2) : '-' }}
+                                        {{ number_format($report['summary_collections']['balance'] ?? 0, 2) }}
                                     </span>
                                 </td>
                             </tr>

@@ -24,6 +24,17 @@ Context is partitioned into modular, focused documents:
 | **[Features & Business Logic](file:///c:/laragon/www/MEEDO-Market-System/docs/features.md)** | End-to-end features: SVG mapping, application wizard, raffle draw, RCC payments, advance billing, and ledger. |
 | **[Testing & Quality Assurance](file:///c:/laragon/www/MEEDO-Market-System/docs/testing.md)** | Pest 4 test architecture, critical business flow test suites, and linting guidelines. |
 | **[Development & Operations Guide](file:///c:/laragon/www/MEEDO-Market-System/docs/development-guide.md)** | Setup commands, environment config, development best practices, and guidelines. |
+| **[Offline Sync & Field Collector Features](file:///c:/laragon/www/MEEDO-Market-System/docs/offline-features.md)** | IndexedDB offline storage, masterlist caching, and atomic batch payment synchronization. |
+
+---
+
+## 🗺️ Official System Diagrams (Draw.io / SVG)
+
+| Diagram | File | Description |
+| :--- | :--- | :--- |
+| **Context Diagram** | **[MEEDO-Context-Diagram-Fixed.svg](file:///c:/laragon/www/MEEDO-Market-System/MEEDO-Context-Diagram-Fixed.svg)** | High-level system boundary (`0`) and net data flows across `Market Supervisor`, `Collector`, `Vendor`, and `MEEDO Head`. |
+| **Data Flow Diagram (DFD)** | **[MEEDO-DFD-Fixed.svg](file:///c:/laragon/www/MEEDO-Market-System/MEEDO-DFD-Fixed.svg)** | Functional decomposition (`1.0–7.0`) and data stores (`D1–D7`) across all 4 system roles. |
+| **Entity-Relationship Diagram (ERD)** | **[MEEDO-ERD-Fixed.svg](file:///c:/laragon/www/MEEDO-Market-System/MEEDO-ERD-Fixed.svg)** | Complete 14-table database schema with exact `PK`/`FK` attributes and Crow's Foot cardinalities. |
 
 ---
 

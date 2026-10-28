@@ -3,6 +3,7 @@
 use App\Enums\RentalPaymentStatus;
 use App\Enums\UserRole;
 use App\Models\Establishment;
+use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Staff;
@@ -10,6 +11,7 @@ use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Services\Analytics\MarketAnalyticsService;
 use App\Services\Reports\ReportGenerationService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -171,4 +173,67 @@ test('head role can render standalone RCD print blade template without 403', fun
     $response->assertOk()
         ->assertViewIs('pdf.rcd_template')
         ->assertSee('REPORT OF COLLECTIONS AND DEPOSITS');
+});
+
+test('supervisor can filter analytics metrics by period, establishment, and section', function () {
+    RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'amount' => 5000.00,
+        'payment_date' => now()->toDateString(),
+        'payment_method' => 'cash',
+        'or_number' => '5018900',
+        'recorded_by' => $this->collectorUser->user_id,
+        'status' => RentalPaymentStatus::COMPLETED,
+    ]);
+
+    $response = $this->actingAs($this->supervisor)
+        ->get(route('market-supervisor.payment-reports.index', [
+            'period' => 'daily',
+            'establishment' => 'public_market',
+            'section' => 'Dry Goods Section',
+        ]));
+
+    $response->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Market-Supervisor/Payment-reports/Index')
+            ->missing('paymentHistory')
+            ->where('filters.period', 'daily')
+            ->where('filters.establishment', 'public_market')
+            ->where('filters.section', 'Dry Goods Section')
+            ->where('analytics.financialMetrics.total_collected', 5000)
+            ->has('analytics.revenueBySection', 1)
+            ->where('analytics.revenueBySection.0.section_name', 'Dry Goods Section')
+            ->where('analytics.revenueBySection.0.revenue', 5000)
+            ->where('analytics.revenueLeakage.monthly_potential', 5000)
+            ->where('analytics.revenueLeakage.contracted_monthly', 5000)
+            ->where('analytics.revenueLeakage.vacancy_loss', 0)
+            ->has('analytics.collectorPerformance', 1)
+            ->where('analytics.collectorPerformance.0.collector_name', 'Eniego Cagampang Jr.')
+            ->where('analytics.collectorPerformance.0.total_collected', 5000)
+            ->has('analytics.operationalMetrics.maintenance')
+            ->has('analytics.operationalMetrics.tenancy')
+        );
+});
+
+test('delinquent accounts watchlist includes aging bucket and respects establishment filter', function () {
+    RentalBill::create([
+        'rental_id' => $this->rental->rental_id,
+        'bill_number' => 'BILL-2026-0801',
+        'billing_month' => now()->subMonths(2)->startOfMonth()->toDateString(),
+        'due_date' => now()->subDays(45)->toDateString(),
+        'amount_due' => 5000.00,
+        'amount_paid' => 1000.00,
+        'status' => 'overdue',
+    ]);
+
+    $service = app(MarketAnalyticsService::class);
+    $service->clearCache();
+
+    $matching = $service->getDelinquentAccounts(10, 'public_market', 'Dry Goods Section');
+    $nonMatching = $service->getDelinquentAccounts(10, 'non_existent_market');
+
+    expect($matching)->toHaveCount(1)
+        ->and($matching[0]['aging_bucket'])->toBe('days_31_60')
+        ->and($matching[0]['total_overdue_amount'])->toBe(4000.0)
+        ->and($nonMatching)->toBeEmpty();
 });

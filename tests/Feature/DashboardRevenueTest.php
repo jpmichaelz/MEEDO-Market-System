@@ -157,10 +157,11 @@ test('market supervisor payment reports excludes voided payments', function () {
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page
         ->component('Market-Supervisor/Payment-reports/Index')
-        ->where('paymentHistory', function ($history) {
+        ->where('analytics.recentCollections', function ($history) {
             $amounts = collect($history)->pluck('amount')->all();
 
             return in_array(1000.00, $amounts) && ! in_array(99999.00, $amounts);
         })
+        ->where('analytics.financialMetrics.total_collected', fn ($val) => (float) $val === 1000.00)
     );
 });

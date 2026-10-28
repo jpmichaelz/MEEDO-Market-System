@@ -113,8 +113,6 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
                     label: 'Payment Ledgers',
                     href: marketSupervisorRoutes.payment.index().url,
                     icon: PhilippinePeso,
-                    badgeKey: 'paymentTransactions',
-                    badgeVariant: 'urgent',
                 },
                 {
                     label: 'Maintenance',

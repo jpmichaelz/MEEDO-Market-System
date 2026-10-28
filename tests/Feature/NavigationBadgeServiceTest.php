@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Establishment;
 use App\Models\RentalApplication;
-use App\Models\RentalBill;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\StallRental;
@@ -43,7 +42,7 @@ class NavigationBadgeServiceTest extends TestCase
             'account_status' => 'active',
         ]);
 
-        $establishment = Establishment::create([
+        Establishment::create([
             'name' => 'public_market',
         ]);
 
@@ -65,7 +64,7 @@ class NavigationBadgeServiceTest extends TestCase
             'submitted_at' => now(),
         ]);
 
-        $stallRental = StallRental::create([
+        StallRental::create([
             'vendor_id' => $vendor->vendor_id,
             'stall_id' => $stall->stall_id,
             'occupancy_start_date' => now(),
@@ -73,16 +72,7 @@ class NavigationBadgeServiceTest extends TestCase
             'end_date' => now()->addYear(),
             'total_amount' => 1200.00,
             'rental_status' => 'active',
-        ]);
-
-        RentalBill::create([
-            'rental_id' => $stallRental->rental_id,
-            'bill_number' => 'BILL-101',
-            'billing_month' => now(),
-            'due_date' => now()->addDays(7),
-            'amount_due' => 100.00,
-            'amount_paid' => 0.00,
-            'status' => 'pending',
+            'termination_request_status' => 'pending',
         ]);
 
         /** @var NavigationBadgeService $service */
@@ -90,11 +80,12 @@ class NavigationBadgeServiceTest extends TestCase
         $counts = $service->getBadgeCounts($supervisor);
 
         $this->assertArrayHasKey('rentalApplications', $counts);
-        $this->assertArrayHasKey('paymentTransactions', $counts);
         $this->assertArrayHasKey('manageVendors', $counts);
+        $this->assertArrayHasKey('contractTerminations', $counts);
+        $this->assertArrayNotHasKey('paymentTransactions', $counts);
 
         $this->assertEquals(1, $counts['rentalApplications']);
-        $this->assertEquals(1, $counts['paymentTransactions']);
         $this->assertEquals(1, $counts['manageVendors']);
+        $this->assertEquals(1, $counts['contractTerminations']);
     }
 }

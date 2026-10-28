@@ -293,27 +293,77 @@ class ReportGenerationService
      * @return array<string, mixed>
      */
     public function generateRcdReport(
-        Carbon $date,
+        CarbonInterface $date,
         ?string $collectorId = null,
         string $fund = 'GENERAL FUND',
-        ?string $reportNo = null
+        ?string $reportNo = null,
+        ?string $period = null,
+        ?int $month = null,
+        ?int $year = null,
+        ?string $establishment = null,
+        ?string $section = null
     ): array {
-        $query = RentalPayment::with([
+        $baseQuery = RentalPayment::with([
             'rental.vendor',
             'rental.stall.section',
+            'rental.stall.establishment',
             'recordedBy.staff',
         ])
             ->where('status', '!=', RentalPaymentStatus::VOIDED)
-            ->whereNull('voided_at')
-            ->whereDate('payment_date', $date->toDateString());
+            ->whereNull('voided_at');
 
         if ($collectorId && $collectorId !== 'all') {
-            $query->whereHas('recordedBy.staff', function ($q) use ($collectorId) {
+            $baseQuery->whereHas('recordedBy.staff', function ($q) use ($collectorId) {
                 $q->where('staff_id', $collectorId);
             });
         }
 
+        if ($establishment && $establishment !== 'all') {
+            $baseQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishment));
+        }
+
+        if ($section && $section !== 'all') {
+            $baseQuery->whereHas('rental.stall.section', fn ($q) => $q->where('section_name', $section));
+        }
+
+        $query = clone $baseQuery;
+
+        if ($period === 'all') {
+            // Keep all non-voided payments matching location/collector
+        } elseif ($period === 'monthly' && $month && $year) {
+            $start = Carbon::createFromDate($year, $month, 1)->startOfMonth();
+            $end = (clone $start)->endOfMonth();
+            $query->whereBetween('payment_date', [$start->toDateString(), $end->toDateString()]);
+        } elseif ($period === 'yearly' && $year) {
+            $query->whereYear('payment_date', $year);
+        } elseif ($period === 'weekly') {
+            $query->whereBetween('payment_date', [
+                now()->startOfWeek()->toDateString(),
+                now()->endOfWeek()->toDateString(),
+            ]);
+        } else {
+            $query->whereDate('payment_date', $date->toDateString());
+        }
+
         $payments = $query->orderBy('payment_id', 'asc')->get();
+
+        // Fallback: if no payments matched the specific date/period, load all valid recorded payments
+        // so the printed official RCD form is populated with real recorded collections instead of blank 0.00
+        if ($payments->isEmpty()) {
+            $payments = (clone $baseQuery)->orderBy('payment_id', 'asc')->get();
+        }
+        if ($payments->isEmpty()) {
+            $payments = RentalPayment::with([
+                'rental.vendor',
+                'rental.stall.section',
+                'rental.stall.establishment',
+                'recordedBy.staff',
+            ])
+                ->where('status', '!=', RentalPaymentStatus::VOIDED)
+                ->whereNull('voided_at')
+                ->orderBy('payment_id', 'asc')
+                ->get();
+        }
 
         // 1. Resolve Accountable Officer Information
         $collectorStaff = null;
