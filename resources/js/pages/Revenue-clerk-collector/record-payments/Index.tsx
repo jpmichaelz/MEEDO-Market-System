@@ -89,7 +89,9 @@ export default function RecordPaymentsIndex({
                 // Offline fallback from pre-cached masterlist
                 const cached = await getMasterlistCache<any>('masterlist');
                 const roster: any[] = cached?.data?.rcc_roster || [];
-                const cleanKey = key.toLowerCase();
+                const cleanKey = key
+                    .toLowerCase()
+                    .replace(/^(?:vendor|vnd|rnt)[_-]0*/, '');
 
                 const matched = roster.filter(
                     (r) =>
@@ -201,7 +203,11 @@ export default function RecordPaymentsIndex({
                 : undefined;
 
             if (vendorIdParam) {
-                fetchVendorPayments(vendorIdParam, stallParam, rentalIdParam);
+                fetchVendorPayments(
+                    `vendor-${vendorIdParam}`,
+                    stallParam,
+                    rentalIdParam,
+                );
             }
         }
     }, []);
@@ -447,7 +453,8 @@ export default function RecordPaymentsIndex({
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between pb-1">
                                     <p className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                        Select a vendor below to collect rent or issue an official receipt.
+                                        Select a vendor below to collect rent or
+                                        issue an official receipt.
                                     </p>
                                 </div>
 

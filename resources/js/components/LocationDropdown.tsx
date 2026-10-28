@@ -6,6 +6,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 interface LocationItem {
     code: string;
@@ -22,6 +23,7 @@ interface LocationDropdownProps {
     isLoading?: boolean;
     className?: string;
     tabIndex?: number;
+    triggerClassName?: string;
 }
 
 export function LocationDropdown({
@@ -34,12 +36,13 @@ export function LocationDropdown({
     isLoading = false,
     className = '',
     tabIndex,
+    triggerClassName = '',
 }: LocationDropdownProps) {
     return (
         <div className={`relative ${className}`}>
             <Label
                 htmlFor={label.toLowerCase().replace(/\s+/g, '-')}
-                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
+                className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
             >
                 {label}
             </Label>
@@ -52,7 +55,10 @@ export function LocationDropdown({
                 >
                     <SelectTrigger
                         id={label.toLowerCase().replace(/\s+/g, '-')}
-                        className="h-10 sm:h-9 text-base sm:text-sm border-blue-200 focus:border-blue-400 min-h-[42px]"
+                        className={cn(
+                            "h-8 text-xs border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700 bg-white dark:bg-slate-900/60 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 text-slate-800 dark:text-slate-100 transition-colors shadow-none",
+                            triggerClassName
+                        )}
                         tabIndex={tabIndex}
                     >
                         {isLoading ? (

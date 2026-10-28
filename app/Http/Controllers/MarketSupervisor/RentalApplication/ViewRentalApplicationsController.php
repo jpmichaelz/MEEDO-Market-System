@@ -199,6 +199,12 @@ class ViewRentalApplicationsController extends Controller
             ->values()
             ->toArray();
 
+        $metrics = [
+            'total' => RentalApplication::count(),
+            'pending' => RentalApplication::awaitingReview()->count(),
+            'approved' => RentalApplication::where('application_status', 'approved')->count(),
+        ];
+
         // Check if this is a paginated AJAX request from frontend filtering
         $isAjaxRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
             $request->has('page');
@@ -207,12 +213,14 @@ class ViewRentalApplicationsController extends Controller
             return response()->json([
                 'applications' => $applications,
                 'conflictGroups' => $conflictGroups,
+                'metrics' => $metrics,
             ]);
         }
 
         return Inertia::render('Market-Supervisor/Rental-applications/Index', [
             'initialApplications' => $applications,
             'conflictGroups' => $conflictGroups,
+            'metrics' => $metrics,
         ]);
     }
 }

@@ -7,20 +7,30 @@ interface RentalApplicationSummaryCardsProps {
     applications: RentalApplication[];
     activeStatusFilter: string;
     onSelectStatusFilter: (status: string) => void;
+    metrics?: {
+        total: number;
+        pending: number;
+        approved: number;
+    };
 }
 
 export const RentalApplicationSummaryCards: React.FC<
     RentalApplicationSummaryCardsProps
-> = ({ applications, activeStatusFilter, onSelectStatusFilter }) => {
-    const totalCount = applications.length;
+> = ({ applications, activeStatusFilter, onSelectStatusFilter, metrics }) => {
+    const totalCount = metrics ? metrics.total : applications.length;
 
-    const pendingCount = applications.filter(
-        (app) => app.application_status === 'pending',
-    ).length;
+    const pendingCount = metrics
+        ? metrics.pending
+        : applications.filter(
+              (app) =>
+                  app.application_status === 'pending' ||
+                  app.application_status === 'under_review',
+          ).length;
 
-    const approvedCount = applications.filter(
-        (app) => app.application_status === 'approved',
-    ).length;
+    const approvedCount = metrics
+        ? metrics.approved
+        : applications.filter((app) => app.application_status === 'approved')
+              .length;
 
     interface CardItem {
         id: string;

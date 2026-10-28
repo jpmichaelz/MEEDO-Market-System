@@ -1,5 +1,6 @@
 export interface vendor extends Record<string, unknown> {
     user_id: number;
+    vendor_id?: number;
     first_name: string;
     last_name: string;
     email: string;
@@ -34,6 +35,7 @@ export interface vendor extends Record<string, unknown> {
     qr_value?: string | null;
     age?: number; // Calculated field from TIMESTAMPDIFF
     vendor?: {
+        vendor_id?: number;
         first_name?: string;
         last_name?: string;
         contact_number?: string;

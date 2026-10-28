@@ -24,15 +24,16 @@ import { useLoiUploaded } from '@/hooks/SupervisorHooks/useLoiUploaded';
 import { VendorBulkActions } from './BulkActions';
 import { ConfirmApprovalDialog } from './Dialogs/ConfirmApprovalDialog';
 import { IsApprovedDialog } from './Dialogs/IsApprovedDialog';
-import ReasonRejection from './Dialogs/ReasonRejection';
-import { RejectHandler } from './Handler/RejectHandler';
 import type { vendor } from './type';
 
 interface VendorTableListProps {
     vendors: vendor[];
     loading: boolean;
     handleDeleteVendor: (vendor: vendor, event?: React.MouseEvent) => void;
-    handleViewVendor: (vendor: vendor) => void;
+    handleViewVendor: (
+        vendor: vendor,
+        initialTab?: 'profile' | 'documents' | 'stalls',
+    ) => void;
     handleToggleApproval: (
         vendor: vendor,
         checked: boolean,
@@ -106,28 +107,6 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
         React.useState<vendor | null>(null);
     const [approvalTargetChecked, setApprovalTargetChecked] =
         React.useState<boolean>(true);
-
-    // State for rejection dialog
-    const [rejectDialogOpen, setRejectDialogOpen] = React.useState(false);
-    const [rejectVendorTarget, setRejectVendorTarget] =
-        React.useState<vendor | null>(null);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [isProcessing, setIsProcessing] = React.useState(false);
-
-    const handleRejectLetter = React.useCallback(
-        (vendorData: vendor, reason: string) => {
-            RejectHandler.rejectLetter(
-                vendorData,
-                reason,
-                setIsProcessing,
-                () => setRejectDialogOpen(false),
-                () => {
-                    onUpdateVendors?.();
-                },
-            );
-        },
-        [onUpdateVendors],
-    );
 
     // Show LOI validation dialog
     const showLoiDialog = (vendor: vendor) => {
@@ -249,8 +228,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
             label: 'Reject',
             icon: XCircle,
             onClick: (vendor) => {
-                setRejectVendorTarget(vendor);
-                setRejectDialogOpen(true);
+                handleViewVendor(vendor, 'documents');
             },
             className:
                 'text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950',
@@ -603,20 +581,20 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                aria-label={`Reject letter of intent for ${vendor.vendor_name || 'vendor'}`}
+                                                aria-label={`Review and reject letter of intent for ${vendor.vendor_name || 'vendor'}`}
                                                 className="h-7 w-7 sm:h-7 sm:w-7 md:h-8 md:w-8 rounded-lg text-slate-500 dark:text-slate-400 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent"
                                                 onClick={() => {
-                                                    setRejectVendorTarget(
+                                                    handleViewVendor(
                                                         vendor,
+                                                        'documents',
                                                     );
-                                                    setRejectDialogOpen(true);
                                                 }}
                                             >
                                                 <XCircle className="h-3.5 w-3.5 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 text-rose-500" />
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent side="top">
-                                            Reject Letter of Intent (LOI)
+                                            Review & Reject Letter of Intent (LOI)
                                         </TooltipContent>
                                     </Tooltip>
                                 )}
@@ -710,14 +688,6 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 onConfirm={(v, checked, onSuccess, onError) =>
                     handleToggleApproval(v, checked, onSuccess, onError)
                 }
-            />
-
-            {/* Letter of Intent Rejection Reason Dialog */}
-            <ReasonRejection
-                open={rejectDialogOpen}
-                onOpenChange={setRejectDialogOpen}
-                vendor={rejectVendorTarget}
-                handleRejectLetter={handleRejectLetter}
             />
         </div>
     );

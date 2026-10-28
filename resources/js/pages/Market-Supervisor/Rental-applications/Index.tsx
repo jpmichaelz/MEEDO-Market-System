@@ -25,6 +25,7 @@ function RentalApplicationsIndex() {
     const page = usePage<{
         initialApplications?: { data: RentalApplication[] };
         conflictGroups?: ConflictGroup[];
+        metrics?: { total: number; pending: number; approved: number };
         auth: { user: { id: number } };
         flash: { success?: string; error?: string };
     }>();
@@ -48,6 +49,8 @@ function RentalApplicationsIndex() {
     }, [page.props.flash]);
 
     const initialApplications = page.props.initialApplications?.data || [];
+    const urlParams = new URLSearchParams(page.url.split('?')[1] || '');
+    const viewApplicationId = urlParams.get('viewApplicationId');
 
     const [applications, setApplications] =
         useState<RentalApplication[]>(initialApplications);
@@ -67,6 +70,22 @@ function RentalApplicationsIndex() {
     const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
     const [rejectingApplication, setRejectingApplication] =
         useState<RentalApplication | null>(null);
+
+    // Auto-open application modal when navigating from dashboard
+    useEffect(() => {
+        if (viewApplicationId) {
+            const matched = initialApplications.find(
+                (app) => String(app.application_id) === String(viewApplicationId),
+            );
+            if (matched) {
+                setViewingApplication(matched);
+                setIsViewModalOpen(true);
+            }
+            if (typeof window !== 'undefined') {
+                window.history.replaceState({}, '', window.location.pathname);
+            }
+        }
+    }, [viewApplicationId, initialApplications]);
 
     const handleViewApplication = (application: RentalApplication) => {
         setViewingApplication(application);
@@ -356,6 +375,7 @@ function RentalApplicationsIndex() {
                         <div className="bg-slate-50 dark:bg-[#161B26]">
                             <RentalApplicationSummaryCards
                                 applications={applications}
+                                metrics={page.props.metrics}
                                 activeStatusFilter={filters.applicationStatus}
                                 onSelectStatusFilter={(status) =>
                                     handleFilterChange(
@@ -401,6 +421,15 @@ function RentalApplicationsIndex() {
                     if (!open) setViewingApplication(null);
                 }}
                 application={viewingApplication}
+                isProcessing={
+                    viewingApplication
+                        ? processingApplicationIds.includes(
+                              viewingApplication.application_id,
+                          )
+                        : false
+                }
+                onToggleApproval={handleToggleApproval}
+                onRejectApplication={handleRejectApplication}
             />
 
             <RejectApplicationDialog

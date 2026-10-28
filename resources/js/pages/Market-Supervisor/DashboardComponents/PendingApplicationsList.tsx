@@ -87,7 +87,10 @@ export default function PendingApplicationsList({
         switch (app.application_type) {
             case 'loi':
                 return {
-                    url: route('market-supervisor.manage-vendors.index'),
+                    url: route('market-supervisor.manage-vendors.index', {
+                        viewVendorId: app.application_id,
+                        tab: 'documents',
+                    }),
                     label: 'LOI',
                     tagClass:
                         'bg-purple-50 text-purple-700 border-purple-200/80 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/60',
@@ -95,7 +98,9 @@ export default function PendingApplicationsList({
                 };
             case 'contract_termination':
                 return {
-                    url: route('market-supervisor.contract-terminations.index'),
+                    url: route('market-supervisor.contract-terminations.index', {
+                        reviewRentalId: app.application_id,
+                    }),
                     label: 'Termination',
                     tagClass:
                         'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60',
@@ -104,7 +109,9 @@ export default function PendingApplicationsList({
             case 'rental':
             default:
                 return {
-                    url: route('market-supervisor.rental-applications.index'),
+                    url: route('market-supervisor.rental-applications.index', {
+                        viewApplicationId: app.application_id,
+                    }),
                     label: 'Rental',
                     tagClass:
                         'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60',

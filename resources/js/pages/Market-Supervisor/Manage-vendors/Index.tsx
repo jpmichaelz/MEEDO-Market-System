@@ -65,6 +65,7 @@ function ManageVendors() {
     const urlParams = new URLSearchParams(page.url.split('?')[1] || '');
     const initialSearch = urlParams.get('search') || '';
     const viewVendorId = urlParams.get('viewVendorId');
+    const viewModalTabParam = urlParams.get('tab');
 
     const [filters, setFilters] = useState<{
         search: string;
@@ -85,6 +86,9 @@ function ManageVendors() {
     const [vendors, setVendors] = useState(initialVendors);
     const loading = false; // Client-side filtering is instant
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+    const [viewModalInitialTab, setViewModalInitialTab] = useState<
+        'profile' | 'documents' | 'stalls'
+    >('profile');
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
     const [isExporting, setIsExporting] = useState(false);
@@ -132,9 +136,31 @@ function ManageVendors() {
         handleCloseViewModal: handleCloseViewModalHook,
     } = useViewVendor();
 
-    // Auto-open vendor modal when navigating from stall map with viewVendorId
+    // Auto-open vendor modal when navigating from dashboard or stall map with viewVendorId
     useEffect(() => {
         if (viewVendorId) {
+            const targetTab =
+                viewModalTabParam === 'documents' ||
+                viewModalTabParam === 'stalls'
+                    ? viewModalTabParam
+                    : 'profile';
+            setViewModalInitialTab(targetTab);
+
+            const preloaded = initialVendors.find(
+                (v) =>
+                    String(v.vendor_id ?? '') === String(viewVendorId) ||
+                    String(v.user_id) === String(viewVendorId) ||
+                    String(v.vendor?.vendor_id ?? '') === String(viewVendorId),
+            );
+            if (preloaded) {
+                setViewingVendor(preloaded);
+                setIsViewModalOpen(true);
+            }
+
+            if (typeof window !== 'undefined') {
+                window.history.replaceState({}, '', window.location.pathname);
+            }
+
             const fetchVendor = async () => {
                 try {
                     const showUrl = route(
@@ -155,7 +181,7 @@ function ManageVendors() {
             };
             fetchVendor();
         }
-    }, [viewVendorId]);
+    }, [viewVendorId, viewModalTabParam, initialVendors]);
 
     // Update allVendors when initialVendors changes
     useEffect(() => {
@@ -173,23 +199,47 @@ function ManageVendors() {
                 const v = vendor.vendor;
                 const firstName = v?.first_name || vendor.first_name || '';
                 const lastName = v?.last_name || vendor.last_name || '';
-                const middleName = (v as Record<string, unknown>)?.middle_name || (vendor as Record<string, unknown>)?.middle_name || '';
-                const fullName = `${firstName} ${middleName} ${lastName}`.toLowerCase().trim();
+                const middleName =
+                    (v as Record<string, unknown>)?.middle_name ||
+                    (vendor as Record<string, unknown>)?.middle_name ||
+                    '';
+                const fullName = `${firstName} ${middleName} ${lastName}`
+                    .toLowerCase()
+                    .trim();
 
-                const username = ((vendor as Record<string, unknown>)?.username as string || '').toLowerCase();
+                const username = (
+                    ((vendor as Record<string, unknown>)?.username as string) ||
+                    ''
+                ).toLowerCase();
                 const email = (vendor.email || v?.email || '').toLowerCase();
-                const phone = (vendor.contact_number || v?.contact_number || '').toLowerCase();
+                const phone = (
+                    vendor.contact_number ||
+                    v?.contact_number ||
+                    ''
+                ).toLowerCase();
                 const stallNumber = (
                     vendor.stall_number ||
                     v?.stall_number ||
                     v?.stall_name ||
                     ''
                 ).toLowerCase();
-                const activeStallsStr = (vendor.active_stalls as Array<{ stall_number?: string }> || [])
+                const activeStallsStr = (
+                    (vendor.active_stalls as Array<{
+                        stall_number?: string;
+                    }>) || []
+                )
                     .map((s) => (s.stall_number || '').toLowerCase())
                     .join(' ');
-                const address = (vendor.address || v?.address || '').toLowerCase();
-                const residence = (vendor.residence || v?.residence || '').toLowerCase();
+                const address = (
+                    vendor.address ||
+                    v?.address ||
+                    ''
+                ).toLowerCase();
+                const residence = (
+                    vendor.residence ||
+                    v?.residence ||
+                    ''
+                ).toLowerCase();
 
                 return (
                     fullName.includes(searchTerm) ||
@@ -208,14 +258,16 @@ function ManageVendors() {
         if (filters.approvalStatus) {
             filtered = filtered.filter(
                 (vendor) =>
-                    (vendor.vendor?.approval_status || vendor.approval_status) === filters.approvalStatus,
+                    (vendor.vendor?.approval_status ||
+                        vendor.approval_status) === filters.approvalStatus,
             );
         }
 
         // Apply registration source filter
         if (filters.source) {
             filtered = filtered.filter((vendor) => {
-                const src = vendor.vendor?.record_source || vendor.record_source;
+                const src =
+                    vendor.vendor?.record_source || vendor.record_source;
                 if (filters.source === 'walk_in') {
                     return src === 'walk_in_digital';
                 }
@@ -229,8 +281,12 @@ function ManageVendors() {
         // Apply Letter of Intent status filter
         if (filters.loiStatus) {
             filtered = filtered.filter((vendor) => {
-                const loi = vendor.letter_of_intent || vendor.vendor?.letter_of_intent;
-                const isPhysical = Boolean(loi?.is_physical || loi?.file_path === 'physical_loi_on_file');
+                const loi =
+                    vendor.letter_of_intent || vendor.vendor?.letter_of_intent;
+                const isPhysical = Boolean(
+                    loi?.is_physical ||
+                    loi?.file_path === 'physical_loi_on_file',
+                );
                 const hasDigital = Boolean(loi && !isPhysical && loi.file_path);
 
                 if (filters.loiStatus === 'physical') {
@@ -250,11 +306,23 @@ function ManageVendors() {
         if (filters.alphabeticalSort) {
             filtered.sort((a, b) => {
                 const nameA = (
-                    a.vendor?.first_name || a.first_name || (a as Record<string, unknown>)?.username || ''
-                ).toString().toLowerCase().trim();
+                    a.vendor?.first_name ||
+                    a.first_name ||
+                    (a as Record<string, unknown>)?.username ||
+                    ''
+                )
+                    .toString()
+                    .toLowerCase()
+                    .trim();
                 const nameB = (
-                    b.vendor?.first_name || b.first_name || (b as Record<string, unknown>)?.username || ''
-                ).toString().toLowerCase().trim();
+                    b.vendor?.first_name ||
+                    b.first_name ||
+                    (b as Record<string, unknown>)?.username ||
+                    ''
+                )
+                    .toString()
+                    .toLowerCase()
+                    .trim();
 
                 if (filters.alphabeticalSort === 'asc') {
                     return nameA.localeCompare(nameB);
@@ -301,7 +369,11 @@ function ManageVendors() {
         });
     };
 
-    const handleViewVendor = (vendor: vendor) => {
+    const handleViewVendor = (
+        vendor: vendor,
+        initialTab: 'profile' | 'documents' | 'stalls' = 'profile',
+    ) => {
+        setViewModalInitialTab(initialTab);
         handleViewVendorHook(
             vendor,
             setViewingVendor,
@@ -311,6 +383,9 @@ function ManageVendors() {
     };
 
     const handleCloseViewModal = (open: boolean) => {
+        if (!open) {
+            setViewModalInitialTab('profile');
+        }
         setIsViewModalOpen(handleCloseViewModalHook(open, setViewingVendor));
     };
 
@@ -554,6 +629,8 @@ function ManageVendors() {
                 open={isViewModalOpen}
                 onOpenChange={handleCloseViewModal}
                 vendor={viewingVendor}
+                initialTab={viewModalInitialTab}
+                onUpdateVendors={refreshVendors}
             />
 
             <WalkInImportWizard

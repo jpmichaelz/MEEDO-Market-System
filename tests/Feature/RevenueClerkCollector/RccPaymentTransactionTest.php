@@ -445,3 +445,14 @@ test('rcc can view scan-qr page with active vendors prop', function () {
             ->where('vendors.0.stalls.0.stall_number', 'STALL-RCC-01')
         );
 });
+
+test('rcc dashboard collect action redirects to record payment page with vendor and rental query params', function () {
+    $response = $this->actingAs($this->rcc)
+        ->get(route('rcc.payment-transaction.show', $this->rental->rental_id));
+
+    $response->assertRedirect(route('rcc.record-payment.index', [
+        'vendor_id' => $this->vendor->vendor_id,
+        'rentalId' => $this->rental->rental_id,
+        'stall' => $this->stall->stall_number,
+    ]));
+});

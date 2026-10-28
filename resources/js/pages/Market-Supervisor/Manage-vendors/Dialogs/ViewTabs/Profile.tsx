@@ -1,6 +1,7 @@
 import {
     ArrowRight,
     Calendar,
+    Eye,
     FileText,
     Mail,
     MapPin,
@@ -99,6 +100,7 @@ interface ProfileTabProps {
     vendor: vendor | null;
     approvalStatus: string | undefined;
     setActiveTab: (tab: 'profile' | 'documents' | 'stalls') => void;
+    setImageZoomOpen?: (val: boolean) => void;
     fullName: string;
 }
 
@@ -106,6 +108,7 @@ export const ProfileTab = React.memo(function ProfileTab({
     vendor,
     approvalStatus,
     setActiveTab,
+    setImageZoomOpen,
     fullName,
 }: ProfileTabProps) {
     const loi =
@@ -113,12 +116,122 @@ export const ProfileTab = React.memo(function ProfileTab({
         vendor?.vendor?.letter_of_intent ??
         (vendor as any)?.letterOfIntent;
 
+    const isPending = !approvalStatus || approvalStatus === 'pending';
+
     const goToDocumentsTab = useCallback(() => {
         setActiveTab('documents');
     }, [setActiveTab]);
 
+    const openSubmittedLoiModal = useCallback(() => {
+        if (setImageZoomOpen) {
+            setImageZoomOpen(true);
+        } else {
+            setActiveTab('documents');
+        }
+    }, [setImageZoomOpen, setActiveTab]);
+
+    const approvalSection = (
+        <>
+            <SectionLabel>Approval</SectionLabel>
+
+            {/* Status card — full width always */}
+            <div
+                className={`col-span-2 sm:col-span-3 rounded-xl border p-3.5 ${
+                    approvalStatus === 'approved'
+                        ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                        : approvalStatus === 'rejected'
+                          ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                          : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                }`}
+            >
+                <div className="flex items-center justify-between mb-2.5">
+                    <div className="flex items-center gap-2">
+                        <ShieldCheck
+                            size={14}
+                            className={
+                                approvalStatus === 'approved'
+                                    ? 'text-emerald-600'
+                                    : approvalStatus === 'rejected'
+                                      ? 'text-red-600'
+                                      : 'text-amber-600'
+                            }
+                        />
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            Approval Status
+                        </span>
+                    </div>
+                    <StatusPill status={approvalStatus} />
+                </div>
+
+                {approvalStatus === 'approved' && loi?.review_date && (
+                    <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-8 text-xs text-slate-600 dark:text-slate-400">
+                        <div>
+                            Reviewed by:{' '}
+                            <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                {loi.reviewer?.first_name}{' '}
+                                {loi.reviewer?.last_name}
+                            </span>
+                        </div>
+                        <div>
+                            Date:{' '}
+                            <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                {new Date(loi.review_date).toLocaleDateString(
+                                    'en-US',
+                                    {
+                                        month: 'long',
+                                        day: 'numeric',
+                                        year: 'numeric',
+                                    },
+                                )}
+                            </span>
+                        </div>
+                    </div>
+                )}
+
+                {approvalStatus === 'rejected' &&
+                    vendor?.vendor?.rejection_reason && (
+                        <div>
+                            <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mb-1">
+                                Reason for Rejection
+                            </p>
+                            <p className="text-xs text-red-700 dark:text-red-300 bg-white/70 dark:bg-red-950/30 rounded-lg p-2.5 border border-red-200/70">
+                                {vendor.vendor.rejection_reason}
+                            </p>
+                        </div>
+                    )}
+
+                {isPending && (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <p className="text-xs text-amber-700 dark:text-amber-400">
+                            Awaiting review. Go to{' '}
+                            <button
+                                type="button"
+                                onClick={goToDocumentsTab}
+                                className="font-semibold underline underline-offset-2 cursor-pointer"
+                            >
+                                Documents
+                            </button>{' '}
+                            to approve or reject.
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={openSubmittedLoiModal}
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 text-xs font-semibold transition-colors shadow-xs shrink-0 cursor-pointer"
+                        >
+                            <Eye size={13} />
+                            <span>View Submitted LOI</span>
+                        </button>
+                    </div>
+                )}
+            </div>
+        </>
+    );
+
     return (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+            {isPending && approvalSection}
+
             <SectionLabel>Personal Information</SectionLabel>
 
             {/* Full name spans full width on mobile */}
@@ -202,87 +315,7 @@ export const ProfileTab = React.memo(function ProfileTab({
                 }
             />
 
-            <SectionLabel>Approval</SectionLabel>
-
-            {/* Status card — full width always */}
-            <div
-                className={`col-span-2 sm:col-span-3 rounded-xl border p-3.5 ${
-                    approvalStatus === 'approved'
-                        ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-                        : approvalStatus === 'rejected'
-                          ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                          : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                }`}
-            >
-                <div className="flex items-center justify-between mb-2.5">
-                    <div className="flex items-center gap-2">
-                        <ShieldCheck
-                            size={14}
-                            className={
-                                approvalStatus === 'approved'
-                                    ? 'text-emerald-600'
-                                    : approvalStatus === 'rejected'
-                                      ? 'text-red-600'
-                                      : 'text-amber-600'
-                            }
-                        />
-                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                            Approval Status
-                        </span>
-                    </div>
-                    <StatusPill status={approvalStatus} />
-                </div>
-
-                {approvalStatus === 'approved' && loi?.review_date && (
-                    <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-8 text-xs text-slate-600 dark:text-slate-400">
-                        <div>
-                            Reviewed by:{' '}
-                            <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                {loi.reviewer?.first_name}{' '}
-                                {loi.reviewer?.last_name}
-                            </span>
-                        </div>
-                        <div>
-                            Date:{' '}
-                            <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                {new Date(loi.review_date).toLocaleDateString(
-                                    'en-US',
-                                    {
-                                        month: 'long',
-                                        day: 'numeric',
-                                        year: 'numeric',
-                                    },
-                                )}
-                            </span>
-                        </div>
-                    </div>
-                )}
-
-                {approvalStatus === 'rejected' &&
-                    vendor?.vendor?.rejection_reason && (
-                        <div>
-                            <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mb-1">
-                                Reason for Rejection
-                            </p>
-                            <p className="text-xs text-red-700 dark:text-red-300 bg-white/70 dark:bg-red-950/30 rounded-lg p-2.5 border border-red-200/70">
-                                {vendor.vendor.rejection_reason}
-                            </p>
-                        </div>
-                    )}
-
-                {(!approvalStatus || approvalStatus === 'pending') && (
-                    <p className="text-xs text-amber-700 dark:text-amber-400">
-                        Awaiting review. Go to{' '}
-                        <button
-                            onClick={goToDocumentsTab}
-                            className="font-semibold underline underline-offset-2"
-                        >
-                            Documents
-                        </button>{' '}
-                        to approve or reject.
-                    </p>
-                )}
-            </div>
+            {!isPending && approvalSection}
 
             {/* Quick Access Card: Documents & QR Pass */}
             <div className="col-span-2 sm:col-span-3 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">

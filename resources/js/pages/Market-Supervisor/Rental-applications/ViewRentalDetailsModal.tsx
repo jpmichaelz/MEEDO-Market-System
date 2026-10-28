@@ -1,7 +1,8 @@
-import { Store, User } from 'lucide-react';
+import { CheckCircle2, Loader2, Store, User, XCircle } from 'lucide-react';
 
 import { useCallback, useMemo, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -9,6 +10,9 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 
+import { ApproveConfirmationDialog } from './Dialog/ApproveConfirmation';
+import { StallAlreadyOccupiedDialog } from './Dialog/StallAlreadyOccupiedDialog';
+import { useApproveConfirmation } from './Handler/ApproveConfirmation';
 import type { RentalApplication } from './types';
 import { StatusPill } from './view-pages/DetailFields';
 import { VendorDetails } from './view-pages/VendorDetails';
@@ -18,14 +22,43 @@ interface ViewRentalDetailsModalProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     application: RentalApplication | null;
+    isProcessing?: boolean;
+    onToggleApproval?: (
+        application: RentalApplication,
+        checked: boolean,
+        occupancyStartDate?: string,
+        notes?: string,
+    ) => void;
+    onRejectApplication?: (application: RentalApplication) => void;
 }
 
 export function ViewRentalDetailsModal({
     open,
     onOpenChange,
     application,
+    isProcessing = false,
+    onToggleApproval,
+    onRejectApplication,
 }: ViewRentalDetailsModalProps) {
     const [activeTab, setActiveTab] = useState<'vendor' | 'stall'>('vendor');
+
+    const {
+        isDialogOpen,
+        pendingApplication,
+        isApproving,
+        pendingNotes,
+        setIsDialogOpen,
+        isOccupiedDialogOpen,
+        occupiedApplication,
+        setIsOccupiedDialogOpen,
+        showConfirmationDialog,
+        handleDialogConfirm,
+    } = useApproveConfirmation({
+        onToggleApproval: (app, checked, occupancyStartDate, notes) => {
+            onToggleApproval?.(app, checked, occupancyStartDate, notes);
+            onOpenChange(false);
+        },
+    });
 
     const fullName = useMemo(() => {
         return [
@@ -76,6 +109,7 @@ export function ViewRentalDetailsModal({
     return (
         <Dialog open={open} onOpenChange={resetOnClose}>
             <DialogContent
+                showCloseButton={false}
                 className="
                     !p-0 overflow-hidden border-none shadow-2xl flex flex-col
                     bg-slate-100 dark:bg-slate-950
@@ -119,23 +153,35 @@ export function ViewRentalDetailsModal({
                             </div>
                         </div>
 
-                        {/* Tabs */}
-                        <div className="flex items-center gap-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 p-1 shrink-0">
-                            {tabs.map((tab) => (
-                                <button
-                                    key={tab.key}
-                                    onClick={() => handleTabClick(tab.key)}
-                                    className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${activeTab === tab.key
-                                            ? 'bg-white text-blue-700 shadow-sm'
-                                            : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                        {/* Right: Tabs + Close Button */}
+                        <div className="flex items-center gap-2 shrink-0">
+                            <div className="flex items-center gap-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 p-1 shrink-0">
+                                {tabs.map((tab) => (
+                                    <button
+                                        key={tab.key}
+                                        onClick={() => handleTabClick(tab.key)}
+                                        className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${
+                                            activeTab === tab.key
+                                                ? 'bg-white text-blue-700 shadow-sm'
+                                                : 'text-blue-100 hover:bg-white/10 hover:text-white'
                                         }`}
-                                >
-                                    {tab.icon}
-                                    <span className="hidden xs:inline sm:inline">
-                                        {tab.label}
-                                    </span>
-                                </button>
-                            ))}
+                                    >
+                                        {tab.icon}
+                                        <span className="hidden xs:inline sm:inline">
+                                            {tab.label}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => onOpenChange(false)}
+                                aria-label="Close modal"
+                                className="h-8 w-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0"
+                            >
+                                <XCircle className="w-4 h-4" />
+                            </button>
                         </div>
                     </div>
                 </DialogHeader>
@@ -152,7 +198,72 @@ export function ViewRentalDetailsModal({
                         <VendorStallDetails application={application} />
                     )}
                 </div>
+
+                {/* ── Action Footer for Pending Applications ── */}
+                {application &&
+                    application.application_status === 'pending' &&
+                    (onToggleApproval || onRejectApplication) && (
+                        <div className="flex-shrink-0 flex items-center justify-end gap-2 px-4 sm:px-6 md:px-8 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                            {onRejectApplication && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={isProcessing}
+                                    onClick={() => {
+                                        onOpenChange(false);
+                                        onRejectApplication(application);
+                                    }}
+                                    className="h-8 px-3 text-xs font-semibold text-rose-600 border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-800/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                >
+                                    <XCircle className="w-3.5 h-3.5 mr-1.5" />
+                                    Reject Application
+                                </Button>
+                            )}
+                            {onToggleApproval && (
+                                <Button
+                                    type="button"
+                                    disabled={
+                                        isProcessing ||
+                                        Boolean(application.has_conflict)
+                                    }
+                                    onClick={() =>
+                                        showConfirmationDialog(
+                                            application,
+                                            true,
+                                        )
+                                    }
+                                    className="h-8 px-3.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs"
+                                >
+                                    {isProcessing ? (
+                                        <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                                    ) : (
+                                        <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
+                                    )}
+                                    {application.has_conflict
+                                        ? 'Raffle Required'
+                                        : 'Approve Application'}
+                                </Button>
+                            )}
+                        </div>
+                    )}
             </DialogContent>
+
+            <ApproveConfirmationDialog
+                open={isDialogOpen}
+                onOpenChange={setIsDialogOpen}
+                application={pendingApplication}
+                initialNotes={pendingNotes}
+                onConfirm={(app, checked, occupancyStartDate, notes) =>
+                    handleDialogConfirm(app, checked, occupancyStartDate, notes)
+                }
+                isApproving={isApproving}
+            />
+
+            <StallAlreadyOccupiedDialog
+                open={isOccupiedDialogOpen}
+                onOpenChange={setIsOccupiedDialogOpen}
+                application={occupiedApplication}
+            />
         </Dialog>
     );
 }

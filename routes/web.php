@@ -384,7 +384,7 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     Route::get('/payment-transaction/{id}', function ($id) {
         $rental = StallRental::with('stall')->find($id);
         if ($rental && $rental->vendor_id) {
-            return redirect()->route('rcc.payment-transaction.index', [
+            return redirect()->route('rcc.record-payment.index', [
                 'vendor_id' => $rental->vendor_id,
                 'rentalId' => $rental->rental_id,
                 'stall' => $rental->stall?->stall_number,
@@ -392,12 +392,12 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
         }
         $vendor = Vendor::find($id);
         if ($vendor) {
-            return redirect()->route('rcc.payment-transaction.index', [
+            return redirect()->route('rcc.record-payment.index', [
                 'vendor_id' => $vendor->vendor_id,
             ]);
         }
 
-        return redirect()->route('rcc.payment-transaction.index');
+        return redirect()->route('rcc.record-payment.index');
     })->name('payment-transaction.show');
 
     Route::get('/payment-transaction/{paymentId}/receipt', [PaymentReceiptController::class, 'preview'])->name('payment-transaction.receipt.preview');

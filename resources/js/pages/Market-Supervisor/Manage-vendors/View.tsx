@@ -1,7 +1,16 @@
-import { FileText, Store, User } from 'lucide-react';
+import {
+    CheckCircle2,
+    ExternalLink,
+    FileText,
+    ShieldCheck,
+    Store,
+    User,
+    X,
+} from 'lucide-react';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -58,19 +67,29 @@ interface ViewVendorModalProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     vendor: vendor | null;
+    initialTab?: 'profile' | 'documents' | 'stalls';
+    onUpdateVendors?: () => void;
 }
 
 export function ViewVendorModal({
     open,
     onOpenChange,
     vendor,
+    initialTab = 'profile',
+    onUpdateVendors,
 }: ViewVendorModalProps) {
     const [activeTab, setActiveTab] = useState<
         'profile' | 'documents' | 'stalls'
-    >('profile');
+    >(initialTab);
     const [imageZoomOpen, setImageZoomOpen] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
     const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
+
+    useEffect(() => {
+        if (open) {
+            setActiveTab(initialTab);
+        }
+    }, [open, initialTab]);
 
     const vendorId =
         vendor?.vendor_id ??
@@ -100,7 +119,9 @@ export function ViewVendorModal({
         loi?.file_name?.includes('Physical') ||
         (vendor as any)?.record_source === 'walk_in_digital';
     const streamLoiUrl =
-        vendorId && loi && !isPhysicalLoi ? `/staff/vendors/${vendorId}/loi-file` : null;
+        vendorId && loi && !isPhysicalLoi
+            ? `/staff/vendors/${vendorId}/loi-file`
+            : null;
     const loiUrl = isPhysicalLoi
         ? null
         : ((loi as any)?.file_url ??
@@ -139,10 +160,15 @@ export function ViewVendorModal({
 
     const handleApprove = useCallback(() => {
         if (!vendor) return;
-        ApprovalHandler.approveLetter(vendor, setIsProcessing, () =>
-            window.location.reload(),
-        );
-    }, [vendor]);
+        ApprovalHandler.approveLetter(vendor, setIsProcessing, () => {
+            onOpenChange(false);
+            if (onUpdateVendors) {
+                onUpdateVendors();
+            } else {
+                window.location.reload();
+            }
+        });
+    }, [vendor, onOpenChange, onUpdateVendors]);
 
     const handleReject = useCallback(
         () => RejectHandler.handleReject(() => setRejectDialogOpen(true)),
@@ -156,10 +182,17 @@ export function ViewVendorModal({
                 reason,
                 setIsProcessing,
                 () => setRejectDialogOpen(false),
-                () => window.location.reload(),
+                () => {
+                    onOpenChange(false);
+                    if (onUpdateVendors) {
+                        onUpdateVendors();
+                    } else {
+                        window.location.reload();
+                    }
+                },
             );
         },
-        [],
+        [onOpenChange, onUpdateVendors],
     );
 
     const handleTabClick = useCallback(
@@ -201,6 +234,7 @@ export function ViewVendorModal({
                   Desktop: large centered dialog
                 */}
                 <DialogContent
+                    showCloseButton={false}
                     className="
                     !p-0 overflow-hidden border-none shadow-2xl flex flex-col
                     bg-slate-100 dark:bg-slate-950
@@ -240,27 +274,40 @@ export function ViewVendorModal({
                                 </div>
                             </div>
 
-                            {/* Tabs */}
-                            <div className="flex items-center gap-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 p-1 shrink-0">
-                                {tabs.map((tab) => (
-                                    <button
-                                        key={tab.key}
-                                        onClick={() => handleTabClick(tab.key)}
-                                        className={`relative flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${
-                                            activeTab === tab.key
-                                                ? 'bg-white text-blue-700 shadow-sm'
-                                                : 'text-blue-100 hover:bg-white/10 hover:text-white'
-                                        }`}
-                                    >
-                                        {tab.icon}
-                                        <span className="hidden xs:inline sm:inline">
-                                            {tab.label}
-                                        </span>
-                                        {tab.badge && (
-                                            <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white" />
-                                        )}
-                                    </button>
-                                ))}
+                            {/* Right: Tabs + Close Button */}
+                            <div className="flex items-center gap-2 shrink-0">
+                                <div className="flex items-center gap-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 p-1 shrink-0">
+                                    {tabs.map((tab) => (
+                                        <button
+                                            key={tab.key}
+                                            onClick={() =>
+                                                handleTabClick(tab.key)
+                                            }
+                                            className={`relative flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${
+                                                activeTab === tab.key
+                                                    ? 'bg-white text-blue-700 shadow-sm'
+                                                    : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                                            }`}
+                                        >
+                                            {tab.icon}
+                                            <span className="hidden xs:inline sm:inline">
+                                                {tab.label}
+                                            </span>
+                                            {tab.badge && (
+                                                <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white" />
+                                            )}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => onOpenChange(false)}
+                                    aria-label="Close modal"
+                                    className="h-8 w-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0"
+                                >
+                                    <X className="w-4 h-4" />
+                                </button>
                             </div>
                         </div>
                     </DialogHeader>
@@ -273,6 +320,7 @@ export function ViewVendorModal({
                                 vendor={vendor}
                                 approvalStatus={approvalStatus}
                                 setActiveTab={handleTabClick}
+                                setImageZoomOpen={setImageZoomOpen}
                                 fullName={fullName}
                             />
                         )}
@@ -306,41 +354,173 @@ export function ViewVendorModal({
             <Dialog open={imageZoomOpen} onOpenChange={setImageZoomOpen}>
                 <DialogContent
                     className="
-                    !p-3 overflow-hidden border-none shadow-2xl
-                    bg-white dark:bg-slate-950 flex items-center justify-center
+                    !p-0 overflow-hidden border-none shadow-2xl flex flex-col
+                    bg-white dark:bg-slate-950
                     !w-screen !max-w-none !h-[100dvh] !rounded-none !top-0 !left-0 !translate-x-0 !translate-y-0
                     sm:!w-[90vw] sm:!max-w-[900px] sm:!h-[90vh] sm:!rounded-2xl sm:!top-1/2 sm:!left-1/2 sm:!-translate-x-1/2 sm:!-translate-y-1/2
                 "
                 >
-                    {loiUrl &&
-                        (loiUrl.toLowerCase().includes('.pdf') ||
-                        loi?.file_path?.toLowerCase().endsWith('.pdf') ||
-                        loi?.file_name?.toLowerCase().endsWith('.pdf') ? (
-                            <iframe
-                                src={loiUrl}
-                                title="Letter of Intent Document"
-                                className="w-full h-full rounded-lg border-0"
-                            />
-                        ) : (
-                            <img
-                                src={loiUrl}
-                                className="max-w-full max-h-full object-contain rounded-lg"
-                                alt="Letter of Intent — Full View"
-                                onError={(e) => {
-                                    if (vendorId) {
-                                        const target = e.currentTarget;
-                                        const fallback = `/staff/vendors/${vendorId}/loi-file`;
-                                        if (
-                                            !target.src.includes(
-                                                '/staff/vendors/',
-                                            )
-                                        ) {
-                                            target.src = fallback;
+                    <DialogHeader className="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex-shrink-0">
+                        <div className="flex items-center justify-between gap-3 pr-6">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+                                    <FileText size={16} />
+                                </div>
+                                <div className="min-w-0 text-left">
+                                    <DialogTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                                        Submitted Letter of Intent (LOI)
+                                    </DialogTitle>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                        {fullName || 'Vendor'}
+                                    </p>
+                                </div>
+                            </div>
+                            <StatusPill status={approvalStatus} />
+                        </div>
+                    </DialogHeader>
+
+                    <div className="flex-1 overflow-auto p-3 sm:p-4 bg-slate-100/70 dark:bg-slate-950 flex items-center justify-center">
+                        {isPhysicalLoi ? (
+                            <div className="flex flex-col items-center justify-center p-6 text-center space-y-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md shadow-xs">
+                                <div className="p-3.5 rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 shadow-xs">
+                                    <ShieldCheck size={36} />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                        <ShieldCheck
+                                            size={13}
+                                            className="text-emerald-600"
+                                        />
+                                        <span>Physical Paper LOI Verified</span>
+                                    </div>
+                                    <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200 pt-1">
+                                        Physical Hardcopy Filed in MEEDO Office
+                                    </h5>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                                        This walk-in vendor submitted a signed
+                                        physical Letter of Intent directly to
+                                        the MEEDO Market Office.
+                                    </p>
+                                </div>
+                                <div className="text-[10px] text-slate-500 font-mono bg-slate-50 dark:bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700">
+                                    Archive Record:{' '}
+                                    {loi?.file_name ||
+                                        'Physical Paper LOI (Verified in Office)'}
+                                </div>
+                            </div>
+                        ) : loiUrl ? (
+                            loiUrl.toLowerCase().includes('.pdf') ||
+                            loi?.file_path?.toLowerCase().endsWith('.pdf') ||
+                            loi?.file_name?.toLowerCase().endsWith('.pdf') ? (
+                                <iframe
+                                    src={loiUrl}
+                                    title="Letter of Intent Document"
+                                    className="w-full h-full rounded-lg border-0 bg-white"
+                                />
+                            ) : (
+                                <img
+                                    src={loiUrl}
+                                    className="max-w-full max-h-full object-contain rounded-lg shadow-sm"
+                                    alt="Letter of Intent — Full View"
+                                    onError={(e) => {
+                                        if (vendorId) {
+                                            const target = e.currentTarget;
+                                            const fallback = `/staff/vendors/${vendorId}/loi-file`;
+                                            if (
+                                                !target.src.includes(
+                                                    '/staff/vendors/',
+                                                )
+                                            ) {
+                                                target.src = fallback;
+                                            }
                                         }
+                                    }}
+                                />
+                            )
+                        ) : (
+                            <div className="text-center py-8 px-4">
+                                <FileText
+                                    size={36}
+                                    className="mx-auto mb-2 text-slate-300 dark:text-slate-600"
+                                />
+                                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                    No Letter of Intent Uploaded
+                                </p>
+                                <p className="text-[11px] text-slate-400 mt-1">
+                                    The vendor has not submitted a Letter of
+                                    Intent yet.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
+                        <div>
+                            {loiUrl && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        window.open(
+                                            loiUrl,
+                                            '_blank',
+                                            'noopener,noreferrer',
+                                        )
                                     }
-                                }}
-                            />
-                        ))}
+                                    className="h-8 text-xs gap-1.5 rounded-xl"
+                                >
+                                    <ExternalLink size={13} />
+                                    Open in New Tab
+                                </Button>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-2 ml-auto">
+                            {(!approvalStatus ||
+                                approvalStatus === 'pending') &&
+                                (loiUrl || isPhysicalLoi) && (
+                                    <>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            disabled={isProcessing}
+                                            onClick={() => {
+                                                setImageZoomOpen(false);
+                                                handleReject();
+                                            }}
+                                            className="h-8 text-xs gap-1.5 rounded-xl border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/30 dark:border-rose-900/50 dark:text-rose-400 font-semibold"
+                                        >
+                                            <X size={13} />
+                                            Reject Application
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            disabled={isProcessing}
+                                            onClick={() => {
+                                                setImageZoomOpen(false);
+                                                handleApprove();
+                                            }}
+                                            className="h-8 text-xs gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                                        >
+                                            <CheckCircle2 size={13} />
+                                            Approve Vendor
+                                        </Button>
+                                    </>
+                                )}
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setImageZoomOpen(false)}
+                                className="h-8 text-xs rounded-xl"
+                            >
+                                Close
+                            </Button>
+                        </div>
+                    </div>
                 </DialogContent>
             </Dialog>
 

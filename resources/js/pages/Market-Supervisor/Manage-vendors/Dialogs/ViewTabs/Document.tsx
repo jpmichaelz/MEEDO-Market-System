@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
 import {
     Calendar,
     Download,
@@ -11,9 +14,6 @@ import {
     X,
 } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
 import type { vendor } from '../../type';
 
 function StatusPill({ status }: { status?: string }) {
@@ -80,8 +80,14 @@ export const DocumentTab = React.memo(function DocumentTab({
     fullName,
 }: DocumentTabProps) {
     const [isDownloadingQr, setIsDownloadingQr] = useState(false);
-    const loi = vendor?.letter_of_intent ?? vendor?.vendor?.letter_of_intent ?? (vendor as any)?.letterOfIntent;
-    const vendorId = vendor?.user_id ?? vendor?.vendor_id ?? (vendor?.vendor as any)?.vendor_id;
+    const loi =
+        vendor?.letter_of_intent ??
+        vendor?.vendor?.letter_of_intent ??
+        (vendor as any)?.letterOfIntent;
+    const vendorId =
+        vendor?.user_id ??
+        vendor?.vendor_id ??
+        (vendor?.vendor as any)?.vendor_id;
     const stallNumber =
         vendor?.stall_number ?? vendor?.vendor?.stall_number ?? null;
 
@@ -171,7 +177,9 @@ export const DocumentTab = React.memo(function DocumentTab({
                             </span>
                             <span className="font-semibold text-slate-800 dark:text-slate-200 block mt-0.5">
                                 {vendor?.created_at
-                                    ? new Date(vendor.created_at).toLocaleDateString('en-US', {
+                                    ? new Date(
+                                          vendor.created_at,
+                                      ).toLocaleDateString('en-US', {
                                           month: 'short',
                                           day: 'numeric',
                                           year: 'numeric',
@@ -188,7 +196,9 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 {isPhysicalLoi
                                     ? 'Physical Paper (In-Person)'
                                     : loi?.created_at
-                                      ? new Date(loi.created_at).toLocaleDateString('en-US', {
+                                      ? new Date(
+                                            loi.created_at,
+                                        ).toLocaleDateString('en-US', {
                                             month: 'short',
                                             day: 'numeric',
                                             year: 'numeric',
@@ -203,7 +213,8 @@ export const DocumentTab = React.memo(function DocumentTab({
                                     <UserCheck size={11} /> Reviewed By
                                 </span>
                                 <span className="font-semibold text-slate-800 dark:text-slate-200 block mt-0.5 truncate">
-                                    {loi.reviewer.first_name} {loi.reviewer.last_name}
+                                    {loi.reviewer.first_name}{' '}
+                                    {loi.reviewer.last_name}
                                 </span>
                             </div>
                         )}
@@ -218,24 +229,33 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 </div>
                                 <div className="space-y-1.5">
                                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                        <ShieldCheck size={13} className="text-emerald-600" />
+                                        <ShieldCheck
+                                            size={13}
+                                            className="text-emerald-600"
+                                        />
                                         <span>Physical Paper LOI Verified</span>
                                     </div>
                                     <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200 pt-1">
                                         Physical Hardcopy Filed in MEEDO Office
                                     </h5>
                                     <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
-                                        This walk-in vendor submitted a signed physical Letter of Intent directly to the MEEDO Market Office. The hardcopy is officially archived in the office filing records.
+                                        This walk-in vendor submitted a signed
+                                        physical Letter of Intent directly to
+                                        the MEEDO Market Office. The hardcopy is
+                                        officially archived in the office filing
+                                        records.
                                     </p>
                                 </div>
                                 <div className="text-[10px] text-slate-500 font-mono bg-white dark:bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700">
-                                    Archive Record: {loi?.file_name || 'Physical Paper LOI (Verified in Office)'}
+                                    Archive Record:{' '}
+                                    {loi?.file_name ||
+                                        'Physical Paper LOI (Verified in Office)'}
                                 </div>
                             </div>
                         ) : loiUrl ? (
-                            (loiUrl.toLowerCase().includes('.pdf') ||
+                            loiUrl.toLowerCase().includes('.pdf') ||
                             loi?.file_path?.toLowerCase().endsWith('.pdf') ||
-                            loi?.file_name?.toLowerCase().endsWith('.pdf')) ? (
+                            loi?.file_name?.toLowerCase().endsWith('.pdf') ? (
                                 <div className="flex flex-col items-center justify-center p-6 text-center space-y-3">
                                     <div className="p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400">
                                         <FileText size={36} />
@@ -245,7 +265,8 @@ export const DocumentTab = React.memo(function DocumentTab({
                                             PDF Document Attached
                                         </p>
                                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                            Letter of intent is submitted as a PDF document.
+                                            Letter of intent is submitted as a
+                                            PDF document.
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-2 pt-1">
@@ -283,7 +304,11 @@ export const DocumentTab = React.memo(function DocumentTab({
                                             if (vendorId) {
                                                 const target = e.currentTarget;
                                                 const fallback = `/staff/vendors/${vendorId}/loi-file`;
-                                                if (!target.src.includes('/staff/vendors/')) {
+                                                if (
+                                                    !target.src.includes(
+                                                        '/staff/vendors/',
+                                                    )
+                                                ) {
                                                     target.src = fallback;
                                                 }
                                             }
@@ -311,33 +336,39 @@ export const DocumentTab = React.memo(function DocumentTab({
                                     No Document Uploaded
                                 </p>
                                 <p className="text-[11px] text-slate-400 mt-0.5">
-                                    The vendor has not submitted a Letter of Intent yet.
+                                    The vendor has not submitted a Letter of
+                                    Intent yet.
                                 </p>
                             </div>
                         )}
                     </div>
 
                     {/* Download & Rejection Reason Bar */}
-                    {approvalStatus === 'rejected' && vendor?.vendor?.rejection_reason && (
-                        <div className="rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/60 dark:bg-rose-950/30 p-3 text-xs">
-                            <span className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
-                                Rejection Reason:
-                            </span>
-                            <p className="text-rose-800 dark:text-rose-300">
-                                {vendor.vendor.rejection_reason}
-                            </p>
-                        </div>
-                    )}
+                    {approvalStatus === 'rejected' &&
+                        vendor?.vendor?.rejection_reason && (
+                            <div className="rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/60 dark:bg-rose-950/30 p-3 text-xs">
+                                <span className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
+                                    Rejection Reason:
+                                </span>
+                                <p className="text-rose-800 dark:text-rose-300">
+                                    {vendor.vendor.rejection_reason}
+                                </p>
+                            </div>
+                        )}
 
                     {isPhysicalLoi && (
                         <div className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs">
-                            <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
+                            <ShieldCheck
+                                size={16}
+                                className="text-emerald-600 shrink-0"
+                            />
                             <div>
                                 <span className="font-bold text-emerald-900 dark:text-emerald-200 block text-xs">
                                     Physical Document on File
                                 </span>
                                 <span className="text-[11px] text-emerald-700 dark:text-emerald-400">
-                                    Verified in person. Digital upload is not required for this walk-in vendor.
+                                    Verified in person. Digital upload is not
+                                    required for this walk-in vendor.
                                 </span>
                             </div>
                         </div>
@@ -356,19 +387,24 @@ export const DocumentTab = React.memo(function DocumentTab({
                 </div>
 
                 {/* Supervisor Quick Actions Toolbar */}
-                {loiUrl && (
+                {(loiUrl || isPhysicalLoi) && (
                     <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-900/60 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 w-full sm:w-auto">
                             <Switch
                                 aria-label="Approve vendor registration"
                                 checked={approvalStatus === 'approved'}
                                 onCheckedChange={handleApproveToggle}
-                                disabled={isProcessing || approvalStatus === 'approved'}
+                                disabled={
+                                    isProcessing ||
+                                    approvalStatus === 'approved'
+                                }
                                 className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-slate-300 cursor-pointer"
                             />
                             <div className="flex flex-col">
                                 <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                                    {approvalStatus === 'approved' ? 'Vendor Approved' : 'Approve Registration'}
+                                    {approvalStatus === 'approved'
+                                        ? 'Vendor Approved'
+                                        : 'Approve Registration'}
                                 </span>
                                 <span className="text-[10px] text-slate-500">
                                     {approvalStatus === 'approved'
@@ -405,7 +441,8 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 Official Vendor Inspection Pass
                             </h4>
                             <p className="text-[11px] text-blue-700/80 dark:text-blue-300/80">
-                                Scan QR code for verification & digital inspection
+                                Scan QR code for verification & digital
+                                inspection
                             </p>
                         </div>
                     </div>
@@ -421,8 +458,14 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 className="w-16 h-16 sm:w-20 sm:h-20 object-contain"
                                 onError={(e) => {
                                     const target = e.currentTarget;
-                                    const fallbackId = vendor?.vendor_id ?? (vendor?.vendor as any)?.vendor_id ?? vendor?.user_id;
-                                    if (!target.dataset.fallbackTried && fallbackId) {
+                                    const fallbackId =
+                                        vendor?.vendor_id ??
+                                        (vendor?.vendor as any)?.vendor_id ??
+                                        vendor?.user_id;
+                                    if (
+                                        !target.dataset.fallbackTried &&
+                                        fallbackId
+                                    ) {
                                         target.dataset.fallbackTried = 'true';
                                         target.src = `/staff/vendors/${fallbackId}/qr-image?t=${Date.now()}`;
                                     }
@@ -442,10 +485,13 @@ export const DocumentTab = React.memo(function DocumentTab({
                             {fullName}
                         </h5>
                         <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
-                            {stallNumber ? `Assigned Stall #${stallNumber}` : 'Stall not yet assigned'}
+                            {stallNumber
+                                ? `Assigned Stall #${stallNumber}`
+                                : 'Stall not yet assigned'}
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Generates a printable ID card containing vendor details and QR badge.
+                            Generates a printable ID card containing vendor
+                            details and QR badge.
                         </p>
                     </div>
 
@@ -456,7 +502,9 @@ export const DocumentTab = React.memo(function DocumentTab({
                             className="w-full sm:w-auto shrink-0 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white font-semibold h-9 text-xs px-4 gap-2"
                         >
                             <Download size={13} />
-                            {isDownloadingQr ? 'Generating Pass…' : 'Download QR Card'}
+                            {isDownloadingQr
+                                ? 'Generating Pass…'
+                                : 'Download QR Card'}
                         </Button>
                     )}
                 </div>
@@ -465,4 +513,3 @@ export const DocumentTab = React.memo(function DocumentTab({
     );
 });
 DocumentTab.displayName = 'DocumentTab';
-

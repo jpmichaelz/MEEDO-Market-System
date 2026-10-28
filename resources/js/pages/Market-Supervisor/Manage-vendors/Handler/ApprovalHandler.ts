@@ -11,7 +11,10 @@ export class ApprovalHandler {
         onProcessingChange: (isProcessing: boolean) => void,
         onSuccess?: () => void
     ): Promise<void> {
-        if (!vendorData?.vendor?.letter_of_intent?.loi_id) return;
+        const loiId =
+            vendorData?.vendor?.letter_of_intent?.loi_id ??
+            vendorData?.letter_of_intent?.loi_id;
+        if (!loiId) return;
 
         // If currently offline, queue into IndexedDB Outbox
         if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -30,7 +33,7 @@ export class ApprovalHandler {
                 title: `LOI Approval: ${vendorName}`,
                 subtitle: `Vendor ID: ${vendorData.vendor_id || vendorData.user_id}`,
                 payload: {
-                    loi_id: vendorData.vendor.letter_of_intent.loi_id,
+                    loi_id: loiId,
                     approval_status: 'approved',
                 },
             });
@@ -46,7 +49,7 @@ export class ApprovalHandler {
                 `/market-supervisor/vendors/${vendorData.user_id}/approve`,
                 {
                     approval_status: 'approved',
-                    loi_id: vendorData.vendor.letter_of_intent.loi_id,
+                    loi_id: loiId,
                 },
             );
 

@@ -68,6 +68,7 @@ function ContractTerminations({
     const page = usePage();
     const urlParams = new URLSearchParams(page.url.split('?')[1] || '');
     const initialTab = (urlParams.get('tab') as 'pending' | 'active' | 'terminated') || 'pending';
+    const reviewRentalId = urlParams.get('reviewRentalId');
 
     const [activeTab, setActiveTab] = useState<'pending' | 'active' | 'terminated'>(initialTab);
 
@@ -98,6 +99,22 @@ function ContractTerminations({
         });
         setReviewDialogOpen(true);
     };
+
+    // Auto-open review dialog when navigating from dashboard with reviewRentalId
+    useEffect(() => {
+        if (reviewRentalId) {
+            const matched = pendingRequests.find(
+                (req) => String(req.rental_id) === String(reviewRentalId),
+            );
+            if (matched) {
+                setActiveTab('pending');
+                handleOpenReview(matched);
+            }
+            if (typeof window !== 'undefined') {
+                window.history.replaceState({}, '', window.location.pathname);
+            }
+        }
+    }, [reviewRentalId, pendingRequests]);
 
     // Open force-terminate dialog from active rentals table
     const handleOpenTerminate = (rental: ActiveRentalItem) => {

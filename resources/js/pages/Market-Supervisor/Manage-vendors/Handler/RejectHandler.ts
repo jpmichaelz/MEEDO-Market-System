@@ -17,7 +17,10 @@ export class RejectHandler {
         onDialogClose: () => void,
         onSuccess?: () => void
     ): Promise<void> {
-        if (!vendorData?.vendor?.letter_of_intent?.loi_id) return;
+        const loiId =
+            vendorData?.vendor?.letter_of_intent?.loi_id ??
+            vendorData?.letter_of_intent?.loi_id;
+        if (!loiId) return;
 
         // If currently offline, queue into IndexedDB Outbox
         if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -36,7 +39,7 @@ export class RejectHandler {
                 title: `LOI Rejection: ${vendorName}`,
                 subtitle: `Reason: ${reason}`,
                 payload: {
-                    loi_id: vendorData.vendor.letter_of_intent.loi_id,
+                    loi_id: loiId,
                     approval_status: 'rejected',
                     rejection_reason: reason,
                 },
@@ -53,7 +56,7 @@ export class RejectHandler {
             const response = await axios.patch(
                 `/market-supervisor/vendors/${vendorData.user_id}/reject`,
                 {
-                    loi_id: vendorData.vendor.letter_of_intent.loi_id,
+                    loi_id: loiId,
                     rejection_reason: reason,
                 },
             );
