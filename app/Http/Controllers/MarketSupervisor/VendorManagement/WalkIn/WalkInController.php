@@ -595,9 +595,10 @@ class WalkInController extends Controller
                                 ]);
                             }
 
-                            $billingMonth = $startDate->copy()->startOfMonth()->toDateString();
-                            $dueDay = min((int) $startDate->day, (int) $startDate->copy()->endOfMonth()->day);
-                            $dueDate = $startDate->copy()->startOfMonth()->setDay($dueDay);
+                            $firstBillDate = $startDate->copy()->addMonth();
+                            $billingMonth = $firstBillDate->copy()->startOfMonth()->toDateString();
+                            $dueDay = min((int) $startDate->day, (int) $firstBillDate->copy()->endOfMonth()->day);
+                            $dueDate = $firstBillDate->copy()->setDay($dueDay);
                             $isOverdue = $dueDate->copy()->startOfDay()->lt(now()->startOfDay());
 
                             $billNumber = 'BILL-'.$stallRental->rental_id.'-'.now()->format('YmdHis').'-'.rand(1000, 9999);
@@ -615,7 +616,7 @@ class WalkInController extends Controller
 
                             $stallRental->update([
                                 'last_bill_generated_date' => $billingMonth,
-                                'payment_status' => $isOverdue ? 'overdue' : 'unpaid',
+                                'payment_status' => $isOverdue ? 'overdue' : 'paid',
                             ]);
                         }
                     }

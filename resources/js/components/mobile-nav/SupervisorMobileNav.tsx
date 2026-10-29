@@ -37,7 +37,6 @@ export default function SupervisorMobileNav() {
     const pendingTickets = Number(navigationBadges['maintenanceTickets'] || 0);
     const pendingVendors = Number(navigationBadges['manageVendors'] || 0);
     const pendingTerminations = Number(navigationBadges['contractTerminations'] || 0);
-    const pendingPayments = Number(navigationBadges['paymentTransactions'] || 0);
 
     // Secondary categories organized for Market Supervisor
     const supervisorSections: ActionSheetSection[] = useMemo(
@@ -75,8 +74,6 @@ export default function SupervisorMobileNav() {
                         label: 'Payments History & Ledgers',
                         href: marketSupervisorRoutes.payment.index().url,
                         icon: PhilippinePeso,
-                        badgeCount: pendingPayments,
-                        badgeVariant: 'urgent',
                         description: 'Daily market collections and stall dues',
                     },
                     {
@@ -88,11 +85,11 @@ export default function SupervisorMobileNav() {
                 ],
             },
         ],
-        [pendingTickets, pendingTerminations, pendingPayments],
+        [pendingTickets, pendingTerminations],
     );
 
     const totalMenuBadges =
-        pendingTickets + pendingTerminations + pendingPayments;
+        pendingTickets + pendingTerminations;
 
     // 4 High-Frequency Field Tabs + 1 "More" Menu:
     // 1. Overview -> /market-supervisor/dashboard

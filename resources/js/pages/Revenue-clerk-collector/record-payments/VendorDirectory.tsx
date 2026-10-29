@@ -21,6 +21,8 @@ export interface SearchedVendor {
     stalls: Array<{
         rental_id: number;
         rental_status: string;
+        payment_status?: string;
+        is_overdue?: boolean;
         stall_number: string;
         section_name: string;
         establishment: string;
@@ -314,6 +316,9 @@ export default function VendorDirectory({
                                                     s.rental_status ===
                                                     'pending',
                                             );
+                                        const hasOverdue = vendor.stalls.some(
+                                            (s) => Boolean(s.is_overdue),
+                                        );
                                         const totalBalance =
                                             vendor.stalls.reduce(
                                                 (sum, s) =>
@@ -326,9 +331,11 @@ export default function VendorDirectory({
                                             ? 'bg-emerald-50 dark:bg-emerald-950/40 ring-1 ring-inset ring-emerald-500/30'
                                             : hasPendingDeposit
                                               ? 'bg-amber-50/30 dark:bg-amber-950/20 hover:bg-amber-50/60 dark:hover:bg-amber-950/35'
-                                              : totalBalance > 0
+                                              : hasOverdue
                                                 ? 'bg-rose-50/30 dark:bg-rose-950/20 hover:bg-rose-50/60 dark:hover:bg-rose-950/35'
-                                                : 'bg-white dark:bg-[#161B26] hover:bg-slate-50/80 dark:hover:bg-slate-900/50';
+                                                : totalBalance > 0
+                                                  ? 'bg-blue-50/20 dark:bg-blue-950/20 hover:bg-blue-50/40 dark:hover:bg-blue-950/30'
+                                                  : 'bg-white dark:bg-[#161B26] hover:bg-slate-50/80 dark:hover:bg-slate-900/50';
 
                                         return (
                                             <tr
@@ -407,10 +414,15 @@ export default function VendorDirectory({
                                                                 Deposit Due
                                                             </span>
                                                         </span>
-                                                    ) : totalBalance > 0 ? (
+                                                    ) : hasOverdue ? (
                                                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/70 shadow-2xs">
                                                             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                                                             <span>Overdue</span>
+                                                        </span>
+                                                    ) : totalBalance > 0 ? (
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/70 shadow-2xs">
+                                                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                                                            <span>Rent Due</span>
                                                         </span>
                                                     ) : (
                                                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 shadow-2xs">
@@ -423,7 +435,11 @@ export default function VendorDirectory({
                                                 {/* Balance Due */}
                                                 <td className="py-3 px-4 text-right">
                                                     {totalBalance > 0 ? (
-                                                        <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60 shadow-2xs">
+                                                        <span className={`inline-block px-2.5 py-0.5 rounded-md text-xs font-mono font-bold shadow-2xs ${
+                                                            hasOverdue
+                                                                ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60'
+                                                                : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60'
+                                                        }`}>
                                                             {formatCurrency(
                                                                 totalBalance,
                                                             )}
@@ -480,6 +496,9 @@ export default function VendorDirectory({
                             const hasPendingDeposit = vendor.stalls.some(
                                 (s) => s.rental_status === 'pending',
                             );
+                            const hasOverdue = vendor.stalls.some(
+                                (s) => Boolean(s.is_overdue),
+                            );
                             const totalBalance = vendor.stalls.reduce(
                                 (sum, s) => sum + (s.current_balance || 0),
                                 0,
@@ -494,23 +513,29 @@ export default function VendorDirectory({
 
                             const headerBgClass = hasPendingDeposit
                                 ? 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-200/80 dark:border-amber-800/60'
-                                : totalBalance > 0
+                                : hasOverdue
                                   ? 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-200/80 dark:border-rose-800/60'
-                                  : 'bg-slate-50/90 dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800';
+                                  : totalBalance > 0
+                                    ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-200/80 dark:border-blue-800/60'
+                                    : 'bg-slate-50/90 dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800';
 
                             const avatarMobileClass = hasPendingDeposit
                                 ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 border-amber-200 dark:border-amber-800'
-                                : totalBalance > 0
+                                : hasOverdue
                                   ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200 border-rose-200 dark:border-rose-800'
-                                  : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+                                  : totalBalance > 0
+                                    ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200 border-blue-200 dark:border-blue-800'
+                                    : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
 
                             const cardBorderClass = isSelected
                                 ? 'bg-emerald-50/60 dark:bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/20'
                                 : hasPendingDeposit
                                   ? 'bg-white dark:bg-[#161B26] border-amber-300 dark:border-amber-700/80 hover:border-amber-400'
-                                  : totalBalance > 0
+                                  : hasOverdue
                                     ? 'bg-white dark:bg-[#161B26] border-rose-300 dark:border-rose-700/80 hover:border-rose-400'
-                                    : 'bg-white dark:bg-[#161B26] border-emerald-200 dark:border-emerald-800/70 hover:border-emerald-300';
+                                    : totalBalance > 0
+                                      ? 'bg-white dark:bg-[#161B26] border-blue-300 dark:border-blue-700/80 hover:border-blue-400'
+                                      : 'bg-white dark:bg-[#161B26] border-emerald-200 dark:border-emerald-800/70 hover:border-emerald-300';
 
                             return (
                                 <div
@@ -541,8 +566,13 @@ export default function VendorDirectory({
                                             <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/60">
                                                 Deposit Due
                                             </span>
-                                        ) : totalBalance > 0 ? (
+                                        ) : hasOverdue ? (
                                             <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900/60">
+                                                {formatCurrency(totalBalance)}{' '}
+                                                Overdue
+                                            </span>
+                                        ) : totalBalance > 0 ? (
+                                            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900/60">
                                                 {formatCurrency(totalBalance)}{' '}
                                                 Due
                                             </span>

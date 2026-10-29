@@ -100,8 +100,8 @@ function RevenueDashboard({
         <>
             <Head title="Dashboard" />
 
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 pb-16 sm:p-1.5 sm:pb-20 md:p-2 md:pb-16 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5 pb-6 sm:pb-8">
+            <div className="w-full bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 pb-24 sm:p-1.5 sm:pb-28 md:p-2 md:pb-3 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Page Header */}
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3 pb-0.5">
                         <div className="flex items-start justify-between gap-2">

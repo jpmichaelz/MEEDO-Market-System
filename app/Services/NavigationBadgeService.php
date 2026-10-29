@@ -131,47 +131,15 @@ class NavigationBadgeService
      */
     protected function getRccBadges(): array
     {
-        // 1. Pending security deposits (rentals awaiting initial deposit payment)
+        // Pending security deposits (rentals awaiting initial deposit payment to activate stall)
         $pendingDeposits = StallRental::query()
             ->where('rental_status', 'pending')
             ->whereHas('vendor')
             ->count();
 
-        // 2. Overdue payments (active tenancies with overdue status or overdue unpaid bills)
-        $overduePayments = StallRental::query()
-            ->where('rental_status', 'active')
-            ->where(function ($query) {
-                $query->where('payment_status', 'overdue')
-                    ->orWhereHas('rentalBills', function ($b) {
-                        $b->where(function ($sub) {
-                            $sub->where('status', 'overdue')
-                                ->orWhere(function ($due) {
-                                    $due->whereIn('status', ['pending', 'partial'])
-                                        ->where('due_date', '<', now()->startOfDay());
-                                });
-                        });
-                    });
-            })
-            ->whereHas('vendor')
-            ->count();
-
-        // Priority: Red ('urgent') for overdue dues, Amber ('warning') for pending security deposits
-        if ($overduePayments > 0) {
-            $paymentTransactionsCount = $overduePayments;
-            $paymentTransactionsVariant = 'urgent';
-        } elseif ($pendingDeposits > 0) {
-            $paymentTransactionsCount = $pendingDeposits;
-            $paymentTransactionsVariant = 'warning';
-        } else {
-            $paymentTransactionsCount = 0;
-            $paymentTransactionsVariant = 'default';
-        }
-
         return [
             'pendingDeposits' => $pendingDeposits,
-            'overduePayments' => $overduePayments,
-            'paymentTransactions' => $paymentTransactionsCount,
-            'paymentTransactionsVariant' => $paymentTransactionsVariant,
+            'pendingDepositsVariant' => 'warning',
         ];
     }
 

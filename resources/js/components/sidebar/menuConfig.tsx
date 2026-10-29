@@ -225,8 +225,6 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
                     label: 'Payment Transaction',
                     href: '/rcc/payment-transaction',
                     icon: FileText,
-                    badgeKey: 'paymentTransactions',
-                    badgeVariant: 'urgent',
                 },
                 {
                     label: 'Payments History',

@@ -118,3 +118,47 @@ test('view rental applications does not load non-conflict applications into conf
     expect($data['conflictGroups'])->toBeEmpty();
     expect($data['applications']['data'])->toHaveCount(10);
 });
+
+test('view rental applications loads all applications so in-memory client filtering finds older applications', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+
+    // Create 15 normal stalls with 1 application each
+    $createdApps = [];
+    foreach (range(1, 15) as $i) {
+        $stall = Stall::factory()->create([
+            'section_id' => $this->section->section_id,
+            'establishment_id' => $this->establishment->id,
+            'status' => 'available',
+            'stall_number' => "ALL-APP-{$i}",
+        ]);
+
+        $vendorUser = User::factory()->create(['role' => 'vendor']);
+        $vendor = Vendor::factory()->create([
+            'user_id' => $vendorUser->user_id,
+            'first_name' => $i === 15 ? 'Emerson' : "Vendor{$i}",
+            'last_name' => $i === 15 ? 'Cagalawan' : 'Tester',
+        ]);
+
+        $app = RentalApplication::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall->stall_id,
+            'application_status' => 'pending',
+            'submitted_at' => now()->subDays(16 - $i),
+        ]);
+
+        $createdApps[] = $app;
+    }
+
+    $response = $this->actingAs($supervisor)
+        ->get(route('market-supervisor.rental-applications.index'));
+
+    $response->assertOk();
+    $data = $response->viewData('page')['props']['initialApplications']['data'] ?? [];
+
+    expect($data)->toHaveCount(15);
+
+    // Oldest application (Emerson Cagalawan) must be present in the in-memory data
+    $emersonApp = collect($data)->first(fn ($item) => ($item['vendor']['first_name'] ?? '') === 'Emerson');
+    expect($emersonApp)->not()->toBeNull()
+        ->and($emersonApp['vendor']['last_name'])->toBe('Cagalawan');
+});

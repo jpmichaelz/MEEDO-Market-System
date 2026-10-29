@@ -111,6 +111,7 @@ export default function PendingApplicationsList({
                 return {
                     url: route('market-supervisor.rental-applications.index', {
                         viewApplicationId: app.application_id,
+                        search: app.vendor_name !== 'N/A' ? app.vendor_name : undefined,
                     }),
                     label: 'Rental',
                     tagClass:

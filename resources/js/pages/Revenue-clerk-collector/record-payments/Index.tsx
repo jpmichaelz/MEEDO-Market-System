@@ -241,6 +241,8 @@ export default function RecordPaymentsIndex({
                         stalls: paymentsList.map((p) => ({
                             rental_id: p.id,
                             rental_status: p.rentalStatus || 'active',
+                            payment_status: p.status,
+                            is_overdue: p.status === 'overdue' || Boolean(p.unpaidBills?.some((b) => b.status === 'overdue')),
                             stall_number: p.stallNumber || '-',
                             section_name: p.sectionName || 'General',
                             establishment: p.establishment || 'Public Market',
@@ -319,7 +321,7 @@ export default function RecordPaymentsIndex({
         <>
             <Head title="Record Payments" />
 
-            <div className="w-full space-y-2.5 sm:space-y-3 pb-16">
+            <div className="w-full space-y-2.5 sm:space-y-3 pb-24 sm:pb-28 md:pb-2">
                 {/* Main Unified Container Shell */}
                 <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
                     {/* Header Bar */}

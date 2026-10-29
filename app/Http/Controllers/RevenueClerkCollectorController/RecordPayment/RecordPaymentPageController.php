@@ -55,6 +55,7 @@ class RecordPaymentPageController extends Controller
                             'stall:stall_id,stall_number,section_id,establishment_id,rental_rate',
                             'stall.section:section_id,section_name',
                             'stall.establishment:id,name',
+                            'rentalBills:bill_id,rental_id,status,due_date',
                         ]);
                 },
             ])
@@ -70,9 +71,15 @@ class RecordPaymentPageController extends Controller
                         ? $this->formatEstablishment($stall->establishment->name)
                         : 'Public Market';
 
+                    $isOverdue = $rental->payment_status === 'overdue' || $rental->rentalBills->contains(function ($bill) {
+                        return $bill->status === 'overdue' || ($bill->due_date && $bill->due_date->isPast() && in_array($bill->status, ['pending', 'partial']));
+                    });
+
                     return [
                         'rental_id' => $rental->rental_id,
                         'rental_status' => $rental->rental_status,
+                        'payment_status' => $rental->payment_status,
+                        'is_overdue' => $isOverdue,
                         'stall_number' => $stall?->stall_number ?? '-',
                         'section_name' => $stall?->section?->section_name ?? 'General',
                         'establishment' => $establishmentName,
@@ -133,6 +140,7 @@ class RecordPaymentPageController extends Controller
                             'stall:stall_id,stall_number,section_id,establishment_id,rental_rate',
                             'stall.section:section_id,section_name',
                             'stall.establishment:id,name',
+                            'rentalBills:bill_id,rental_id,status,due_date',
                         ]);
                 },
             ])
@@ -148,9 +156,15 @@ class RecordPaymentPageController extends Controller
                     ? $this->formatEstablishment($stall->establishment->name)
                     : 'Public Market';
 
+                $isOverdue = $rental->payment_status === 'overdue' || $rental->rentalBills->contains(function ($bill) {
+                    return $bill->status === 'overdue' || ($bill->due_date && $bill->due_date->isPast() && in_array($bill->status, ['pending', 'partial']));
+                });
+
                 return [
                     'rental_id' => $rental->rental_id,
                     'rental_status' => $rental->rental_status,
+                    'payment_status' => $rental->payment_status,
+                    'is_overdue' => $isOverdue,
                     'stall_number' => $stall?->stall_number ?? '-',
                     'section_name' => $stall?->section?->section_name ?? 'General',
                     'establishment' => $establishmentName,

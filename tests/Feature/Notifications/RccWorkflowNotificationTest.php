@@ -233,13 +233,10 @@ class RccWorkflowNotificationTest extends TestCase
         $service = app(NavigationBadgeService::class);
         $counts = $service->getBadgeCounts($rccUser);
 
-        $this->assertArrayHasKey('paymentTransactions', $counts);
+        $this->assertArrayNotHasKey('paymentTransactions', $counts);
         $this->assertArrayHasKey('pendingDeposits', $counts);
-        $this->assertEquals(1, $counts['overduePayments']);
         $this->assertEquals(1, $counts['pendingDeposits']);
-        // Overdue takes priority: red/urgent variant with overdue count
-        $this->assertEquals(1, $counts['paymentTransactions']);
-        $this->assertEquals('urgent', $counts['paymentTransactionsVariant']);
+        $this->assertEquals('warning', $counts['pendingDepositsVariant']);
     }
 
     public function test_rcc_navigation_badge_shows_amber_warning_when_only_security_deposits_pending(): void
@@ -281,9 +278,9 @@ class RccWorkflowNotificationTest extends TestCase
         $service = app(NavigationBadgeService::class);
         $counts = $service->getBadgeCounts($rccUser);
 
-        $this->assertEquals(0, $counts['overduePayments']);
+        $this->assertArrayNotHasKey('paymentTransactions', $counts);
+        $this->assertArrayHasKey('pendingDeposits', $counts);
         $this->assertEquals(1, $counts['pendingDeposits']);
-        $this->assertEquals(1, $counts['paymentTransactions']);
-        $this->assertEquals('warning', $counts['paymentTransactionsVariant']);
+        $this->assertEquals('warning', $counts['pendingDepositsVariant']);
     }
 }

@@ -51,6 +51,7 @@ function RentalApplicationsIndex() {
     const initialApplications = page.props.initialApplications?.data || [];
     const urlParams = new URLSearchParams(page.url.split('?')[1] || '');
     const viewApplicationId = urlParams.get('viewApplicationId');
+    const searchParam = urlParams.get('search') || '';
 
     const [applications, setApplications] =
         useState<RentalApplication[]>(initialApplications);
@@ -71,34 +72,48 @@ function RentalApplicationsIndex() {
     const [rejectingApplication, setRejectingApplication] =
         useState<RentalApplication | null>(null);
 
-    // Auto-open application modal when navigating from dashboard
-    useEffect(() => {
-        if (viewApplicationId) {
-            const matched = initialApplications.find(
-                (app) => String(app.application_id) === String(viewApplicationId),
-            );
-            if (matched) {
-                setViewingApplication(matched);
-                setIsViewModalOpen(true);
-            }
-            if (typeof window !== 'undefined') {
-                window.history.replaceState({}, '', window.location.pathname);
-            }
-        }
-    }, [viewApplicationId, initialApplications]);
-
-    const handleViewApplication = (application: RentalApplication) => {
-        setViewingApplication(application);
-        setIsViewModalOpen(true);
-    };
-
     const [filters, setFilters] = useState({
-        search: '',
+        search: searchParam,
         alphabeticalSort: '' as '' | 'asc' | 'desc',
         dateSort: '' as '' | 'asc' | 'desc',
         applicationStatus: '',
         establishment: '',
     });
+
+    // Auto-open application modal and filter vendor when navigating from dashboard
+    useEffect(() => {
+        if (viewApplicationId || searchParam) {
+            if (viewApplicationId) {
+                const matched = initialApplications.find(
+                    (app) => String(app.application_id) === String(viewApplicationId),
+                );
+                if (matched) {
+                    setViewingApplication(matched);
+                    setIsViewModalOpen(true);
+                    const vendorFullName = [
+                        matched.vendor?.first_name,
+                        matched.vendor?.last_name,
+                    ]
+                        .filter(Boolean)
+                        .join(' ');
+                    if (vendorFullName && !searchParam) {
+                        setFilters((prev) => ({
+                            ...prev,
+                            search: vendorFullName,
+                        }));
+                    }
+                }
+            }
+            if (typeof window !== 'undefined') {
+                window.history.replaceState({}, '', window.location.pathname);
+            }
+        }
+    }, [viewApplicationId, searchParam, initialApplications]);
+
+    const handleViewApplication = (application: RentalApplication) => {
+        setViewingApplication(application);
+        setIsViewModalOpen(true);
+    };
 
     const handleFilterChange = (key: string, value: string) => {
         setFilters((prev) => ({
@@ -137,13 +152,22 @@ function RentalApplicationsIndex() {
 
         // Search filter
         if (filters.search) {
-            const searchLower = filters.search.toLowerCase();
-            filtered = filtered.filter(
-                (app) =>
-                    app.vendor.first_name.toLowerCase().includes(searchLower) ||
-                    app.vendor.last_name.toLowerCase().includes(searchLower) ||
-                    app.vendor.email.toLowerCase().includes(searchLower),
-            );
+            const searchLower = filters.search.trim().toLowerCase();
+            filtered = filtered.filter((app) => {
+                const fullName = `${app.vendor?.first_name || ''} ${app.vendor?.last_name || ''}`.trim().toLowerCase();
+                const firstName = (app.vendor?.first_name || '').toLowerCase();
+                const lastName = (app.vendor?.last_name || '').toLowerCase();
+                const email = (app.vendor?.email || '').toLowerCase();
+                const stallNumber = (app.stall?.stall_number || '').toLowerCase();
+
+                return (
+                    fullName.includes(searchLower) ||
+                    firstName.includes(searchLower) ||
+                    lastName.includes(searchLower) ||
+                    email.includes(searchLower) ||
+                    stallNumber.includes(searchLower)
+                );
+            });
         }
 
         // Status filter
@@ -164,9 +188,9 @@ function RentalApplicationsIndex() {
         if (filters.alphabeticalSort) {
             filtered.sort((a, b) => {
                 const nameA =
-                    `${a.vendor.first_name} ${a.vendor.last_name}`.toLowerCase();
+                    `${a.vendor?.first_name || ''} ${a.vendor?.last_name || ''}`.toLowerCase();
                 const nameB =
-                    `${b.vendor.first_name} ${b.vendor.last_name}`.toLowerCase();
+                    `${b.vendor?.first_name || ''} ${b.vendor?.last_name || ''}`.toLowerCase();
                 return filters.alphabeticalSort === 'asc'
                     ? nameA.localeCompare(nameB)
                     : nameB.localeCompare(nameA);
@@ -340,8 +364,8 @@ function RentalApplicationsIndex() {
     return (
         <>
             <Head title="Rental Applications" />
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2.5 md:p-3 pb-12 sm:pb-16 md:pb-20 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-2.5 sm:space-y-3 pb-6 sm:pb-8">
+            <div className="w-full bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2.5 md:p-3 pb-24 sm:pb-28 md:pb-3 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2.5 sm:space-y-3">
                     {/* Top unified container – Header and KPI Cards */}
                     <div className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-50 dark:bg-[#161B26] shadow-md sm:shadow-lg dark:shadow-2xl overflow-hidden transition-all duration-300">
                         {/* Header section - Refined neutral surface with blue accent elements */}

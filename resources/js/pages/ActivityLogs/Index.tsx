@@ -310,7 +310,7 @@ function ActivityLogsIndex() {
         <>
             <Head title="Activity Logs" />
 
-            <div className="min-h-screen bg-slate-100/90 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2 sm:p-3 md:p-4 pb-28 sm:pb-32 md:pb-6 transition-colors duration-300">
+            <div className="w-full bg-slate-100/90 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2 sm:p-3 md:p-4 pb-24 sm:pb-28 md:pb-3 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-3.5">
                     {/* Top Container – Header and KPI Cards */}
                     <div className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#151B28] shadow-md sm:shadow-lg dark:shadow-2xl overflow-hidden transition-all duration-300">

@@ -110,8 +110,8 @@ export default function ManagePayments() {
         <>
             <Head title="Payment Ledgers" />
 
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2.5 md:p-3 pb-12 sm:pb-16 md:pb-20 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5 pb-6 sm:pb-8">
+            <div className="w-full bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2.5 md:p-3 pb-24 sm:pb-28 md:pb-3 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] shadow-md sm:shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.45)] overflow-hidden transition-all duration-300 w-full min-w-0">
                         {/* Header Section - Refined neutral surface matching Manage Vendors / Rental Applications */}

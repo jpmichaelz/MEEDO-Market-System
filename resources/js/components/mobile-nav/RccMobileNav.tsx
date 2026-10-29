@@ -25,15 +25,6 @@ export default function RccMobileNav() {
         typeof navigationBadges['pendingDeposits'] === 'number'
             ? navigationBadges['pendingDeposits']
             : Number(navigationBadges['pendingDeposits'] || 0);
-    const paymentTransactions =
-        typeof navigationBadges['paymentTransactions'] === 'number'
-            ? navigationBadges['paymentTransactions']
-            : Number(navigationBadges['paymentTransactions'] || 0);
-    const paymentTransactionsVariant =
-        (navigationBadges['paymentTransactionsVariant'] as
-            | 'urgent'
-            | 'warning'
-            | 'default') || 'urgent';
 
     const isScanActive = currentUrl.startsWith(
         '/rcc/payment-transaction/scan-qr',
@@ -45,9 +36,18 @@ export default function RccMobileNav() {
     // 3. Scan -> /rcc/payment-transaction/scan-qr (Hero center camera QR scan)
     // 4. Receipts -> /rcc/payment-transaction (Issued official receipts & OR numbers)
     // 5. Ledger -> /rcc/payments-history (Vendor accounts, statements & balances)
-    const navTabs = [
+    const navTabs: Array<{
+        type: 'link' | 'scan';
+        label: string;
+        fullLabel: string;
+        href: string;
+        icon: typeof LayoutGrid;
+        active: boolean;
+        badge?: number;
+        badgeVariant: 'urgent' | 'warning' | 'default';
+    }> = [
         {
-            type: 'link' as const,
+            type: 'link',
             label: 'Home',
             fullLabel: 'Collector Dashboard',
             href: '/rcc/dashboard',
@@ -55,31 +55,31 @@ export default function RccMobileNav() {
             active:
                 currentUrl === '/rcc/dashboard' ||
                 currentUrl.startsWith('/rcc/dashboard?'),
-            badge: undefined as number | undefined,
-            badgeVariant: 'default' as const,
+            badge: undefined,
+            badgeVariant: 'default',
         },
         {
-            type: 'link' as const,
+            type: 'link',
             label: 'Record',
             fullLabel: 'Record Payments',
             href: '/rcc/record-payment',
             icon: PhilippinePeso,
             active: currentUrl.startsWith('/rcc/record-payment'),
             badge: pendingDeposits,
-            badgeVariant: 'warning' as const,
+            badgeVariant: 'warning',
         },
         {
-            type: 'scan' as const,
+            type: 'scan',
             label: 'Scan',
             fullLabel: 'Scan Stall QR Code',
             href: '/rcc/payment-transaction/scan-qr',
             icon: QrCode,
             active: isScanActive,
-            badge: undefined as number | undefined,
-            badgeVariant: 'default' as const,
+            badge: undefined,
+            badgeVariant: 'default',
         },
         {
-            type: 'link' as const,
+            type: 'link',
             label: 'Receipts',
             fullLabel: 'Official Receipts & Transactions',
             href: '/rcc/payment-transaction',
@@ -87,18 +87,18 @@ export default function RccMobileNav() {
             active:
                 currentUrl.startsWith('/rcc/payment-transaction') &&
                 !isScanActive,
-            badge: paymentTransactions,
-            badgeVariant: paymentTransactionsVariant,
+            badge: undefined,
+            badgeVariant: 'default',
         },
         {
-            type: 'link' as const,
+            type: 'link',
             label: 'Ledger',
             fullLabel: 'Payment History & Ledgers',
             href: '/rcc/payments-history',
             icon: FileClock,
             active: currentUrl.startsWith('/rcc/payments-history'),
-            badge: undefined as number | undefined,
-            badgeVariant: 'default' as const,
+            badge: undefined,
+            badgeVariant: 'default',
         },
     ];
 

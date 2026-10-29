@@ -312,7 +312,7 @@ export default function ArchiveIndex() {
         <>
             <Head title="Archive & System Repository" />
 
-            <div className="min-h-screen bg-slate-100/70 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2.5 sm:p-3 md:p-4 pb-28 sm:pb-32 md:pb-6 transition-colors duration-300">
+            <div className="w-full bg-slate-100/70 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2.5 sm:p-3 md:p-4 pb-24 sm:pb-28 md:pb-3 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-3.5">
                     {/* Header & Navigation Container */}
                     <div className="rounded-xl border border-slate-200/90 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors">

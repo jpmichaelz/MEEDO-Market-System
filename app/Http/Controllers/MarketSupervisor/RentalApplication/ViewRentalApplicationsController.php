@@ -55,10 +55,10 @@ class ViewRentalApplicationsController extends Controller
                 $query->whereNotIn('stall_id', $conflictStallIds);
             })
             ->orderBy('submitted_at', 'desc')
-            ->paginate(10);
+            ->get();
 
         // Simple transformation for frontend using eager loaded data
-        $transformed = $applications->getCollection()->map(function ($app) {
+        $transformed = $applications->map(function ($app) {
             $vendor = $app->vendor;
             $stall = $app->stall;
 
@@ -143,7 +143,9 @@ class ViewRentalApplicationsController extends Controller
             ];
         });
 
-        $applications->setCollection($transformed);
+        $applicationsData = [
+            'data' => $transformed->values()->toArray(),
+        ];
 
         $conflictGroups = $conflictGroupsQuery
             ->map(function ($apps, $stallId) {
@@ -211,14 +213,14 @@ class ViewRentalApplicationsController extends Controller
 
         if ($isAjaxRequest) {
             return response()->json([
-                'applications' => $applications,
+                'applications' => $applicationsData,
                 'conflictGroups' => $conflictGroups,
                 'metrics' => $metrics,
             ]);
         }
 
         return Inertia::render('Market-Supervisor/Rental-applications/Index', [
-            'initialApplications' => $applications,
+            'initialApplications' => $applicationsData,
             'conflictGroups' => $conflictGroups,
             'metrics' => $metrics,
         ]);
