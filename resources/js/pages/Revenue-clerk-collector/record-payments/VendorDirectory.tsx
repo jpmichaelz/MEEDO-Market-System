@@ -1,6 +1,8 @@
 import {
     ArrowRight,
     CheckCircle2,
+    ChevronDown,
+    HelpCircle,
     Loader2,
     Search,
     Store,
@@ -9,6 +11,11 @@ import {
 import { useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { formatCurrency } from '../payment-transaction/utils';
 
@@ -255,9 +262,87 @@ export default function VendorDirectory({
                         </div>
                     </div>
 
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0">
-                        Showing {filteredVendors.length} of {vendors.length}{' '}
-                        vendors
+                    <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0">
+                        {/* Status Legend Dropdown */}
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors shadow-2xs cursor-pointer"
+                                    title="View payment status guide"
+                                >
+                                    <HelpCircle className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                                    <span>Status Guide</span>
+                                    <ChevronDown className="w-3 h-3 text-slate-400" />
+                                </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                                align="end"
+                                className="w-80 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B26] shadow-xl z-50 space-y-2"
+                            >
+                                <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                                        Payment Status Guide
+                                    </span>
+                                    <span className="text-[10px] text-slate-400">
+                                        MEEDO RCC
+                                    </span>
+                                </div>
+
+                                <div className="space-y-1.5 text-xs">
+                                    {/* Current Due */}
+                                    <div className="p-2 rounded-lg bg-blue-50/50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40">
+                                        <div className="flex items-center gap-1.5 font-bold text-blue-700 dark:text-blue-300">
+                                            <span className="w-2 h-2 rounded-full bg-blue-500" />
+                                            <span>Current Due</span>
+                                        </div>
+                                        <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                                            Active monthly rent for current billing period. Payment on schedule, not overdue.
+                                        </p>
+                                    </div>
+
+                                    {/* Overdue */}
+                                    <div className="p-2 rounded-lg bg-rose-50/50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
+                                        <div className="flex items-center gap-1.5 font-bold text-rose-700 dark:text-rose-300">
+                                            <span className="w-2 h-2 rounded-full bg-rose-500" />
+                                            <span>Overdue</span>
+                                        </div>
+                                        <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                                            Payment past due date. Requires priority collection.
+                                        </p>
+                                    </div>
+
+                                    {/* Deposit Due */}
+                                    <div className="p-2 rounded-lg bg-amber-50/50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/40">
+                                        <div className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-300">
+                                            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                                            <span>Deposit Due</span>
+                                        </div>
+                                        <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                                            Initial security deposit required before occupying stall.
+                                        </p>
+                                    </div>
+
+                                    {/* Settled */}
+                                    <div className="p-2 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
+                                        <div className="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
+                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                            <span>Settled</span>
+                                        </div>
+                                        <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                                            Zero balance (₱0.00). All stall rentals fully paid.
+                                        </p>
+                                    </div>
+                                </div>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+
+                        <span className="hidden sm:inline text-slate-300 dark:text-slate-700">•</span>
+
+                        <span>
+                            Showing {filteredVendors.length} of {vendors.length}{' '}
+                            vendors
+                        </span>
                     </div>
                 </div>
             </div>
@@ -422,7 +507,7 @@ export default function VendorDirectory({
                                                     ) : totalBalance > 0 ? (
                                                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/70 shadow-2xs">
                                                             <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                                                            <span>Rent Due</span>
+                                                            <span>Current Due</span>
                                                         </span>
                                                     ) : (
                                                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 shadow-2xs">
@@ -574,7 +659,7 @@ export default function VendorDirectory({
                                         ) : totalBalance > 0 ? (
                                             <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900/60">
                                                 {formatCurrency(totalBalance)}{' '}
-                                                Due
+                                                Current Due
                                             </span>
                                         ) : (
                                             <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900/60">
