@@ -115,10 +115,10 @@ export default function StallDrawer({
     const isOccupied =
         stall.status === 'occupied' ||
         stall.status === 'missed_payments' ||
-        (stall as any).raw_status === 'occupied';
+        stall.raw_status === 'occupied';
     const isReserved = stall.status === 'reserved';
     const vendorDetails = stall.vendor ?? null;
-    const vendorUserId = stall.vendor_user_id || (vendorDetails as any)?.id;
+    const vendorUserId = stall.vendor_user_id || vendorDetails?.id || vendorDetails?.user_id;
     const qrCodeUrl = vendorDetails?.qr_code
         ? `/storage/qrcodes/${vendorDetails.qr_code}`
         : (vendorUserId ? `/staff/vendors/${vendorUserId}/qr-image` : null);
@@ -263,7 +263,7 @@ export default function StallDrawer({
                         >
                             {stall.status === 'available' && 'Available'}
                             {stall.status === 'occupied' && 'Occupied (Good Standing)'}
-                            {stall.status === 'missed_payments' && 'Delinquent / Missed Payments'}
+                            {stall.status === 'missed_payments' && 'Overdue Vendor'}
                             {stall.status === 'reserved' && 'Reserved (Pending Deposit)'}
                             {stall.status === 'maintenance' && 'Maintenance'}
                         </span>
@@ -386,96 +386,173 @@ export default function StallDrawer({
                         </div>
 
                         {/* Payment Health & Dues Card */}
-                        <div
-                            className={`overflow-hidden rounded-lg border ${
-                                stall.status === 'missed_payments' || stall.payment_status === 'overdue'
-                                    ? 'border-amber-300 bg-amber-50/50 dark:border-amber-700/60 dark:bg-amber-950/20'
-                                    : stall.status === 'reserved' || stall.payment_status === 'pending_deposit'
-                                      ? 'border-yellow-300 bg-yellow-50/50 dark:border-yellow-700/60 dark:bg-yellow-950/20'
-                                      : 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-800/60 dark:bg-emerald-950/20'
-                            }`}
-                        >
-                            <div
-                                className={`flex items-center justify-between border-b px-3 py-2 ${
-                                    stall.status === 'missed_payments' || stall.payment_status === 'overdue'
-                                        ? 'border-amber-200 bg-amber-100/60 dark:border-amber-900/40 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200'
-                                        : stall.status === 'reserved' || stall.payment_status === 'pending_deposit'
-                                          ? 'border-yellow-200 bg-yellow-100/60 dark:border-yellow-900/40 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
-                                          : 'border-emerald-100 bg-emerald-100/60 dark:border-emerald-900/40 dark:bg-emerald-900/30 text-emerald-900 dark:text-emerald-200'
-                                }`}
-                            >
-                                <p className="text-[11px] font-bold uppercase tracking-wider">
-                                    Rental Payment Health
-                                </p>
-                                <span
-                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                                        stall.status === 'missed_payments' || stall.payment_status === 'overdue'
-                                            ? 'bg-amber-600 text-white shadow-xs'
-                                            : stall.status === 'reserved' || stall.payment_status === 'pending_deposit'
-                                              ? 'bg-amber-500 text-white'
-                                              : 'bg-emerald-600 text-white'
-                                    }`}
-                                >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                                    {stall.status === 'missed_payments' || stall.payment_status === 'overdue'
-                                        ? 'Delinquent / Overdue'
-                                        : stall.status === 'reserved' || stall.payment_status === 'pending_deposit'
-                                          ? 'Pending Deposit'
-                                          : 'Good Standing / Paid'}
-                                </span>
-                            </div>
+                        {(() => {
+                            const isOverdue =
+                                stall.status === 'missed_payments' ||
+                                stall.payment_status === 'overdue' ||
+                                Number(stall.overdue_balance || 0) > 0;
+                            const isPendingDeposit =
+                                stall.status === 'reserved' ||
+                                stall.payment_status === 'pending_deposit';
+                            const isCurrentDue =
+                                !isOverdue &&
+                                !isPendingDeposit &&
+                                Number(stall.outstanding_balance || 0) > 0;
 
-                            <div className="p-3 space-y-2.5">
-                                {stall.status === 'missed_payments' || stall.payment_status === 'overdue' ? (
-                                    <>
-                                        <div className="flex items-baseline justify-between">
-                                            <span className="text-xs font-semibold text-amber-900 dark:text-amber-200">
-                                                Overdue Balance:
-                                            </span>
-                                            <span className="text-base font-extrabold text-red-600 dark:text-red-400">
-                                                ₱
-                                                {Number(
-                                                    stall.overdue_balance || 0,
-                                                ).toLocaleString('en-PH', {
-                                                    minimumFractionDigits: 2,
-                                                })}
-                                            </span>
-                                        </div>
-                                        <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
-                                            <span>Elapsed Time:</span>
-                                            <span className="font-semibold text-amber-800 dark:text-amber-300">
-                                                {stall.days_overdue || 0} days past due
-                                            </span>
-                                        </div>
-                                        <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 pt-1 border-t border-amber-200/60 dark:border-amber-800/40">
-                                            <span>Total Outstanding Dues:</span>
-                                            <span className="font-medium">
-                                                ₱
-                                                {Number(
-                                                    stall.outstanding_balance || 0,
-                                                ).toLocaleString('en-PH', {
-                                                    minimumFractionDigits: 2,
-                                                })}
-                                            </span>
-                                        </div>
-                                    </>
-                                 ) : (
-                                    <>
-                                        <div className="flex items-baseline justify-between">
-                                            <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-                                                Current Balance:
-                                            </span>
-                                            <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
-                                                ₱0.00
-                                            </span>
-                                        </div>
-                                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                                            All billed rent installments for this stall are settled and in good standing.
+                            const cardClasses = isOverdue
+                                ? 'border-rose-300 bg-rose-50/50 dark:border-rose-700/60 dark:bg-rose-950/20'
+                                : isPendingDeposit
+                                  ? 'border-amber-300 bg-amber-50/50 dark:border-amber-700/60 dark:bg-amber-950/20'
+                                  : isCurrentDue
+                                    ? 'border-blue-300 bg-blue-50/50 dark:border-blue-700/60 dark:bg-blue-950/20'
+                                    : 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-800/60 dark:bg-emerald-950/20';
+
+                            const headerClasses = isOverdue
+                                ? 'border-rose-200 bg-rose-100/60 dark:border-rose-900/40 dark:bg-rose-900/30 text-rose-900 dark:text-rose-200'
+                                : isPendingDeposit
+                                  ? 'border-amber-200 bg-amber-100/60 dark:border-amber-900/40 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200'
+                                  : isCurrentDue
+                                    ? 'border-blue-200 bg-blue-100/60 dark:border-blue-900/40 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200'
+                                    : 'border-emerald-100 bg-emerald-100/60 dark:border-emerald-900/40 dark:bg-emerald-900/30 text-emerald-900 dark:text-emerald-200';
+
+                            const badgeClasses = isOverdue
+                                ? 'bg-rose-600 text-white shadow-xs'
+                                : isPendingDeposit
+                                  ? 'bg-amber-600 text-white shadow-xs'
+                                  : isCurrentDue
+                                    ? 'bg-blue-600 text-white shadow-xs'
+                                    : 'bg-emerald-600 text-white shadow-xs';
+
+                            const badgeLabel = isOverdue
+                                ? 'Overdue'
+                                : isPendingDeposit
+                                  ? 'Deposit Due'
+                                  : isCurrentDue
+                                    ? 'Current Due'
+                                    : 'Settled';
+
+                            const badgeSubtitle = isOverdue
+                                ? 'Overdue from last month'
+                                : isPendingDeposit
+                                  ? 'Initial deposit'
+                                  : isCurrentDue
+                                    ? 'Due this month'
+                                    : 'Paid for this month';
+
+                            return (
+                                <div className={`overflow-hidden rounded-lg border ${cardClasses}`}>
+                                    <div className={`flex items-center justify-between border-b px-3 py-2 ${headerClasses}`}>
+                                        <p className="text-[11px] font-bold uppercase tracking-wider">
+                                            Rental Payment Health
                                         </p>
-                                    </>
-                                )}
-                            </div>
-                        </div>
+                                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${badgeClasses}`}>
+                                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                                            <span>{badgeLabel}</span>
+                                        </span>
+                                    </div>
+
+                                    <div className="p-3 space-y-2.5">
+                                        {isOverdue ? (
+                                            <>
+                                                <div className="flex items-baseline justify-between">
+                                                    <div>
+                                                        <span className="text-xs font-semibold text-rose-900 dark:text-rose-200 block">
+                                                            Overdue Balance:
+                                                        </span>
+                                                        <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">
+                                                            {badgeSubtitle}
+                                                        </span>
+                                                    </div>
+                                                    <span className="text-base font-extrabold text-rose-600 dark:text-rose-400">
+                                                        ₱{Number(stall.overdue_balance || stall.outstanding_balance || 0).toLocaleString('en-PH', {
+                                                            minimumFractionDigits: 2,
+                                                        })}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300 pt-1 border-t border-rose-200/60 dark:border-rose-800/40">
+                                                    <span>Elapsed Time:</span>
+                                                    <span className="font-semibold text-rose-800 dark:text-rose-300">
+                                                        {stall.days_overdue || 0} days past due
+                                                    </span>
+                                                </div>
+                                                <p className="text-[11px] text-rose-700/80 dark:text-rose-300/80 leading-relaxed">
+                                                    Unpaid rental balance past the due date. Overdue rent requiring priority collection.
+                                                </p>
+                                            </>
+                                        ) : isPendingDeposit ? (
+                                            <>
+                                                <div className="flex items-baseline justify-between">
+                                                    <div>
+                                                        <span className="text-xs font-semibold text-amber-900 dark:text-amber-200 block">
+                                                            Required Deposit:
+                                                        </span>
+                                                        <span className="text-[10px] text-amber-700 dark:text-amber-300 font-medium">
+                                                            {badgeSubtitle}
+                                                        </span>
+                                                    </div>
+                                                    <span className="text-base font-extrabold text-amber-600 dark:text-amber-400">
+                                                        ₱{Number(stall.rental_rate || 0).toLocaleString('en-PH', {
+                                                            minimumFractionDigits: 2,
+                                                        })}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300 pt-1 border-t border-amber-200/60 dark:border-amber-800/40">
+                                                    <span>Payment Window:</span>
+                                                    <span className="font-semibold text-amber-800 dark:text-amber-300">
+                                                        {stall.deposit_expiry_days !== null && stall.deposit_expiry_days !== undefined
+                                                            ? (stall.is_deposit_expired ? 'Expired' : `${stall.deposit_expiry_days} days remaining`)
+                                                            : 'Pending collection'}
+                                                    </span>
+                                                </div>
+                                                <p className="text-[11px] text-amber-700/80 dark:text-amber-300/80 leading-relaxed">
+                                                    One-month security deposit required before occupying and operating the stall.
+                                                </p>
+                                            </>
+                                        ) : isCurrentDue ? (
+                                            <>
+                                                <div className="flex items-baseline justify-between">
+                                                    <div>
+                                                        <span className="text-xs font-semibold text-blue-900 dark:text-blue-200 block">
+                                                            Current Balance:
+                                                        </span>
+                                                        <span className="text-[10px] text-blue-600 dark:text-blue-400 font-medium">
+                                                            {badgeSubtitle}
+                                                        </span>
+                                                    </div>
+                                                    <span className="text-base font-extrabold text-blue-600 dark:text-blue-400">
+                                                        ₱{Number(stall.outstanding_balance || 0).toLocaleString('en-PH', {
+                                                            minimumFractionDigits: 2,
+                                                        })}
+                                                    </span>
+                                                </div>
+                                                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                                                    Active monthly rent for the current billing cycle. On schedule, not late or overdue.
+                                                </p>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <div className="flex items-baseline justify-between">
+                                                    <div>
+                                                        <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200 block">
+                                                            Current Balance:
+                                                        </span>
+                                                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                                                            {badgeSubtitle}
+                                                        </span>
+                                                    </div>
+                                                    <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
+                                                        ₱0.00 Due
+                                                    </span>
+                                                </div>
+                                                <p className="text-[11px] text-emerald-700/80 dark:text-emerald-300/80 leading-relaxed">
+                                                    Zero balance (₱0.00). All stall rentals are fully paid and up to date.
+                                                </p>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })()}
 
                         <div className="grid grid-cols-2 gap-2">
                             <button

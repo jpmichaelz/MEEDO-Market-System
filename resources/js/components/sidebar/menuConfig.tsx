@@ -34,6 +34,7 @@ export interface MenuItem {
     children?: MenuItem[];
     badgeKey?: string;
     badgeVariant?: 'urgent' | 'warning' | 'default';
+    badgeLabel?: string;
 }
 
 export interface MenuGroup {
@@ -72,6 +73,9 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
                     label: 'Stall Mapping',
                     href: '/market-supervisor/stall-mapping',
                     icon: Map,
+                    badgeKey: 'stallMapping',
+                    badgeVariant: 'urgent',
+                    badgeLabel: 'overdue',
                 },
                 {
                     label: 'Reports & Analytics',

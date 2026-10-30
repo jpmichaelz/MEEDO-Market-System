@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\MaintenanceTicket;
 use App\Models\RentalApplication;
+use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
@@ -99,11 +100,30 @@ class NavigationBadgeService
             ->whereIn('status', ['pending', 'in_progress'])
             ->count();
 
+        // 5. Occupied stalls with overdue payments
+        $overdueStalls = Stall::query()
+            ->where('status', 'occupied')
+            ->whereHas('stallRentals', function ($q) {
+                $q->where('rental_status', 'active')
+                    ->where(function ($rq) {
+                        $rq->where('payment_status', 'overdue')
+                            ->orWhereHas('rentalBills', function ($bq) {
+                                $bq->where('status', 'overdue')
+                                    ->orWhere(function ($dq) {
+                                        $dq->where('due_date', '<', now()->toDateString())
+                                            ->whereColumn('amount_due', '>', 'amount_paid');
+                                    });
+                            });
+                    });
+            })
+            ->count();
+
         return [
             'rentalApplications' => $pendingRentalApplications,
             'manageVendors' => $pendingVendors,
             'contractTerminations' => $pendingTerminations,
             'maintenanceTickets' => $pendingMaintenance,
+            'stallMapping' => $overdueStalls,
         ];
     }
 

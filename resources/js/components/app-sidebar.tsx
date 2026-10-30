@@ -85,12 +85,14 @@ export function AppSidebar() {
             icon: item.icon || LayoutGrid,
             badgeKey: item.badgeKey,
             badgeVariant: item.badgeVariant,
+            badgeLabel: item.badgeLabel,
             children: item.children?.map((child) => ({
                 title: child.label,
                 href: child.href,
                 icon: child.icon,
                 badgeKey: child.badgeKey,
                 badgeVariant: child.badgeVariant,
+                badgeLabel: child.badgeLabel,
             })),
         })),
     }));
@@ -101,12 +103,14 @@ export function AppSidebar() {
         icon: item.icon || LayoutGrid,
         badgeKey: item.badgeKey,
         badgeVariant: item.badgeVariant,
+        badgeLabel: item.badgeLabel,
         children: item.children?.map((child) => ({
             title: child.label,
             href: child.href,
             icon: child.icon,
             badgeKey: child.badgeKey,
             badgeVariant: child.badgeVariant,
+            badgeLabel: child.badgeLabel,
         })),
     }));
 

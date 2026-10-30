@@ -1,9 +1,9 @@
-import InstallShortcutButton from '@/components/InstallShortcutButton';
 import { Link } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Pause, Play, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Cursor, useTypewriter } from 'react-simple-typewriter';
+import InstallShortcutButton from '@/components/InstallShortcutButton';
 
 export default function HeroBanner() {
     const prefersReducedMotion = useReducedMotion();

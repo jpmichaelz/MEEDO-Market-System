@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactZoomPanPinchContentRef } from 'react-zoom-pan-pinch';
 
 import { useSidebar } from '@/components/ui/sidebar';
+import { getEstablishmentDisplayName } from '@/consts/establishments';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import AssignStallsModal from './components/AssignStallsModal';
 import BulkEditDrawer from './components/BulkEditDrawer';
@@ -12,6 +13,7 @@ import Header from './components/Header';
 import MapContainer from './components/MapContainer';
 import MapTooltip from './components/MapTooltip';
 import OccupancySummaryBar from './components/OccupancySummaryBar';
+import OverdueVendorAlert from './components/OverdueVendorAlert';
 import StallDrawer from './components/StallDrawer';
 import { useStallMapping } from './hooks/useStallMapping';
 import type { BulkAssignStallsFormData, Section, Stall } from './types';
@@ -183,6 +185,63 @@ export default function StallMap({
         currentEstablishment: selectedEstablishment,
         transformRef,
     });
+
+    // Find all overdue stalls across ALL establishments
+    const allOverdueStalls = useMemo(() => {
+        return initialStalls.filter((stall) => {
+            const isAssigned = Boolean(
+                stall.stall_number && stall.stall_number.trim().length > 0,
+            );
+            return (
+                isAssigned &&
+                (stall.status === 'missed_payments' ||
+                    stall.payment_status === 'overdue')
+            );
+        });
+    }, [initialStalls]);
+
+    const effectiveEstablishment =
+        selectedEstablishment === 'all'
+            ? 'public_gymnasium'
+            : selectedEstablishment;
+
+    // Overdue stalls in current facility (taking section filter into account)
+    const currentOverdueStalls = useMemo(() => {
+        return allOverdueStalls.filter((stall) => {
+            const matchesEst = stall.establishment === effectiveEstablishment;
+            const matchesSection =
+                effectiveEstablishment !== 'public_market' ||
+                !selectedSectionId ||
+                stall.section_id === selectedSectionId;
+            return matchesEst && matchesSection;
+        });
+    }, [allOverdueStalls, effectiveEstablishment, selectedSectionId]);
+
+    // Overdue stalls in other facilities
+    const otherOverdueStalls = useMemo(() => {
+        return allOverdueStalls.filter(
+            (stall) => stall.establishment !== effectiveEstablishment,
+        );
+    }, [allOverdueStalls, effectiveEstablishment]);
+
+    // Primary other facility with overdue stalls
+    const primaryOtherEstablishment = useMemo(() => {
+        if (otherOverdueStalls.length === 0) return null;
+        const targetKey = otherOverdueStalls[0].establishment || 'public_market';
+        return {
+            key: targetKey,
+            name: getEstablishmentDisplayName(targetKey),
+        };
+    }, [otherOverdueStalls]);
+
+    // 1-Click switch facility and locate overdue vendor
+    const handleSwitchToOther = useCallback((targetKey: string) => {
+        setSelectedEstablishment(targetKey);
+        setActiveStatusFilter('missed_payments');
+        if (targetKey !== 'public_market') {
+            setSelectedSectionId(null);
+        }
+    }, []);
 
     // Auto-focus camera on target stall (zoom to stall)
     const zoomToStall = useCallback(
@@ -364,8 +423,8 @@ export default function StallMap({
             }
         });
 
-        // Auto-focus camera ONLY if exactly 1 stall matches search query (no zoom adjustment on section filter)
-        if (query && matchedCellIds.length === 1) {
+        // Auto-focus camera if exactly 1 stall matches search query or status filter (e.g. 1 overdue vendor)
+        if ((query || activeStatusFilter) && matchedCellIds.length === 1) {
             zoomToStall(matchedCellIds[0]);
         }
     }, [
@@ -410,6 +469,21 @@ export default function StallMap({
                     sections={sections}
                     selectedSectionId={selectedSectionId}
                     setSelectedSectionId={setSelectedSectionId}
+                />
+
+                {/* Floating Overdue Vendor Alert (Top-Left) */}
+                <OverdueVendorAlert
+                    currentCount={currentOverdueStalls.length}
+                    otherCount={otherOverdueStalls.length}
+                    otherEstablishmentKey={primaryOtherEstablishment?.key}
+                    otherEstablishmentName={primaryOtherEstablishment?.name}
+                    isActive={activeStatusFilter === 'missed_payments'}
+                    onToggleCurrent={() =>
+                        setActiveStatusFilter((prev) =>
+                            prev === 'missed_payments' ? null : 'missed_payments',
+                        )
+                    }
+                    onSwitchToOther={handleSwitchToOther}
                 />
 
                 {/* Floating Occupancy KPI Summary Capsule (Bottom-Center) */}

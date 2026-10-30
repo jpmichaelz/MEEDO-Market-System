@@ -126,6 +126,7 @@ export function NavMain({
                       item.badgeKey + 'Variant'
                   ] as 'urgent' | 'warning' | 'default')
                 : item.badgeVariant) || 'default';
+        const badgeLabelText = item.badgeLabel || 'pending';
 
         const buttonClasses = `
             group/nav-item flex items-center rounded-lg transition-all duration-150 ease-out w-full relative overflow-hidden cursor-pointer
@@ -157,7 +158,7 @@ export function NavMain({
                             tooltip={{
                                 children:
                                     badgeCount && badgeCount > 0
-                                        ? `${item.title} (${badgeCount} pending)`
+                                        ? `${item.title} (${badgeCount} ${badgeLabelText})`
                                         : item.title,
                             }}
                             className={buttonClasses}
@@ -320,7 +321,7 @@ export function NavMain({
                         tooltip={{
                             children:
                                 badgeCount && badgeCount > 0
-                                    ? `${item.title} (${badgeCount} pending)`
+                                    ? `${item.title} (${badgeCount} ${badgeLabelText})`
                                     : item.title,
                         }}
                         className={buttonClasses}
@@ -329,7 +330,7 @@ export function NavMain({
                             href={item.href || '#'}
                             aria-label={
                                 badgeCount && badgeCount > 0
-                                    ? `${item.title} (${badgeCount} pending)`
+                                    ? `${item.title} (${badgeCount} ${badgeLabelText})`
                                     : item.title
                             }
                             prefetch={['click']}

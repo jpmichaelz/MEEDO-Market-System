@@ -82,6 +82,7 @@ class NavigationBadgeServiceTest extends TestCase
         $this->assertArrayHasKey('rentalApplications', $counts);
         $this->assertArrayHasKey('manageVendors', $counts);
         $this->assertArrayHasKey('contractTerminations', $counts);
+        $this->assertArrayHasKey('stallMapping', $counts);
         $this->assertArrayNotHasKey('paymentTransactions', $counts);
 
         $this->assertEquals(1, $counts['rentalApplications']);

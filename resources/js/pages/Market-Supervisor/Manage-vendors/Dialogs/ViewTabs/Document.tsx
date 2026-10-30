@@ -1,6 +1,3 @@
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
 import {
     Calendar,
     Download,
@@ -14,6 +11,9 @@ import {
     X,
 } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
 import type { vendor } from '../../type';
 
 function StatusPill({ status }: { status?: string }) {
