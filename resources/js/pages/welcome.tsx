@@ -11,7 +11,7 @@ import FAQ from './Landing-Page/FAQ';
 
 const LandingPage = () => {
     return (
-        <div className="min-h-screen bg-background font-sans text-foreground selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
+        <div className="min-h-screen bg-background dark:bg-slate-950 font-sans text-foreground dark:text-slate-100 selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-blue-900/60 dark:selection:text-blue-200 overflow-x-hidden">
             <Head title="MEEDO"></Head>
 
             {/* Accessible Skip Link */}

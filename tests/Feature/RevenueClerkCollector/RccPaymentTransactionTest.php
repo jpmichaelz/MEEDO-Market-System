@@ -456,3 +456,34 @@ test('rcc dashboard collect action redirects to record payment page with vendor 
         'stall' => $this->stall->stall_number,
     ]));
 });
+
+test('rcc can fetch vendor payments by numeric vendor_id when multiple stalls share numeric suffix', function () {
+    // Add another stall ending with same numeric vendor_id to test collision avoidance
+    $otherStall = Stall::create([
+        'stall_number' => "GYM-{$this->vendor->vendor_id}",
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'occupied',
+        'rental_rate' => 1500.00,
+    ]);
+
+    StallRental::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $otherStall->stall_id,
+        'start_date' => now()->toDateString(),
+        'end_date' => now()->addMonth()->toDateString(),
+        'monthly_rent' => 1500.00,
+        'total_amount' => 1500.00,
+        'current_balance' => 1500.00,
+        'rental_status' => 'pending',
+        'payment_status' => 'unpaid',
+    ]);
+
+    // Request with raw numeric vendor_id (no 'vendor-' prefix)
+    $response = $this->actingAs($this->rcc)
+        ->getJson(route('rcc.vendors.payments', $this->vendor->vendor_id));
+
+    $response->assertOk()
+        ->assertJsonPath('vendor.vendor_id', $this->vendor->vendor_id)
+        ->assertJsonCount(2, 'payments');
+});

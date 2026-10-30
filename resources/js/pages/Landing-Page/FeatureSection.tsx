@@ -232,7 +232,7 @@ export default function FeatureStall() {
     };
 
     return (
-        <section className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-[#0E131F] py-8 sm:py-14 lg:py-16 backdrop-blur-sm overflow-hidden transition-colors duration-300">
+        <section className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/40 py-8 sm:py-14 lg:py-16 backdrop-blur-sm overflow-hidden transition-colors duration-300">
             {/* Background Pattern */}
             <div
                 className="absolute inset-0 z-0 opacity-25 dark:opacity-10 pointer-events-none"
@@ -295,7 +295,7 @@ export default function FeatureStall() {
                         {marqueeSections.map((section, idx) => (
                             <div
                                 key={`${section.type}-${idx}`}
-                                className="group relative w-[160px] xs:w-[175px] sm:w-[260px] md:w-[290px] flex-shrink-0 flex flex-col rounded-xl sm:rounded-2xl bg-white/95 dark:bg-[#111622] backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-500/40 overflow-hidden select-none"
+                                className="group relative w-[160px] xs:w-[175px] sm:w-[260px] md:w-[290px] flex-shrink-0 flex flex-col rounded-xl sm:rounded-2xl bg-white/95 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-2xs transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-500/40 dark:hover:border-blue-500/50 overflow-hidden select-none"
                             >
                                 <div className="relative h-28 sm:h-44 overflow-hidden pointer-events-none">
                                     <img

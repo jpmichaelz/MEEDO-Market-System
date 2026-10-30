@@ -55,7 +55,7 @@ class RecordPaymentPageController extends Controller
                             'stall:stall_id,stall_number,section_id,establishment_id,rental_rate',
                             'stall.section:section_id,section_name',
                             'stall.establishment:id,name',
-                            'rentalBills:bill_id,rental_id,status,due_date',
+                            'rentalBills:bill_id,rental_id,status,due_date,billing_month,amount_due,amount_paid',
                         ]);
                 },
             ])
@@ -71,9 +71,31 @@ class RecordPaymentPageController extends Controller
                         ? $this->formatEstablishment($stall->establishment->name)
                         : 'Public Market';
 
-                    $isOverdue = $rental->payment_status === 'overdue' || $rental->rentalBills->contains(function ($bill) {
-                        return $bill->status === 'overdue' || ($bill->due_date && $bill->due_date->isPast() && in_array($bill->status, ['pending', 'partial']));
-                    });
+                    $currentBalance = $rental->rentalBills->isNotEmpty()
+                        ? (float) $rental->calculateOutstandingBalance()
+                        : (float) ($rental->current_balance ?? ($rental->rental_status === 'pending' ? ($stall?->rental_rate ?? $rental->monthly_rent ?? 0) : 0));
+
+                    $isOverdue = $currentBalance > 0 && ($rental->payment_status === 'overdue' || $rental->rentalBills->contains(function ($bill) {
+                        return $bill->status === 'overdue' || ($bill->due_date && $bill->due_date->endOfDay()->isPast() && in_array($bill->status, ['pending', 'partial']));
+                    }));
+
+                    $oldestBill = $rental->rentalBills
+                        ->whereIn('status', ['pending', 'overdue', 'partial'])
+                        ->sortBy([['billing_month', 'asc'], ['due_date', 'asc']])
+                        ->first();
+
+                    $billingTiming = 'current';
+                    if ($oldestBill?->billing_month) {
+                        if ($oldestBill->billing_month->isPast() && ! $oldestBill->billing_month->isCurrentMonth()) {
+                            $billingTiming = 'past';
+                        } elseif ($oldestBill->billing_month->isFuture() && ! $oldestBill->billing_month->isCurrentMonth()) {
+                            $billingTiming = 'future';
+                        }
+                    }
+
+                    $dueMonthLabel = $oldestBill?->billing_month
+                        ? $oldestBill->billing_month->format('F')
+                        : null;
 
                     return [
                         'rental_id' => $rental->rental_id,
@@ -84,7 +106,9 @@ class RecordPaymentPageController extends Controller
                         'section_name' => $stall?->section?->section_name ?? 'General',
                         'establishment' => $establishmentName,
                         'monthly_rent' => (float) ($stall?->rental_rate ?? $rental->monthly_rent ?? 0),
-                        'current_balance' => (float) ($rental->current_balance ?? 0),
+                        'current_balance' => $currentBalance,
+                        'due_month_label' => $dueMonthLabel,
+                        'billing_timing' => $billingTiming,
                     ];
                 });
 
@@ -140,7 +164,7 @@ class RecordPaymentPageController extends Controller
                             'stall:stall_id,stall_number,section_id,establishment_id,rental_rate',
                             'stall.section:section_id,section_name',
                             'stall.establishment:id,name',
-                            'rentalBills:bill_id,rental_id,status,due_date',
+                            'rentalBills:bill_id,rental_id,status,due_date,billing_month,amount_due,amount_paid',
                         ]);
                 },
             ])
@@ -156,9 +180,31 @@ class RecordPaymentPageController extends Controller
                     ? $this->formatEstablishment($stall->establishment->name)
                     : 'Public Market';
 
-                $isOverdue = $rental->payment_status === 'overdue' || $rental->rentalBills->contains(function ($bill) {
-                    return $bill->status === 'overdue' || ($bill->due_date && $bill->due_date->isPast() && in_array($bill->status, ['pending', 'partial']));
-                });
+                $currentBalance = $rental->rentalBills->isNotEmpty()
+                    ? (float) $rental->calculateOutstandingBalance()
+                    : (float) ($rental->current_balance ?? ($rental->rental_status === 'pending' ? ($stall?->rental_rate ?? $rental->monthly_rent ?? 0) : 0));
+
+                $isOverdue = $currentBalance > 0 && ($rental->payment_status === 'overdue' || $rental->rentalBills->contains(function ($bill) {
+                    return $bill->status === 'overdue' || ($bill->due_date && $bill->due_date->endOfDay()->isPast() && in_array($bill->status, ['pending', 'partial']));
+                }));
+
+                $oldestBill = $rental->rentalBills
+                    ->whereIn('status', ['pending', 'overdue', 'partial'])
+                    ->sortBy([['billing_month', 'asc'], ['due_date', 'asc']])
+                    ->first();
+
+                $billingTiming = 'current';
+                if ($oldestBill?->billing_month) {
+                    if ($oldestBill->billing_month->isPast() && ! $oldestBill->billing_month->isCurrentMonth()) {
+                        $billingTiming = 'past';
+                    } elseif ($oldestBill->billing_month->isFuture() && ! $oldestBill->billing_month->isCurrentMonth()) {
+                        $billingTiming = 'future';
+                    }
+                }
+
+                $dueMonthLabel = $oldestBill?->billing_month
+                    ? $oldestBill->billing_month->format('F')
+                    : null;
 
                 return [
                     'rental_id' => $rental->rental_id,
@@ -169,7 +215,9 @@ class RecordPaymentPageController extends Controller
                     'section_name' => $stall?->section?->section_name ?? 'General',
                     'establishment' => $establishmentName,
                     'monthly_rent' => (float) ($stall?->rental_rate ?? $rental->monthly_rent ?? 0),
-                    'current_balance' => (float) ($rental->current_balance ?? 0),
+                    'current_balance' => $currentBalance,
+                    'due_month_label' => $dueMonthLabel,
+                    'billing_timing' => $billingTiming,
                 ];
             });
 

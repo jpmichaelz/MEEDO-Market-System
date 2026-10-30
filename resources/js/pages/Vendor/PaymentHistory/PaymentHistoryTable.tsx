@@ -6,16 +6,13 @@ import {
     ChevronRight,
     Clock,
     Eye,
-    LayoutGrid,
     MapPin,
     PhilippinePeso,
     Receipt,
     Sparkles,
     Store,
-    Table as TableIcon,
     XCircle,
 } from 'lucide-react';
-import { useState } from 'react';
 
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import StatusFilter, {
@@ -193,8 +190,6 @@ export default function PaymentHistoryTable({
     statusOptions,
     onSelectStall,
 }: PaymentHistoryTableProps) {
-    const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
-
     return (
         <div className="space-y-4">
             {/* Container 1: Header & Filter Controls Container */}
@@ -220,36 +215,6 @@ export default function PaymentHistoryTable({
                             options={statusOptions}
                             emptyLabel="All Payment Statuses"
                         />
-                        
-                        {/* View Switcher: Table vs Cards */}
-                        <div className="flex items-center p-1 bg-slate-100 dark:bg-zinc-800 rounded-xl border border-slate-200/80 dark:border-zinc-700/80 shrink-0 self-end sm:self-auto">
-                            <button
-                                type="button"
-                                onClick={() => setViewMode('table')}
-                                className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                                    viewMode === 'table'
-                                        ? 'bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-xs'
-                                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                                }`}
-                                title="Table view"
-                            >
-                                <TableIcon className="w-3.5 h-3.5" />
-                                <span className="hidden xs:inline">Table</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setViewMode('cards')}
-                                className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                                    viewMode === 'cards'
-                                        ? 'bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-xs'
-                                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                                }`}
-                                title="Cards view"
-                            >
-                                <LayoutGrid className="w-3.5 h-3.5" />
-                                <span className="hidden xs:inline">Cards</span>
-                            </button>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -276,470 +241,509 @@ export default function PaymentHistoryTable({
                         Try adjusting your search query or status filter.
                     </p>
                 </div>
-            ) : viewMode === 'table' ? (
-                <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-sm sm:shadow-[0_4px_20px_rgba(0,0,0,0.06)] transition-all">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs sm:text-sm min-w-[860px] border-collapse">
-                            <thead>
-                                <tr className="bg-slate-50/90 dark:bg-zinc-800/70 border-b border-slate-200/90 dark:border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                                    <th scope="col" className="py-3.5 px-5 w-[36%]">
-                                        Stall & Establishment
-                                    </th>
-                                    <th scope="col" className="py-3.5 px-4 w-[24%]">
-                                        Contract Period
-                                    </th>
-                                    <th scope="col" className="py-3.5 px-4 w-[14%] text-right">
-                                        Monthly Rent
-                                    </th>
-                                    <th scope="col" className="py-3.5 px-4 w-[14%] text-center">
-                                        Payment Status
-                                    </th>
-                                    <th scope="col" className="py-3.5 px-5 w-[12%] text-right">
-                                        Action
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
-                                {filteredStalls.map((stall) => {
-                                    const isMarket = (
-                                        stall.stall.establishment?.name || ''
-                                    )
-                                        .toLowerCase()
-                                        .includes('market');
-                                    const unitLabel = isMarket
-                                        ? 'Stall'
-                                        : 'Unit / Space';
-                                    const establishmentFormatted =
-                                        formatEstablishmentName(
-                                            stall.stall.establishment?.name,
-                                        );
-                                    const paymentCount =
-                                        stall.payments?.length || 0;
-                                    const badge = getStatusBadgeDetails(stall);
-                                    const lastPayment =
-                                        stall.last_payment_date ||
-                                        stall.payments?.[0]?.payment_date;
-
-                                    return (
-                                        <tr
-                                            key={stall.rental_id}
-                                            onClick={() => onSelectStall(stall)}
-                                            className="group hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-colors duration-150 cursor-pointer"
+            ) : (
+                <>
+                    {/* Desktop Table View (>= md screens) */}
+                    <div className="hidden md:block rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-sm sm:shadow-[0_4px_20px_rgba(0,0,0,0.06)] transition-all">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs sm:text-sm min-w-[900px] border-collapse">
+                                <thead>
+                                    <tr className="bg-slate-50/90 dark:bg-zinc-800/70 border-b border-slate-200/90 dark:border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                                        <th
+                                            scope="col"
+                                            className="py-3.5 px-5 w-[28%]"
                                         >
-                                            {/* Column 1: Merged Stall (Up) & Establishment (Below) */}
-                                            <td className="py-4 px-5 align-middle">
-                                                <div className="space-y-1">
-                                                    {/* Stall on top */}
-                                                    <div className="flex items-center gap-2 whitespace-nowrap">
-                                                        <span className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight">
-                                                            {
-                                                                stall.stall
-                                                                    .stall_number
-                                                            }
+                                            Stall & Establishment
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="py-3.5 px-4 w-[22%]"
+                                        >
+                                            Contract Period
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="py-3.5 px-4 w-[14%] text-right"
+                                        >
+                                            Monthly Rent
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="py-3.5 px-4 w-[22%] text-center whitespace-nowrap"
+                                        >
+                                            Payment Status
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="py-3.5 px-5 w-[14%] text-right whitespace-nowrap"
+                                        >
+                                            Action
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
+                                    {filteredStalls.map((stall) => {
+                                        const isMarket = (
+                                            stall.stall.establishment?.name ||
+                                            ''
+                                        )
+                                            .toLowerCase()
+                                            .includes('market');
+                                        const unitLabel = isMarket
+                                            ? 'Stall'
+                                            : 'Unit / Space';
+                                        const establishmentFormatted =
+                                            formatEstablishmentName(
+                                                stall.stall.establishment?.name,
+                                            );
+                                        const paymentCount =
+                                            stall.payments?.length || 0;
+                                        const badge =
+                                            getStatusBadgeDetails(stall);
+                                        const lastPayment =
+                                            stall.last_payment_date ||
+                                            stall.payments?.[0]?.payment_date;
+
+                                        return (
+                                            <tr
+                                                key={stall.rental_id}
+                                                onClick={() =>
+                                                    onSelectStall(stall)
+                                                }
+                                                className="group hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-colors duration-150 cursor-pointer"
+                                            >
+                                                {/* Column 1: Merged Stall (Up) & Establishment (Below) */}
+                                                <td className="py-4 px-5 align-middle">
+                                                    <div className="space-y-1">
+                                                        {/* Stall on top */}
+                                                        <div className="flex items-center gap-2 whitespace-nowrap">
+                                                            <span className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight">
+                                                                {
+                                                                    stall.stall
+                                                                        .stall_number
+                                                                }
+                                                            </span>
+                                                        </div>
+
+                                                        {/* Establishment below */}
+                                                        <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-300 font-medium">
+                                                            <Building2 className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400 shrink-0" />
+                                                            <span className="font-semibold text-slate-800 dark:text-zinc-200">
+                                                                {
+                                                                    establishmentFormatted
+                                                                }
+                                                            </span>
+                                                            {stall.stall.section
+                                                                ?.section_name && (
+                                                                <>
+                                                                    <span className="text-slate-300 dark:text-zinc-600">
+                                                                        •
+                                                                    </span>
+                                                                    <span className="text-slate-500 dark:text-zinc-400 text-[11px]">
+                                                                        Section:{' '}
+                                                                        {
+                                                                            stall
+                                                                                .stall
+                                                                                .section
+                                                                                .section_name
+                                                                        }
+                                                                    </span>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                {/* Column 2: Contract Period */}
+                                                <td className="py-4 px-4 align-middle">
+                                                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                                                        <Calendar className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                                                        <span>
+                                                            {formatFilipinoDate(
+                                                                stall.start_date,
+                                                            )}{' '}
+                                                            –{' '}
+                                                            {formatFilipinoDate(
+                                                                stall.end_date,
+                                                            )}
                                                         </span>
                                                     </div>
+                                                </td>
 
-                                                    {/* Establishment below */}
-                                                    <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-300 font-medium">
-                                                        <Building2 className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400 shrink-0" />
-                                                        <span className="font-semibold text-slate-800 dark:text-zinc-200">
+                                                {/* Column 3: Monthly Rent */}
+                                                <td className="py-4 px-4 align-middle text-right">
+                                                    <div className="font-extrabold font-mono text-slate-900 dark:text-white text-sm sm:text-base tracking-tight tabular-nums">
+                                                        {formatCurrency(
+                                                            stall.monthly_rent,
+                                                            'PHP',
+                                                        )}
+                                                    </div>
+                                                </td>
+
+                                                {/* Column 4: Payment Status */}
+                                                <td className="py-4 px-4 align-middle text-center">
+                                                    <div className="inline-flex flex-col items-center gap-1">
+                                                        <span
+                                                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-2xs whitespace-nowrap ${badge.classes}`}
+                                                        >
+                                                            {badge.icon}
+                                                            <span className="whitespace-nowrap">
+                                                                {badge.label}
+                                                            </span>
+                                                        </span>
+                                                        {lastPayment && (
+                                                            <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+                                                                Paid{' '}
+                                                                {formatFilipinoDate(
+                                                                    lastPayment,
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </td>
+
+                                                {/* Column 5: Action Button (RCC Style) */}
+                                                <td className="py-4 px-5 align-middle text-right">
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        className="h-7 px-2.5 text-xs font-medium gap-1.5 whitespace-nowrap text-blue-700 bg-blue-50/70 hover:bg-blue-100 hover:text-blue-800 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60 dark:hover:bg-blue-900/40 cursor-pointer shadow-2xs"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            onSelectStall(
+                                                                stall,
+                                                            );
+                                                        }}
+                                                        aria-label={`View history for ${stall.stall.stall_number}`}
+                                                    >
+                                                        <Eye className="h-3.5 w-3.5 shrink-0" />
+                                                        <span className="whitespace-nowrap">
+                                                            View History
+                                                        </span>
+                                                    </Button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {/* Mobile Cards View (< md screens) */}
+                    <div className="md:hidden space-y-3">
+                        {filteredStalls.map((stall) => {
+                            const isMarket = (
+                                stall.stall.establishment?.name || ''
+                            )
+                                .toLowerCase()
+                                .includes('market');
+                            const unitLabel = isMarket
+                                ? 'Stall'
+                                : 'Unit / Space';
+                            const establishmentFormatted =
+                                formatEstablishmentName(
+                                    stall.stall.establishment?.name,
+                                );
+                            const paymentCount = stall.payments?.length || 0;
+                            const isAdv =
+                                stall.is_advance ||
+                                stall.isAdvance ||
+                                stall.payment_status === 'advance' ||
+                                stall.status === 'advance';
+                            const effectiveStatus = isAdv
+                                ? 'advance'
+                                : stall.payment_status;
+                            const normalizedStatus = isAdv
+                                ? 'advance'
+                                : normalizePaymentStatus(stall.payment_status);
+                            const badge = getCornerPaymentBadge(stall);
+                            const lastPayment =
+                                stall.last_payment_date ||
+                                stall.payments?.[0]?.payment_date;
+
+                            return (
+                                <div
+                                    key={stall.rental_id}
+                                    onClick={() => onSelectStall(stall)}
+                                    className={`group relative rounded-xl border p-3.5 sm:p-5 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden space-y-3 sm:space-y-3.5 ${getPaymentStatusRowClasses(
+                                        effectiveStatus,
+                                    )}`}
+                                >
+                                    {/* Status Badge sticking to Top-Right Corner */}
+                                    <div className="absolute top-0 right-0 z-10">
+                                        <span
+                                            className={`inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs ${badge.classes}`}
+                                        >
+                                            {badge.label}
+                                        </span>
+                                    </div>
+
+                                    <div className="space-y-3 sm:space-y-3.5">
+                                        {/* Header Row */}
+                                        <div className="flex items-start justify-between gap-2 pt-0.5">
+                                            <div className="min-w-0 pr-32 sm:pr-36 space-y-1">
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+                                                        {unitLabel}{' '}
+                                                        {
+                                                            stall.stall
+                                                                .stall_number
+                                                        }
+                                                    </h3>
+                                                    <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-white/80 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/90 dark:border-zinc-700 shadow-2xs">
+                                                        ID: {stall.stall.id}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-600 dark:text-zinc-400 font-medium">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                        <span className="truncate max-w-[130px] sm:max-w-none">
                                                             {
                                                                 establishmentFormatted
                                                             }
                                                         </span>
-                                                        {stall.stall.section
-                                                            ?.section_name && (
-                                                            <>
-                                                                <span className="text-slate-300 dark:text-zinc-600">
-                                                                    •
-                                                                </span>
-                                                                <span className="text-slate-500 dark:text-zinc-400 text-[11px]">
-                                                                    Section:{' '}
-                                                                    {
-                                                                        stall
-                                                                            .stall
-                                                                            .section
-                                                                            .section_name
-                                                                    }
-                                                                </span>
-                                                            </>
-                                                        )}
+                                                    </div>
+                                                    {stall.stall.section
+                                                        ?.section_name && (
+                                                        <div className="flex items-center gap-1.5">
+                                                            <span>•</span>
+                                                            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                            <span className="truncate max-w-[130px] sm:max-w-none">
+                                                                {
+                                                                    stall.stall
+                                                                        .section
+                                                                        .section_name
+                                                                }
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                    {/* Inline Contract on Desktop */}
+                                                    <div className="hidden sm:flex items-center gap-1.5 text-slate-600 dark:text-zinc-300 font-medium">
+                                                        <span>•</span>
+                                                        <Calendar className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                                                        <span className="font-mono text-[11px] font-semibold text-slate-800 dark:text-zinc-200">
+                                                            {formatFilipinoDate(
+                                                                stall.start_date,
+                                                            )}{' '}
+                                                            –{' '}
+                                                            {formatFilipinoDate(
+                                                                stall.end_date,
+                                                            )}
+                                                        </span>
                                                     </div>
                                                 </div>
-                                            </td>
+                                            </div>
+                                        </div>
 
-                                            {/* Column 2: Contract Period */}
-                                            <td className="py-4 px-4 align-middle">
-                                                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
-                                                    <Calendar className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                                                    <span>
-                                                        {formatFilipinoDate(
-                                                            stall.start_date,
-                                                        )}{' '}
-                                                        –{' '}
-                                                        {formatFilipinoDate(
-                                                            stall.end_date,
-                                                        )}
-                                                    </span>
+                                        {/* Mobile-only Contract Strip (Hidden on Desktop) */}
+                                        <div className="sm:hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-zinc-800/70 text-xs">
+                                            <Calendar
+                                                size={13}
+                                                className="text-blue-600 dark:text-blue-400 shrink-0"
+                                            />
+                                            <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium shrink-0">
+                                                Contract:
+                                            </span>
+                                            <span className="font-mono text-[11px] font-semibold text-slate-800 dark:text-zinc-200">
+                                                {formatFilipinoDate(
+                                                    stall.start_date,
+                                                )}{' '}
+                                                –{' '}
+                                                {formatFilipinoDate(
+                                                    stall.end_date,
+                                                )}
+                                            </span>
+                                        </div>
+
+                                        {/* Primary Financial Strip (2 cols mobile, 3 cols desktop) */}
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 p-3 rounded-xl bg-white/85 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-zinc-800/70 shadow-2xs">
+                                            {/* Col 1: Monthly Rent */}
+                                            <div className="flex flex-col justify-between">
+                                                <div className="flex items-center gap-1 text-slate-500 dark:text-zinc-400 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1 truncate">
+                                                    <PhilippinePeso
+                                                        size={12}
+                                                        className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                                    />
+                                                    <span>Monthly Rent</span>
                                                 </div>
-                                            </td>
-
-                                            {/* Column 3: Monthly Rent */}
-                                            <td className="py-4 px-4 align-middle text-right">
-                                                <div className="font-extrabold font-mono text-slate-900 dark:text-white text-sm sm:text-base tracking-tight tabular-nums">
+                                                <div className="font-black text-slate-900 dark:text-white font-mono text-base sm:text-lg leading-tight truncate">
                                                     {formatCurrency(
                                                         stall.monthly_rent,
                                                         'PHP',
                                                     )}
                                                 </div>
-                                            </td>
+                                                <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate mt-0.5">
+                                                    per month
+                                                </span>
+                                            </div>
 
-                                            {/* Column 4: Payment Status */}
-                                            <td className="py-4 px-4 align-middle text-center">
-                                                <div className="inline-flex flex-col items-center gap-1">
-                                                    <span
-                                                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-2xs ${badge.classes}`}
-                                                    >
-                                                        {badge.icon}
-                                                        <span>
-                                                            {badge.label}
-                                                        </span>
+                                            {/* Col 2: Ledger Activity (Desktop only) */}
+                                            <div className="hidden sm:flex flex-col justify-between border-l border-slate-200/70 dark:border-zinc-700/60 pl-3">
+                                                <div className="flex items-center gap-1 text-slate-500 dark:text-zinc-400 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1 truncate">
+                                                    <Receipt
+                                                        size={12}
+                                                        className="text-blue-600 dark:text-blue-400 shrink-0"
+                                                    />
+                                                    <span>Payments</span>
+                                                </div>
+                                                <div className="font-black text-slate-900 dark:text-white font-mono text-base sm:text-lg leading-tight truncate">
+                                                    {paymentCount}{' '}
+                                                    <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 font-sans">
+                                                        {paymentCount === 1
+                                                            ? 'record'
+                                                            : 'records'}
                                                     </span>
-                                                    {lastPayment && (
-                                                        <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 whitespace-nowrap">
-                                                            Paid{' '}
-                                                            {formatFilipinoDate(
-                                                                lastPayment,
+                                                </div>
+                                                <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate mt-0.5">
+                                                    {lastPayment
+                                                        ? `Last paid ${formatFilipinoDate(lastPayment)}`
+                                                        : 'No payments yet'}
+                                                </span>
+                                            </div>
+
+                                            {/* Col 3: Account Balance / Payment Status */}
+                                            <div className="flex flex-col justify-between border-l border-slate-200/70 dark:border-zinc-700/60 pl-3">
+                                                <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1 truncate">
+                                                    {normalizedStatus ===
+                                                    'completed' ? (
+                                                        <CheckCircle
+                                                            size={12}
+                                                            className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                                        />
+                                                    ) : normalizedStatus ===
+                                                      'advance' ? (
+                                                        <Sparkles
+                                                            size={12}
+                                                            className="text-indigo-600 dark:text-indigo-400 shrink-0"
+                                                        />
+                                                    ) : (
+                                                        <PhilippinePeso
+                                                            size={12}
+                                                            className={
+                                                                normalizedStatus ===
+                                                                'overdue'
+                                                                    ? 'text-rose-600 dark:text-rose-400 shrink-0'
+                                                                    : normalizedStatus ===
+                                                                        'partial'
+                                                                      ? 'text-orange-600 dark:text-orange-400 shrink-0'
+                                                                      : 'text-amber-600 dark:text-amber-400 shrink-0'
+                                                            }
+                                                        />
+                                                    )}
+                                                    <span className="text-slate-500 dark:text-zinc-400">
+                                                        {normalizedStatus ===
+                                                        'completed'
+                                                            ? 'Status'
+                                                            : normalizedStatus ===
+                                                                'advance'
+                                                              ? 'Advance Cycle'
+                                                              : 'Balance Due'}
+                                                    </span>
+                                                </div>
+                                                <div className="font-black font-mono text-base sm:text-lg leading-tight truncate">
+                                                    {normalizedStatus ===
+                                                    'completed' ? (
+                                                        <span className="text-emerald-700 dark:text-emerald-300 flex items-center gap-1 text-sm sm:text-base font-bold">
+                                                            <CheckCircle
+                                                                size={15}
+                                                                className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                                            />
+                                                            Settled
+                                                        </span>
+                                                    ) : normalizedStatus ===
+                                                      'advance' ? (
+                                                        <span className="text-indigo-700 dark:text-indigo-300 text-sm sm:text-base font-bold">
+                                                            Covered
+                                                        </span>
+                                                    ) : (
+                                                        <span
+                                                            className={
+                                                                normalizedStatus ===
+                                                                'overdue'
+                                                                    ? 'text-rose-700 dark:text-rose-300'
+                                                                    : normalizedStatus ===
+                                                                        'partial'
+                                                                      ? 'text-orange-700 dark:text-orange-300'
+                                                                      : 'text-amber-700 dark:text-amber-300'
+                                                            }
+                                                        >
+                                                            ₱
+                                                            {(
+                                                                stall.current_balance ??
+                                                                stall.balance ??
+                                                                stall.monthly_rent ??
+                                                                0
+                                                            ).toLocaleString(
+                                                                undefined,
+                                                                {
+                                                                    minimumFractionDigits: 2,
+                                                                    maximumFractionDigits: 2,
+                                                                },
                                                             )}
                                                         </span>
                                                     )}
                                                 </div>
-                                            </td>
-
-                                            {/* Column 6: Action Button (RCC Style) */}
-                                            <td className="py-4 px-5 align-middle text-right">
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="h-7 px-2.5 text-xs font-medium gap-1.5 text-blue-700 bg-blue-50/70 hover:bg-blue-100 hover:text-blue-800 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60 dark:hover:bg-blue-900/40 cursor-pointer shadow-2xs"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        onSelectStall(stall);
-                                                    }}
-                                                    aria-label={`View history for ${stall.stall.stall_number}`}
+                                                <span
+                                                    className={`text-[10px] font-medium truncate mt-0.5 ${
+                                                        normalizedStatus ===
+                                                        'completed'
+                                                            ? 'text-emerald-700 dark:text-emerald-400'
+                                                            : normalizedStatus ===
+                                                                'advance'
+                                                              ? 'text-indigo-700 dark:text-indigo-400 font-semibold'
+                                                              : normalizedStatus ===
+                                                                  'overdue'
+                                                                ? 'text-rose-700 dark:text-rose-400 font-bold'
+                                                                : 'text-slate-500 dark:text-zinc-400'
+                                                    }`}
                                                 >
-                                                    <Eye className="h-3.5 w-3.5 shrink-0" />
-                                                    <span>View History</span>
-                                                </Button>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                    {filteredStalls.map((stall) => {
-                        const isMarket = (stall.stall.establishment?.name || '')
-                            .toLowerCase()
-                            .includes('market');
-                        const unitLabel = isMarket ? 'Stall' : 'Unit / Space';
-                        const establishmentFormatted = formatEstablishmentName(
-                            stall.stall.establishment?.name,
-                        );
-                        const paymentCount = stall.payments?.length || 0;
-                        const isAdv =
-                            stall.is_advance ||
-                            stall.isAdvance ||
-                            stall.payment_status === 'advance' ||
-                            stall.status === 'advance';
-                        const effectiveStatus = isAdv
-                            ? 'advance'
-                            : stall.payment_status;
-                        const normalizedStatus = isAdv
-                            ? 'advance'
-                            : normalizePaymentStatus(stall.payment_status);
-                        const badge = getCornerPaymentBadge(stall);
-                        const lastPayment =
-                            stall.last_payment_date ||
-                            stall.payments?.[0]?.payment_date;
-
-                        return (
-                            <div
-                                key={stall.rental_id}
-                                onClick={() => onSelectStall(stall)}
-                                className={`group relative rounded-xl border p-3.5 sm:p-5 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden space-y-3 sm:space-y-3.5 ${getPaymentStatusRowClasses(
-                                    effectiveStatus,
-                                )}`}
-                            >
-                                {/* Status Badge sticking to Top-Right Corner */}
-                                <div className="absolute top-0 right-0 z-10">
-                                    <span
-                                        className={`inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs ${badge.classes}`}
-                                    >
-                                        {badge.label}
-                                    </span>
-                                </div>
-
-                                <div className="space-y-3 sm:space-y-3.5">
-                                    {/* Header Row */}
-                                    <div className="flex items-start justify-between gap-2 pt-0.5">
-                                        <div className="min-w-0 pr-32 sm:pr-36 space-y-1">
-                                            <div className="flex items-center gap-1.5 flex-wrap">
-                                                <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
-                                                    {unitLabel}{' '}
-                                                    {stall.stall.stall_number}
-                                                </h3>
-                                                <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-white/80 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/90 dark:border-zinc-700 shadow-2xs">
-                                                    ID: {stall.stall.id}
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-600 dark:text-zinc-400 font-medium">
-                                                <div className="flex items-center gap-1.5">
-                                                    <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                                    <span className="truncate max-w-[130px] sm:max-w-none">
-                                                        {establishmentFormatted}
-                                                    </span>
-                                                </div>
-                                                {stall.stall.section
-                                                    ?.section_name && (
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span>•</span>
-                                                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                                        <span className="truncate max-w-[130px] sm:max-w-none">
-                                                            {
-                                                                stall.stall
-                                                                    .section
-                                                                    .section_name
-                                                            }
-                                                        </span>
-                                                    </div>
-                                                )}
-                                                {/* Inline Contract on Desktop */}
-                                                <div className="hidden sm:flex items-center gap-1.5 text-slate-600 dark:text-zinc-300 font-medium">
-                                                    <span>•</span>
-                                                    <Calendar className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                                                    <span className="font-mono text-[11px] font-semibold text-slate-800 dark:text-zinc-200">
-                                                        {formatFilipinoDate(
-                                                            stall.start_date,
-                                                        )}{' '}
-                                                        –{' '}
-                                                        {formatFilipinoDate(
-                                                            stall.end_date,
-                                                        )}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Mobile-only Contract Strip (Hidden on Desktop) */}
-                                    <div className="sm:hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-zinc-800/70 text-xs">
-                                        <Calendar
-                                            size={13}
-                                            className="text-blue-600 dark:text-blue-400 shrink-0"
-                                        />
-                                        <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium shrink-0">
-                                            Contract:
-                                        </span>
-                                        <span className="font-mono text-[11px] font-semibold text-slate-800 dark:text-zinc-200">
-                                            {formatFilipinoDate(
-                                                stall.start_date,
-                                            )}{' '}
-                                            –{' '}
-                                            {formatFilipinoDate(stall.end_date)}
-                                        </span>
-                                    </div>
-
-                                    {/* Primary Financial Strip (2 cols mobile, 3 cols desktop) */}
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 p-3 rounded-xl bg-white/85 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-zinc-800/70 shadow-2xs">
-                                        {/* Col 1: Monthly Rent */}
-                                        <div className="flex flex-col justify-between">
-                                            <div className="flex items-center gap-1 text-slate-500 dark:text-zinc-400 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1 truncate">
-                                                <PhilippinePeso
-                                                    size={12}
-                                                    className="text-emerald-600 dark:text-emerald-400 shrink-0"
-                                                />
-                                                <span>Monthly Rent</span>
-                                            </div>
-                                            <div className="font-black text-slate-900 dark:text-white font-mono text-base sm:text-lg leading-tight truncate">
-                                                {formatCurrency(
-                                                    stall.monthly_rent,
-                                                    'PHP',
-                                                )}
-                                            </div>
-                                            <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate mt-0.5">
-                                                per month
-                                            </span>
-                                        </div>
-
-                                        {/* Col 2: Ledger Activity (Desktop only) */}
-                                        <div className="hidden sm:flex flex-col justify-between border-l border-slate-200/70 dark:border-zinc-700/60 pl-3">
-                                            <div className="flex items-center gap-1 text-slate-500 dark:text-zinc-400 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1 truncate">
-                                                <Receipt
-                                                    size={12}
-                                                    className="text-blue-600 dark:text-blue-400 shrink-0"
-                                                />
-                                                <span>Payments</span>
-                                            </div>
-                                            <div className="font-black text-slate-900 dark:text-white font-mono text-base sm:text-lg leading-tight truncate">
-                                                {paymentCount}{' '}
-                                                <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 font-sans">
-                                                    {paymentCount === 1
-                                                        ? 'record'
-                                                        : 'records'}
-                                                </span>
-                                            </div>
-                                            <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate mt-0.5">
-                                                {lastPayment
-                                                    ? `Last paid ${formatFilipinoDate(lastPayment)}`
-                                                    : 'No payments yet'}
-                                            </span>
-                                        </div>
-
-                                        {/* Col 3: Account Balance / Payment Status */}
-                                        <div className="flex flex-col justify-between border-l border-slate-200/70 dark:border-zinc-700/60 pl-3">
-                                            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1 truncate">
-                                                {normalizedStatus ===
-                                                'completed' ? (
-                                                    <CheckCircle
-                                                        size={12}
-                                                        className="text-emerald-600 dark:text-emerald-400 shrink-0"
-                                                    />
-                                                ) : normalizedStatus ===
-                                                  'advance' ? (
-                                                    <Sparkles
-                                                        size={12}
-                                                        className="text-indigo-600 dark:text-indigo-400 shrink-0"
-                                                    />
-                                                ) : (
-                                                    <PhilippinePeso
-                                                        size={12}
-                                                        className={
-                                                            normalizedStatus ===
-                                                            'overdue'
-                                                                ? 'text-rose-600 dark:text-rose-400 shrink-0'
-                                                                : normalizedStatus ===
-                                                                    'partial'
-                                                                  ? 'text-orange-600 dark:text-orange-400 shrink-0'
-                                                                  : 'text-amber-600 dark:text-amber-400 shrink-0'
-                                                        }
-                                                    />
-                                                )}
-                                                <span className="text-slate-500 dark:text-zinc-400">
                                                     {normalizedStatus ===
                                                     'completed'
-                                                        ? 'Status'
+                                                        ? lastPayment
+                                                            ? `Paid ${formatFilipinoDate(lastPayment)}`
+                                                            : 'Up to date'
                                                         : normalizedStatus ===
                                                             'advance'
-                                                          ? 'Advance Cycle'
-                                                          : 'Balance Due'}
-                                                </span>
-                                            </div>
-                                            <div className="font-black font-mono text-base sm:text-lg leading-tight truncate">
-                                                {normalizedStatus ===
-                                                'completed' ? (
-                                                    <span className="text-emerald-700 dark:text-emerald-300 flex items-center gap-1 text-sm sm:text-base font-bold">
-                                                        <CheckCircle
-                                                            size={15}
-                                                            className="text-emerald-600 dark:text-emerald-400 shrink-0"
-                                                        />
-                                                        Settled
-                                                    </span>
-                                                ) : normalizedStatus ===
-                                                  'advance' ? (
-                                                    <span className="text-indigo-700 dark:text-indigo-300 text-sm sm:text-base font-bold">
-                                                        Covered
-                                                    </span>
-                                                ) : (
-                                                    <span
-                                                        className={
-                                                            normalizedStatus ===
-                                                            'overdue'
-                                                                ? 'text-rose-700 dark:text-rose-300'
-                                                                : normalizedStatus ===
-                                                                    'partial'
-                                                                  ? 'text-orange-700 dark:text-orange-300'
-                                                                  : 'text-amber-700 dark:text-amber-300'
-                                                        }
-                                                    >
-                                                        ₱
-                                                        {(
-                                                            stall.current_balance ??
-                                                            stall.balance ??
-                                                            stall.monthly_rent ??
-                                                            0
-                                                        ).toLocaleString(
-                                                            undefined,
-                                                            {
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2,
-                                                            },
-                                                        )}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <span
-                                                className={`text-[10px] font-medium truncate mt-0.5 ${
-                                                    normalizedStatus ===
-                                                    'completed'
-                                                        ? 'text-emerald-700 dark:text-emerald-400'
-                                                        : normalizedStatus ===
-                                                            'advance'
-                                                          ? 'text-indigo-700 dark:text-indigo-400 font-semibold'
+                                                          ? `Until ${stall.advance_covered_until || stall.advanceCoveredUntil || 'Next Cycle'}`
                                                           : normalizedStatus ===
                                                               'overdue'
-                                                            ? 'text-rose-700 dark:text-rose-400 font-bold'
-                                                            : 'text-slate-500 dark:text-zinc-400'
-                                                }`}
-                                            >
-                                                {normalizedStatus ===
-                                                'completed'
-                                                    ? lastPayment
-                                                        ? `Paid ${formatFilipinoDate(lastPayment)}`
-                                                        : 'Up to date'
-                                                    : normalizedStatus ===
-                                                        'advance'
-                                                      ? `Until ${stall.advance_covered_until || stall.advanceCoveredUntil || 'Next Cycle'}`
-                                                      : normalizedStatus ===
-                                                          'overdue'
-                                                        ? `Overdue since ${formatFilipinoDate(stall.end_date)}`
-                                                        : `Due ${formatFilipinoDate(stall.end_date)}`}
+                                                            ? `Overdue since ${formatFilipinoDate(stall.end_date)}`
+                                                            : `Due ${formatFilipinoDate(stall.end_date)}`}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Bottom Action Footer */}
+                                    <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between text-xs mt-1">
+                                        <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-medium">
+                                            <Receipt className="w-3.5 h-3.5 text-blue-500 shrink-0 sm:hidden" />
+                                            <span className="sm:hidden">
+                                                {paymentCount} payment record
+                                                {paymentCount === 1 ? '' : 's'}
                                             </span>
+                                            <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-600 dark:text-zinc-400 font-semibold">
+                                                <span>
+                                                    Agreement #{stall.rental_id}
+                                                </span>
+                                                <span>•</span>
+                                                <span className="font-normal text-slate-500">
+                                                    Active Rental
+                                                </span>
+                                            </span>
+                                        </span>
+
+                                        <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
+                                            <span>View History</span>
+                                            <ChevronRight className="w-4 h-4" />
                                         </div>
                                     </div>
                                 </div>
-
-                                {/* Bottom Action Footer */}
-                                <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between text-xs mt-1">
-                                    <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-medium">
-                                        <Receipt className="w-3.5 h-3.5 text-blue-500 shrink-0 sm:hidden" />
-                                        <span className="sm:hidden">
-                                            {paymentCount} payment record
-                                            {paymentCount === 1 ? '' : 's'}
-                                        </span>
-                                        <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-600 dark:text-zinc-400 font-semibold">
-                                            <span>
-                                                Agreement #{stall.rental_id}
-                                            </span>
-                                            <span>•</span>
-                                            <span className="font-normal text-slate-500">
-                                                Active Rental
-                                            </span>
-                                        </span>
-                                    </span>
-
-                                    <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                                        <span>View History</span>
-                                        <ChevronRight className="w-4 h-4" />
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
+                            );
+                        })}
+                    </div>
+                </>
             )}
         </div>
     );

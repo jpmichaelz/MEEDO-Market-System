@@ -53,7 +53,7 @@ export default function FAQ() {
     };
 
     return (
-        <section id="faq" className="bg-white dark:bg-[#0B0F17] py-10 sm:py-14 lg:py-16 border-b border-slate-100 dark:border-slate-800/80 transition-colors duration-300">
+        <section id="faq" className="bg-white dark:bg-slate-950 py-10 sm:py-14 lg:py-16 border-b border-slate-100 dark:border-slate-800/80 transition-colors duration-300">
             <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
                 <motion.div
                     initial="hidden"
@@ -64,7 +64,7 @@ export default function FAQ() {
                 >
                     <motion.span
                         variants={item}
-                        className="inline-block px-3 py-0.5 text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-900/40 rounded-full"
+                        className="inline-block px-3 py-0.5 text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase bg-blue-50 dark:bg-blue-950/50 border border-blue-200/60 dark:border-blue-900/40 rounded-full"
                     >
                         FAQ
                     </motion.span>
@@ -83,7 +83,7 @@ export default function FAQ() {
                     </motion.p>
                 </motion.div>
 
-                <div className="mt-6 sm:mt-8 divide-y divide-slate-200/80 dark:divide-slate-800 rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden">
+                <div className="mt-6 sm:mt-8 divide-y divide-slate-200/80 dark:divide-slate-800/80 rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-2xs overflow-hidden">
                     {faqs.map((faq, index) => {
                         const isOpen = openIndex === index;
 
@@ -97,8 +97,8 @@ export default function FAQ() {
                                 transition={{ delay: index * 0.03 }}
                                 className={
                                     isOpen
-                                        ? 'bg-blue-50/30 dark:bg-blue-950/20'
-                                        : 'bg-white dark:bg-[#111622]'
+                                        ? 'bg-blue-50/40 dark:bg-blue-950/30'
+                                        : 'bg-white dark:bg-slate-900/70'
                                 }
                             >
                                 <Collapsible

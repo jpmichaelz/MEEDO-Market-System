@@ -68,6 +68,11 @@ class GetVendorPaymentsController extends Controller
                 });
             })->first();
 
+            // Direct vendor ID lookup before fuzzy/wildcard stall matching
+            if (! $vendor && $cleanNumericId !== null) {
+                $vendor = (clone $baseQuery)->where('vendor_id', $cleanNumericId)->first();
+            }
+
             // B. If numeric (e.g. "1"), check stalls ending in that number (e.g. "MARKET-1", "LC6-01", "1", "001") or stall_id
             if (! $vendor && $cleanNumericId !== null) {
                 $numericMatches = (clone $baseQuery)->whereHas('stallRentals', function ($rq) use ($cleanNumericId) {

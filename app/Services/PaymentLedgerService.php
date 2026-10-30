@@ -60,13 +60,13 @@ class PaymentLedgerService
         // Calculate outstanding balance
         $balance = (float) $rental->calculateOutstandingBalance();
 
-        // Resolve Status matching RCC logic
-        if ($hasOverdue || ($daysUntilDue !== null && $daysUntilDue < 0) || $rental->payment_status === 'overdue' || ($balance > 0 && $rental->end_date && $rental->end_date->isPast())) {
+        // Resolve Status matching RCC logic: zero or negative balance cannot be overdue
+        if ($balance <= 0) {
+            $paymentStatus = $isAdvance ? 'advance' : 'completed';
+        } elseif ($hasOverdue || ($daysUntilDue !== null && $daysUntilDue < 0) || $rental->payment_status === 'overdue' || ($rental->end_date && $rental->end_date->isPast())) {
             $paymentStatus = 'overdue';
         } elseif ($partialBill && $balance > 0) {
             $paymentStatus = 'partial';
-        } elseif ($balance <= 0) {
-            $paymentStatus = $isAdvance ? 'advance' : 'completed';
         } elseif ($isAdvance) {
             $paymentStatus = 'advance';
         } elseif ($isDueSoon) {

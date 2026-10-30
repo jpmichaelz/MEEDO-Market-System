@@ -35,6 +35,8 @@ export interface SearchedVendor {
         establishment: string;
         monthly_rent: number;
         current_balance: number;
+        due_month_label?: string | null;
+        billing_timing?: 'past' | 'current' | 'future';
     }>;
 }
 
@@ -290,47 +292,67 @@ export default function VendorDirectory({
                                 </div>
 
                                 <div className="space-y-1.5 text-xs">
-                                    {/* Current Due */}
-                                    <div className="p-2 rounded-lg bg-blue-50/50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40">
-                                        <div className="flex items-center gap-1.5 font-bold text-blue-700 dark:text-blue-300">
-                                            <span className="w-2 h-2 rounded-full bg-blue-500" />
-                                            <span>Current Due</span>
+                                    {/* Settled */}
+                                    <div className="p-2 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
+                                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                                <span>Settled</span>
+                                            </div>
+                                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                                                Paid for this month
+                                            </span>
                                         </div>
                                         <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                                            Active monthly rent for current billing period. Payment on schedule, not overdue.
+                                            Zero balance (₱0.00). All stall rentals are fully paid and up to date.
+                                        </p>
+                                    </div>
+
+                                    {/* Current Due */}
+                                    <div className="p-2 rounded-lg bg-blue-50/50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-1.5 font-bold text-blue-700 dark:text-blue-300">
+                                                <span className="w-2 h-2 rounded-full bg-blue-500" />
+                                                <span>Current Due</span>
+                                            </div>
+                                            <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold">
+                                                Due this month
+                                            </span>
+                                        </div>
+                                        <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                                            Active monthly rent for the current billing cycle. On schedule, not yet late or overdue.
                                         </p>
                                     </div>
 
                                     {/* Overdue */}
                                     <div className="p-2 rounded-lg bg-rose-50/50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
-                                        <div className="flex items-center gap-1.5 font-bold text-rose-700 dark:text-rose-300">
-                                            <span className="w-2 h-2 rounded-full bg-rose-500" />
-                                            <span>Overdue</span>
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-1.5 font-bold text-rose-700 dark:text-rose-300">
+                                                <span className="w-2 h-2 rounded-full bg-rose-500" />
+                                                <span>Overdue</span>
+                                            </div>
+                                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold">
+                                                Overdue from last month
+                                            </span>
                                         </div>
                                         <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                                            Payment past due date. Requires priority collection.
+                                            Unpaid rental balance past the due date. Delinquent rent requiring priority collection.
                                         </p>
                                     </div>
 
                                     {/* Deposit Due */}
                                     <div className="p-2 rounded-lg bg-amber-50/50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/40">
-                                        <div className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-300">
-                                            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                                            <span>Deposit Due</span>
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-300">
+                                                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                                                <span>Deposit Due</span>
+                                            </div>
+                                            <span className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold">
+                                                Initial deposit
+                                            </span>
                                         </div>
                                         <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                                            Initial security deposit required before occupying stall.
-                                        </p>
-                                    </div>
-
-                                    {/* Settled */}
-                                    <div className="p-2 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
-                                        <div className="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
-                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                            <span>Settled</span>
-                                        </div>
-                                        <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                                            Zero balance (₱0.00). All stall rentals fully paid.
+                                            One-month security deposit required before occupying and operating the stall.
                                         </p>
                                     </div>
                                 </div>
@@ -402,7 +424,7 @@ export default function VendorDirectory({
                                                     'pending',
                                             );
                                         const hasOverdue = vendor.stalls.some(
-                                            (s) => Boolean(s.is_overdue),
+                                            (s) => Boolean(s.is_overdue) && (s.current_balance || 0) > 0,
                                         );
                                         const totalBalance =
                                             vendor.stalls.reduce(
@@ -411,6 +433,26 @@ export default function VendorDirectory({
                                                     (s.current_balance || 0),
                                                 0,
                                             );
+
+                                        const dueStalls = vendor.stalls.filter((s) => (s.current_balance || 0) > 0);
+                                        const isFutureBill = dueStalls.some((s) => s.billing_timing === 'future');
+                                        const futureMonthName = dueStalls.find((s) => s.billing_timing === 'future')?.due_month_label;
+
+                                        const statusSubtitle = (() => {
+                                            if (hasPendingDeposit) {
+                                                return 'Initial deposit';
+                                            }
+                                            if (hasOverdue) {
+                                                return 'Overdue from last month';
+                                            }
+                                            if (totalBalance > 0) {
+                                                if (isFutureBill && futureMonthName) {
+                                                    return `Due in ${futureMonthName}`;
+                                                }
+                                                return 'Due this month';
+                                            }
+                                            return 'Paid for this month';
+                                        })();
 
                                         const rowBgClass = isSelected
                                             ? 'bg-emerald-50 dark:bg-emerald-950/40 ring-1 ring-inset ring-emerald-500/30'
@@ -425,9 +467,10 @@ export default function VendorDirectory({
                                         return (
                                             <tr
                                                 key={vendor.vendor_id}
-                                                onClick={() =>
-                                                    onSelectVendor(vendor)
-                                                }
+                                                onClick={() => {
+                                                    if (loadingVendorId !== null) return;
+                                                    onSelectVendor(vendor);
+                                                }}
                                                 onMouseEnter={() =>
                                                     onPrefetchVendor?.(vendor)
                                                 }
@@ -492,29 +535,42 @@ export default function VendorDirectory({
 
                                                 {/* Status Badge */}
                                                 <td className="py-3 px-4">
-                                                    {hasPendingDeposit ? (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 shadow-2xs">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                                                            <span>
-                                                                Deposit Due
+                                                    <div className="space-y-0.5">
+                                                        {hasPendingDeposit ? (
+                                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 shadow-2xs">
+                                                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                                                <span>Deposit Due</span>
                                                             </span>
-                                                        </span>
-                                                    ) : hasOverdue ? (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/70 shadow-2xs">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                                                            <span>Overdue</span>
-                                                        </span>
-                                                    ) : totalBalance > 0 ? (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/70 shadow-2xs">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                                                            <span>Current Due</span>
-                                                        </span>
-                                                    ) : (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 shadow-2xs">
-                                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                                            <span>Settled</span>
-                                                        </span>
-                                                    )}
+                                                        ) : hasOverdue ? (
+                                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/70 shadow-2xs">
+                                                                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                                                                <span>Overdue</span>
+                                                            </span>
+                                                        ) : totalBalance > 0 ? (
+                                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/70 shadow-2xs">
+                                                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                                                                <span>Current Due</span>
+                                                            </span>
+                                                        ) : (
+                                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 shadow-2xs">
+                                                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                                                <span>Settled</span>
+                                                            </span>
+                                                        )}
+                                                        {statusSubtitle && (
+                                                            <div className={`text-[11px] font-medium ${
+                                                                hasPendingDeposit
+                                                                    ? 'text-amber-700 dark:text-amber-300'
+                                                                    : hasOverdue
+                                                                      ? 'text-rose-600 dark:text-rose-400'
+                                                                      : totalBalance > 0
+                                                                        ? 'text-slate-500 dark:text-slate-400'
+                                                                        : 'text-emerald-600 dark:text-emerald-400'
+                                                            }`}>
+                                                                {statusSubtitle}
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </td>
 
                                                 {/* Balance Due */}
@@ -525,9 +581,7 @@ export default function VendorDirectory({
                                                                 ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60'
                                                                 : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60'
                                                         }`}>
-                                                            {formatCurrency(
-                                                                totalBalance,
-                                                            )}
+                                                            {formatCurrency(totalBalance)}
                                                         </span>
                                                     ) : (
                                                         <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500">
@@ -582,12 +636,31 @@ export default function VendorDirectory({
                                 (s) => s.rental_status === 'pending',
                             );
                             const hasOverdue = vendor.stalls.some(
-                                (s) => Boolean(s.is_overdue),
+                                (s) => Boolean(s.is_overdue) && (s.current_balance || 0) > 0,
                             );
                             const totalBalance = vendor.stalls.reduce(
                                 (sum, s) => sum + (s.current_balance || 0),
                                 0,
                             );
+                            const dueStalls = vendor.stalls.filter((s) => (s.current_balance || 0) > 0);
+                            const isFutureBill = dueStalls.some((s) => s.billing_timing === 'future');
+                            const futureMonthName = dueStalls.find((s) => s.billing_timing === 'future')?.due_month_label;
+
+                            const statusSubtitle = (() => {
+                                if (hasPendingDeposit) {
+                                    return 'Initial deposit';
+                                }
+                                if (hasOverdue) {
+                                    return 'Overdue from last month';
+                                }
+                                if (totalBalance > 0) {
+                                    if (isFutureBill && futureMonthName) {
+                                        return `Due in ${futureMonthName}`;
+                                    }
+                                    return 'Due this month';
+                                }
+                                return 'Paid for this month';
+                            })();
                             const nameParts = vendor.vendor_name
                                 .trim()
                                 .split(/\s+/);
@@ -627,7 +700,10 @@ export default function VendorDirectory({
                                     key={vendor.vendor_id}
                                     role="button"
                                     tabIndex={0}
-                                    onClick={() => onSelectVendor(vendor)}
+                                    onClick={() => {
+                                        if (loadingVendorId !== null) return;
+                                        onSelectVendor(vendor);
+                                    }}
                                     onTouchStart={() =>
                                         onPrefetchVendor?.(vendor)
                                     }
@@ -640,37 +716,42 @@ export default function VendorDirectory({
                                             e.key === ' '
                                         ) {
                                             e.preventDefault();
+                                            if (loadingVendorId !== null) return;
                                             onSelectVendor(vendor);
                                         }
                                     }}
-                                    className={`relative rounded-xl border text-left transition-all duration-200 cursor-pointer overflow-hidden shadow-xs hover:shadow-sm ${cardBorderClass}`}
+                                    className={`relative rounded-xl border text-left transition-all duration-200 cursor-pointer overflow-hidden shadow-xs hover:shadow-sm ${cardBorderClass} ${
+                                        loadingVendorId !== null ? 'pointer-events-none opacity-80' : ''
+                                    }`}
                                 >
                                     {/* Corner Status Badge sticking directly to Top-Right Corner */}
                                     <div className="absolute top-0 right-0 z-10">
                                         {hasPendingDeposit ? (
-                                            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/60">
-                                                Deposit Due
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-bl-lg text-[11px] font-bold border-b border-l shadow-2xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/60">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                                <span>Deposit Due</span>
                                             </span>
                                         ) : hasOverdue ? (
-                                            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900/60">
-                                                {formatCurrency(totalBalance)}{' '}
-                                                Overdue
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-bl-lg text-[11px] font-bold border-b border-l shadow-2xs bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900/60">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                                                <span>Overdue</span>
                                             </span>
                                         ) : totalBalance > 0 ? (
-                                            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900/60">
-                                                {formatCurrency(totalBalance)}{' '}
-                                                Current Due
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-bl-lg text-[11px] font-bold border-b border-l shadow-2xs bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900/60">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                                                <span>Current Due</span>
                                             </span>
                                         ) : (
-                                            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900/60">
-                                                Settled
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-bl-lg text-[11px] font-bold border-b border-l shadow-2xs bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900/60">
+                                                <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                                <span>Settled</span>
                                             </span>
                                         )}
                                     </div>
 
                                     {/* Card Header */}
                                     <div
-                                        className={`${headerBgClass} px-3.5 py-2.5 border-b flex items-center justify-between gap-2 pr-28`}
+                                        className={`${headerBgClass} px-3.5 py-2.5 border-b flex items-center justify-between gap-2 pr-24`}
                                     >
                                         <div className="flex items-center gap-2 min-w-0">
                                             <div
@@ -685,13 +766,13 @@ export default function VendorDirectory({
                                     </div>
 
                                     {/* Card Body */}
-                                    <div className="p-3 flex items-center justify-between gap-2">
-                                        <div className="flex items-center gap-2 min-w-0">
+                                    <div className="p-3 flex items-center justify-between gap-3">
+                                        <div className="flex items-center gap-2 min-w-0 flex-1">
                                             <div className="w-7 h-7 rounded-md bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                                                 <Store className="w-3.5 h-3.5" />
                                             </div>
                                             <div className="min-w-0">
-                                                <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                                                <div className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
                                                     {vendor.stalls.length === 1
                                                         ? `Stall ${vendor.stalls[0]?.stall_number}`
                                                         : `${vendor.stalls.length} Stalls`}
@@ -713,14 +794,54 @@ export default function VendorDirectory({
                                             </div>
                                         </div>
 
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer shrink-0 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-2xs"
-                                        >
-                                            <span>Collect</span>
-                                            <ArrowRight className="w-3 h-3 ml-0.5" />
-                                        </Button>
+                                        {/* Right: Balance & Collect Action */}
+                                        <div className="flex items-center gap-2.5 shrink-0">
+                                            <div className="text-right">
+                                                {totalBalance > 0 ? (
+                                                    <div className={`text-xs font-mono font-bold ${
+                                                        hasOverdue
+                                                            ? 'text-rose-600 dark:text-rose-400'
+                                                            : 'text-blue-600 dark:text-blue-400'
+                                                    }`}>
+                                                        {formatCurrency(totalBalance)}
+                                                    </div>
+                                                ) : (
+                                                    <div className="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500">
+                                                        ₱0.00 Due
+                                                    </div>
+                                                )}
+                                                <div className={`text-[10px] font-medium leading-none mt-0.5 ${
+                                                    hasPendingDeposit
+                                                        ? 'text-amber-700 dark:text-amber-300'
+                                                        : hasOverdue
+                                                          ? 'text-rose-600 dark:text-rose-400'
+                                                          : totalBalance > 0
+                                                            ? 'text-slate-500 dark:text-slate-400'
+                                                            : 'text-emerald-600 dark:text-emerald-400'
+                                                }`}>
+                                                    {statusSubtitle}
+                                                </div>
+                                            </div>
+
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                disabled={loadingVendorId !== null}
+                                                className="h-8 px-2.5 rounded-lg text-xs font-semibold cursor-pointer shrink-0 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-2xs disabled:opacity-60"
+                                            >
+                                                {loadingVendorId === vendor.vendor_id ? (
+                                                    <>
+                                                        <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" />
+                                                        <span>Opening…</span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <span>Collect</span>
+                                                        <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
+                                                    </>
+                                                )}
+                                            </Button>
+                                        </div>
                                     </div>
                                 </div>
                             );

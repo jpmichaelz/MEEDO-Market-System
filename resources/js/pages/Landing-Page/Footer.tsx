@@ -14,7 +14,7 @@ import SystemLogo from './SystemLogo';
 
 export default function Footer() {
     return (
-        <footer className="border-t border-slate-200/90 dark:border-slate-800/80 bg-slate-50/70 dark:bg-[#0B0F17] text-slate-600 dark:text-slate-400 transition-colors duration-300">
+        <footer className="border-t border-slate-200/90 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950 text-slate-600 dark:text-slate-400 transition-colors duration-300">
             {/* Upper Footer Section */}
             <div className="mx-auto max-w-7xl px-4 py-8 sm:py-12 sm:px-6 lg:px-8">
                 <div className="grid gap-6 sm:gap-8 lg:grid-cols-12">
@@ -29,7 +29,7 @@ export default function Footer() {
                             ensuring transparency, stall lease compliance, and economic efficiency.
                         </p>
 
-                        <div className="mt-3.5 sm:mt-5 flex items-center gap-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white/90 dark:bg-[#111622]/90 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-2xs backdrop-blur-md">
+                        <div className="mt-3.5 sm:mt-5 flex items-center gap-2 rounded-xl border border-slate-200/90 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-2xs backdrop-blur-md">
                             <ShieldCheck className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                             <span>Official LGU Balingasag Enterprise System</span>
                         </div>
@@ -148,7 +148,7 @@ export default function Footer() {
                 </div>
 
                 {/* Embedded Map Container */}
-                <div className="mt-6 sm:mt-8 rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/90 dark:bg-[#111622]/60 p-2.5 sm:p-3.5 shadow-2xs backdrop-blur-md">
+                <div className="mt-6 sm:mt-8 rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/60 p-2.5 sm:p-3.5 shadow-2xs backdrop-blur-md">
                     <div className="mb-2 sm:mb-2.5 flex items-center justify-between">
                         <h5 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-300 flex items-center gap-2">
                             <MapPin className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />

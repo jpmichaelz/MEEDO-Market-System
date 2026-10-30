@@ -1,9 +1,9 @@
+import InstallShortcutButton from '@/components/InstallShortcutButton';
 import { Link } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Pause, Play, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Cursor, useTypewriter } from 'react-simple-typewriter';
-import InstallShortcutButton from '@/components/InstallShortcutButton';
 
 export default function HeroBanner() {
     const prefersReducedMotion = useReducedMotion();
@@ -31,14 +31,8 @@ export default function HeroBanner() {
                 <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/90 to-slate-900/65 backdrop-blur-[1.5px]" />
             </div>
 
-            {/* Modern gradient border bottom with shadow */}
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-blue-400/50 to-transparent">
-                <div
-                    className={`h-1 bg-gradient-to-r from-blue-400 via-yellow-400 to-blue-400 shadow-lg shadow-blue-400/50 blur-sm ${
-                        isAnimationPaused ? 'opacity-50' : 'animate-pulse'
-                    }`}
-                />
-            </div>
+            {/* Subtle border bottom divider */}
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500/30 to-transparent dark:via-blue-400/25" />
 
             <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
                 <motion.div
@@ -96,9 +90,10 @@ export default function HeroBanner() {
 
                     {/* Subtitle */}
                     <p className="mb-6 sm:mb-7 text-sm sm:text-base leading-relaxed text-slate-300 max-w-xl">
-                        MEEDO streamlines stall rentals, payments, and compliance
-                        for local vendors. Experience a transparent, efficient,
-                        and digital marketplace ecosystem in Balingasag.
+                        MEEDO streamlines stall rentals, payments, and
+                        compliance for local vendors. Experience a transparent,
+                        efficient, and digital marketplace ecosystem in
+                        Balingasag.
                     </p>
 
                     {/* Action buttons */}

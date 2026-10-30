@@ -52,10 +52,18 @@ export default function ManagePayments() {
         const vendorName =
             `${vendor.first_name} ${vendor.last_name}`.toLowerCase();
         const vendorEmail = (vendor.email ?? '').toLowerCase();
+        const contactNumber = (vendor.contact_number ?? '').toLowerCase();
+        const hasMatchingStall = (vendor.active_stalls || []).some((s) => {
+            const stallNum = (s.stall?.stall_number ?? '').toLowerCase();
+            const section = (s.stall?.section?.section_name ?? '').toLowerCase();
+            return stallNum.includes(searchLower) || section.includes(searchLower);
+        });
 
         return (
             vendorName.includes(searchLower) ||
-            vendorEmail.includes(searchLower)
+            vendorEmail.includes(searchLower) ||
+            contactNumber.includes(searchLower) ||
+            hasMatchingStall
         );
     });
 

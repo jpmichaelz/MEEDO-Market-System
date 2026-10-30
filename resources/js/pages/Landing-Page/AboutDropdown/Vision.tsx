@@ -20,7 +20,7 @@ export default function Vision() {
     };
 
     return (
-        <div className="flex min-h-screen flex-col justify-between bg-white dark:bg-[#0B0F17]">
+        <div className="flex min-h-screen flex-col justify-between bg-white dark:bg-slate-950">
             {/* Skip Link */}
             <a
                 href="#main-content"
@@ -102,7 +102,7 @@ export default function Vision() {
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
                                     transition={{ delay: index * 0.2 }}
-                                    className="relative rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#111622] p-8 transition-shadow hover:shadow-lg hover:border-blue-500/30"
+                                    className="relative rounded-2xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/80 p-8 transition-shadow hover:shadow-lg hover:border-blue-500/30"
                                 >
                                     <div
                                         className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl ${card.color}`}

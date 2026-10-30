@@ -49,7 +49,7 @@ export default function PaymentFilter({
                     <SearchBarFilter
                         value={filters.search}
                         onChange={(value) => onFilterChange('search', value)}
-                        placeholder="Search vendors by name or email..."
+                        placeholder="Search by name, stall #, phone, or email..."
                         className="flex-1 min-w-[200px] w-full sm:w-auto"
                         inputClassName="h-8 text-xs pl-8 sm:pl-9 border-blue-400 dark:border-blue-500/80 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30 rounded-lg shadow-xs"
                     />

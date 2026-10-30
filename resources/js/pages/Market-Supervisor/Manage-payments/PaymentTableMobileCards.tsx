@@ -61,17 +61,13 @@ export function PaymentTableMobileCards({
                         'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800';
 
                     const stalls = vendor.active_stalls;
-                    const yearlyTotal = stalls.reduce(
-                        (sum, s) => sum + s.monthly_rent * 12,
+                    const totalBalanceDue = stalls.reduce(
+                        (sum, s) => sum + (s.current_balance ?? s.balance ?? 0),
                         0,
                     );
-                    const totalPaid = stalls.reduce(
-                        (sum, s) =>
-                            sum +
-                            s.payments.reduce((ps, p) => ps + p.amount, 0),
-                        0,
+                    const hasOverdue = stalls.some(
+                        (s) => s.payment_status === 'overdue' || s.status === 'overdue',
                     );
-                    const balance = yearlyTotal - totalPaid;
                     const stallPreview = stalls
                         .map((s) => s.stall.stall_number)
                         .join(', ');
@@ -136,19 +132,29 @@ export function PaymentTableMobileCards({
 
                                 <div>
                                     <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-medium block">
-                                        Total Balance
+                                        Balance Due
                                     </span>
                                     <span
                                         className={`font-bold text-xs ${
-                                            balance > 0
-                                                ? 'text-red-600 dark:text-red-400'
+                                            totalBalanceDue > 0
+                                                ? hasOverdue
+                                                    ? 'text-rose-600 dark:text-rose-400'
+                                                    : 'text-blue-600 dark:text-blue-400'
                                                 : 'text-emerald-600 dark:text-emerald-400'
                                         }`}
                                     >
-                                        ₱
-                                        {balance.toLocaleString('en-PH', {
-                                            minimumFractionDigits: 2,
-                                        })}
+                                        {totalBalanceDue > 0
+                                            ? `₱${totalBalanceDue.toLocaleString('en-PH', {
+                                                  minimumFractionDigits: 2,
+                                              })}`
+                                            : '₱0.00 Due'}
+                                    </span>
+                                    <span className="text-[9px] text-slate-400 dark:text-slate-500 block leading-tight">
+                                        {totalBalanceDue > 0
+                                            ? hasOverdue
+                                                ? 'Overdue from last month'
+                                                : 'Due this month'
+                                            : 'Paid for this month'}
                                     </span>
                                 </div>
 

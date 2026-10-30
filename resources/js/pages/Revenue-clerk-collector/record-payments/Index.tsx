@@ -173,7 +173,7 @@ export default function RecordPaymentsIndex({
         recordedPaymentId: flashRecordedPaymentId,
         onPaymentSuccess: () => {
             if (selectedVendor) {
-                fetchVendorPayments(selectedVendor.vendor_id);
+                fetchVendorPayments(`vendor-${selectedVendor.vendor_id}`);
             }
         },
     });
@@ -292,7 +292,7 @@ export default function RecordPaymentsIndex({
     const handleSelectVendor = (vendor: SearchedVendor) => {
         if (loadingVendorId !== null) return;
         setLoadingVendorId(vendor.vendor_id);
-        fetchVendorPayments(vendor.vendor_id).finally(() =>
+        fetchVendorPayments(`vendor-${vendor.vendor_id}`).finally(() =>
             setLoadingVendorId(null),
         );
     };
@@ -465,7 +465,7 @@ export default function RecordPaymentsIndex({
                                     selectedVendor={selectedVendor}
                                     onSelectVendor={handleSelectVendor}
                                     onPrefetchVendor={(v) =>
-                                        loadVendorData(v.vendor_id).catch(
+                                        loadVendorData(`vendor-${v.vendor_id}`).catch(
                                             () => undefined,
                                         )
                                     }
