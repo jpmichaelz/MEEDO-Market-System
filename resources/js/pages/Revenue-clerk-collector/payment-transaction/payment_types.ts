@@ -87,6 +87,8 @@ export type PaymentFilters = {
     paymentStatus: string;
     /** Filter by payment transaction category: '' | 'security_deposit' | 'advance_payment' | 'rental' | 'voided' */
     paymentCategory: string;
+    /** Quick date scope filter: '' | 'all' | 'today' | 'this_week' | 'this_month' */
+    dateFilter?: string;
 };
 
 export type PaginatedPayments = {

@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\DB;
 
 class RecordRentalPayment
 {
+    /** Advance (future-month) payment created by the last execute() call, if the payment was split. */
+    public ?RentalPayment $advancePayment = null;
+
     /**
      * Record a rental payment (full, partial, or advance) and apply to bills.
      *
@@ -34,7 +37,8 @@ class RecordRentalPayment
         ?string $paymentMethod = null,
         ?string $paymentDate = null,
         ?string $idempotencyKey = null,
-        ?string $orNumber = null
+        ?string $orNumber = null,
+        ?string $advanceOrNumber = null
     ): RentalPayment {
         return DB::transaction(function () use (
             $stallRental,
@@ -46,7 +50,8 @@ class RecordRentalPayment
             $paymentMethod,
             $paymentDate,
             $idempotencyKey,
-            $orNumber
+            $orNumber,
+            $advanceOrNumber
         ) {
             // Concurrency Lock: Pessimistically lock the tenancy row to prevent double-click race conditions
             $lockedRental = StallRental::where('rental_id', $stallRental->rental_id)
@@ -73,7 +78,6 @@ class RecordRentalPayment
                 throw new \Exception("Official Receipt Number '{$effectiveOrNumber}' has already been issued.");
             }
 
-            $remainingAmount = $amount;
             $billsToPay = $this->resolveBillsToPay($lockedRental, $targetBill);
 
             $totalOutstanding = (float) $billsToPay->sum(fn (RentalBill $bill) => $bill->calculateRemainingBalance());
@@ -99,10 +103,9 @@ class RecordRentalPayment
                 throw new \Exception("Rent is already fully paid {$stallRef} for this month with no outstanding balance due.");
             }
 
-            $primaryBill = $billsToPay->first();
-
-            // Build itemized breakdown of covered months
-            $coverageBreakdown = [];
+            // Plan allocation oldest-first, then split by month: overdue + current month = OR #1, future months = advance OR #2
+            $advanceCutoff = now()->endOfMonth();
+            $plan = [];
             $tempRemaining = $amount;
 
             foreach ($billsToPay as $bill) {
@@ -111,88 +114,109 @@ class RecordRentalPayment
                 }
 
                 $billRemaining = $bill->calculateRemainingBalance();
-                $monthLabel = Carbon::parse($bill->billing_month)->format('M Y');
+                $applied = min($tempRemaining, $billRemaining);
+                $billMonth = Carbon::parse($bill->billing_month);
 
-                if ($tempRemaining >= $billRemaining) {
-                    $coverageBreakdown[] = "{$monthLabel} (Full ₱".number_format($billRemaining, 2).')';
-                    $tempRemaining -= $billRemaining;
-                } else {
-                    $coverageBreakdown[] = "{$monthLabel} (Partial ₱".number_format($tempRemaining, 2).')';
-                    $tempRemaining = 0;
-                }
+                $plan[] = [
+                    'bill' => $bill,
+                    'applied' => $applied,
+                    'full' => $tempRemaining >= $billRemaining,
+                    'label' => $billMonth->format('M Y'),
+                    'advance' => $billMonth->gt($advanceCutoff),
+                ];
+                $tempRemaining -= $applied;
             }
 
-            $breakdownSummary = implode(', ', $coverageBreakdown);
-            $enrichedNotes = $notes ? "{$notes} | Covers: {$breakdownSummary}" : "Covers: {$breakdownSummary}";
+            $groups = array_values(array_filter([
+                collect($plan)->where('advance', false)->values(),
+                collect($plan)->where('advance', true)->values(),
+            ], fn (Collection $group) => $group->isNotEmpty()));
 
-            $payment = RentalPayment::create([
-                'rental_id' => $lockedRental->rental_id,
-                'bill_id' => $primaryBill?->bill_id,
-                'payment_type' => 'monthly_rental',
-                'amount' => $amount,
-                'payment_date' => $paymentDate ?? now()->toDateString(),
-                'payment_method' => $paymentMethod ?? 'cash',
-                'payment_tracking_number' => $paymentTrackingNumber ?? $effectiveOrNumber,
-                'or_number' => $effectiveOrNumber,
-                'idempotency_key' => $idempotencyKey,
-                'notes' => $enrichedNotes,
-                'recorded_by' => $recordedBy?->user_id,
-                'status' => RentalPaymentStatus::COMPLETED,
-            ]);
+            // Resolve OR per group: first group uses the clerk's OR #1, a second (advance) group uses OR #2
+            $orNumbers = [$effectiveOrNumber];
+            if (count($groups) === 2) {
+                $advanceOr = ! empty($advanceOrNumber) ? trim($advanceOrNumber) : OfficialReceiptService::incrementOrString($effectiveOrNumber);
 
-            RevenueClerkCollectorLogObserver::recordedRentalPayment(
-                $lockedRental,
-                $payment,
-                $amount,
-                $recordedBy
-            );
-
-            // Apply payment across bills and generate PaymentAllocation records
-            foreach ($billsToPay as $bill) {
-                if ($remainingAmount <= 0) {
-                    break;
+                if ($advanceOr === $effectiveOrNumber) {
+                    throw new \Exception('The advance Official Receipt number must be different from the first OR number.');
                 }
-
-                $billRemaining = $bill->calculateRemainingBalance();
-                $monthLabel = Carbon::parse($bill->billing_month)->format('M Y');
-
-                if ($remainingAmount >= $billRemaining) {
-                    $allocatedAmount = $billRemaining;
-                    $allocationStatus = 'full';
-                    $bill->update([
-                        'amount_paid' => $bill->amount_due,
-                        'status' => 'paid',
-                    ]);
-                    $remainingAmount -= $billRemaining;
-                } else {
-                    $allocatedAmount = $remainingAmount;
-                    $allocationStatus = 'partial';
-                    $bill->update([
-                        'amount_paid' => $bill->amount_paid + $remainingAmount,
-                        'status' => 'partial',
-                    ]);
-                    $remainingAmount = 0;
+                if (OfficialReceiptService::isOrNumberTaken($advanceOr)) {
+                    throw new \Exception("Official Receipt Number '{$advanceOr}' has already been issued.");
                 }
+                $orNumbers[] = $advanceOr;
+            }
 
-                PaymentAllocation::create([
-                    'payment_id' => $payment->payment_id,
-                    'bill_id' => $bill->bill_id,
-                    'charge_type' => 'monthly_rent',
-                    'amount_applied' => $allocatedAmount,
-                    'billing_period_label' => $monthLabel,
-                    'allocation_status' => $allocationStatus,
-                    'notes' => "Allocated to Bill #{$bill->bill_id} ({$monthLabel})",
+            $payment = null;
+            $this->advancePayment = null;
+
+            foreach ($groups as $index => $group) {
+                $groupAmount = (float) $group->sum('applied');
+                $groupOr = $orNumbers[$index];
+
+                $breakdownSummary = $group->map(fn (array $row) => $row['full']
+                    ? "{$row['label']} (Full ₱".number_format($row['applied'], 2).')'
+                    : "{$row['label']} (Partial ₱".number_format($row['applied'], 2).')'
+                )->implode(', ');
+                $enrichedNotes = $notes ? "{$notes} | Covers: {$breakdownSummary}" : "Covers: {$breakdownSummary}";
+
+                $groupPayment = RentalPayment::create([
+                    'rental_id' => $lockedRental->rental_id,
+                    'bill_id' => $group->first()['bill']->bill_id,
+                    'payment_type' => 'monthly_rental',
+                    'amount' => $groupAmount,
+                    'payment_date' => $paymentDate ?? now()->toDateString(),
+                    'payment_method' => $paymentMethod ?? 'cash',
+                    'payment_tracking_number' => $paymentTrackingNumber ?? $groupOr,
+                    'or_number' => $groupOr,
+                    'idempotency_key' => $index === 0 ? $idempotencyKey : null,
+                    'notes' => $enrichedNotes,
+                    'recorded_by' => $recordedBy?->user_id,
+                    'status' => RentalPaymentStatus::COMPLETED,
                 ]);
+
+                RevenueClerkCollectorLogObserver::recordedRentalPayment(
+                    $lockedRental,
+                    $groupPayment,
+                    $groupAmount,
+                    $recordedBy
+                );
+
+                // Apply payment across this group's bills and generate PaymentAllocation records
+                foreach ($group as $row) {
+                    $bill = $row['bill'];
+
+                    if ($row['full']) {
+                        $bill->update([
+                            'amount_paid' => $bill->amount_due,
+                            'status' => 'paid',
+                        ]);
+                    } else {
+                        $bill->update([
+                            'amount_paid' => $bill->amount_paid + $row['applied'],
+                            'status' => 'partial',
+                        ]);
+                    }
+
+                    PaymentAllocation::create([
+                        'payment_id' => $groupPayment->payment_id,
+                        'bill_id' => $bill->bill_id,
+                        'charge_type' => 'monthly_rent',
+                        'amount_applied' => $row['applied'],
+                        'billing_period_label' => $row['label'],
+                        'allocation_status' => $row['full'] ? 'full' : 'partial',
+                        'notes' => "Allocated to Bill #{$bill->bill_id} ({$row['label']})",
+                    ]);
+                }
+
+                if ($index === 0) {
+                    $payment = $groupPayment;
+                } else {
+                    $this->advancePayment = $groupPayment;
+                }
             }
 
             $lockedRental->refresh();
             $lockedRental->syncPaymentStatusFromCurrentBill();
-
-            if (! $targetBill && $billsToPay->count() === 1) {
-                $payment->update([
-                    'bill_id' => $billsToPay->first()->bill_id,
-                ]);
-            }
 
             // Invalidate Navigation Badge Cache so sidebar count updates instantly
             app(NavigationBadgeService::class)->clearCacheForRoles([

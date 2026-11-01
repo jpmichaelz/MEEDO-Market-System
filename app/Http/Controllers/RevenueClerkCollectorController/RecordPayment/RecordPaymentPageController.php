@@ -97,11 +97,19 @@ class RecordPaymentPageController extends Controller
                         ? $oldestBill->billing_month->format('F')
                         : null;
 
+                    $dueDateStr = $oldestBill?->due_date?->toDateString();
+                    $isDueTodayOrPrior = $currentBalance > 0 && (
+                        $isOverdue ||
+                        ($oldestBill?->due_date && $oldestBill->due_date->startOfDay()->lte(now()->startOfDay()))
+                    );
+
                     return [
                         'rental_id' => $rental->rental_id,
                         'rental_status' => $rental->rental_status,
                         'payment_status' => $rental->payment_status,
                         'is_overdue' => $isOverdue,
+                        'is_due_today' => $isDueTodayOrPrior,
+                        'due_date' => $dueDateStr,
                         'stall_number' => $stall?->stall_number ?? '-',
                         'section_name' => $stall?->section?->section_name ?? 'General',
                         'establishment' => $establishmentName,
@@ -206,11 +214,19 @@ class RecordPaymentPageController extends Controller
                     ? $oldestBill->billing_month->format('F')
                     : null;
 
+                $dueDateStr = $oldestBill?->due_date?->toDateString();
+                $isDueTodayOrPrior = $currentBalance > 0 && (
+                    $isOverdue ||
+                    ($oldestBill?->due_date && $oldestBill->due_date->startOfDay()->lte(now()->startOfDay()))
+                );
+
                 return [
                     'rental_id' => $rental->rental_id,
                     'rental_status' => $rental->rental_status,
                     'payment_status' => $rental->payment_status,
                     'is_overdue' => $isOverdue,
+                    'is_due_today' => $isDueTodayOrPrior,
+                    'due_date' => $dueDateStr,
                     'stall_number' => $stall?->stall_number ?? '-',
                     'section_name' => $stall?->section?->section_name ?? 'General',
                     'establishment' => $establishmentName,

@@ -56,6 +56,12 @@ class Vendor extends Model
             ->latestOfMany('loi_id');
     }
 
+    public function lettersOfIntent()
+    {
+        return $this->hasMany(LetterOfIntent::class, 'vendor_id', 'vendor_id')
+            ->orderByDesc('loi_id');
+    }
+
     public function stallRentals()
     {
         return $this->hasMany(StallRental::class, 'vendor_id', 'vendor_id');

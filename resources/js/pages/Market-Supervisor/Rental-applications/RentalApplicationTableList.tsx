@@ -1,6 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, Loader2, XCircle } from 'lucide-react';
+import { AlertTriangle, Check, Clock, Eye, Loader2, X, XCircle } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
 import {
@@ -9,7 +10,6 @@ import {
     type MobileTableField,
     type MobileTableStatus,
 } from '@/components/ui/mobile-view-table';
-import { Switch } from '@/components/ui/switch';
 import {
     Tooltip,
     TooltipContent,
@@ -226,19 +226,90 @@ export default function RentalApplicationTableList({
         {
             key: 'quick_approve',
             label: 'Approval',
-            type: 'switch',
-            isDisabled: (app) =>
-                app.application_status === 'under_review' ||
-                app.application_status === 'draft' ||
-                app.application_status === 'rejected' ||
-                app.application_status === 'cancelled' ||
-                Boolean(app.has_conflict || app.scheduled_raffle_at) ||
-                Boolean(
-                    app.stall_blocked && app.application_status !== 'approved',
-                ) ||
-                processingApplicationIds.includes(app.application_id),
-            onToggle: (app, checked) => {
-                showConfirmationDialog(app, checked);
+            renderValue: (_, app) => {
+                const isProcessing = processingApplicationIds.includes(
+                    app.application_id,
+                );
+                const isApproved = app.application_status === 'approved';
+                const hasConflict = Boolean(
+                    app.has_conflict || app.scheduled_raffle_at,
+                );
+                const isStallBlocked = Boolean(
+                    app.stall_blocked && !isApproved,
+                );
+                const isDisabled =
+                    app.application_status === 'under_review' ||
+                    app.application_status === 'draft' ||
+                    app.application_status === 'rejected' ||
+                    app.application_status === 'cancelled' ||
+                    hasConflict ||
+                    isStallBlocked ||
+                    isProcessing;
+
+                if (isApproved) {
+                    return (
+                        <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                            <Badge
+                                variant="outline"
+                                className="border-emerald-200 dark:border-emerald-800/50 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 font-semibold text-xs px-2 py-0.5 gap-1"
+                            >
+                                <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                Approved
+                            </Badge>
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={isProcessing}
+                                onClick={() => showConfirmationDialog(app, false)}
+                                className="group h-6 px-2 text-[11px] font-semibold inline-flex items-center gap-1 rounded-md border-rose-200/80 bg-rose-50/70 text-rose-700 hover:bg-rose-100 hover:border-rose-300 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-900/50 shadow-2xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                            >
+                                <AlertTriangle className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
+                                <span>Revoke</span>
+                            </Button>
+                        </div>
+                    );
+                }
+
+                if (app.application_status === 'pending') {
+                    return (
+                        <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                            <Badge
+                                variant="outline"
+                                className="border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 font-semibold text-xs px-2 py-0.5 gap-1 shrink-0"
+                            >
+                                <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                                Pending
+                            </Badge>
+                            <Button
+                                type="button"
+                                size="sm"
+                                disabled={isDisabled}
+                                onClick={() => showConfirmationDialog(app, true)}
+                                className="h-6 px-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer disabled:cursor-not-allowed"
+                            >
+                                {isProcessing && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
+                                Approve
+                            </Button>
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={isDisabled || isProcessing}
+                                onClick={() => handleRejectApplication(app)}
+                                className="h-6 px-1.5 text-xs text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 cursor-pointer disabled:cursor-not-allowed"
+                            >
+                                Reject
+                            </Button>
+                        </div>
+                    );
+                }
+
+                return (
+                    <Badge variant="outline" className="text-xs capitalize font-medium">
+                        {app.application_status.replace('_', ' ')}
+                    </Badge>
+                );
             },
         },
     ];
@@ -320,7 +391,7 @@ export default function RentalApplicationTableList({
             header: 'Approval Status',
             meta: {
                 className:
-                    'w-[180px] sm:w-[200px] px-3 sm:px-4 py-2.5 sm:py-3 text-center',
+                    'w-[240px] sm:w-[260px] px-2 sm:px-3 py-2.5 sm:py-3 text-center',
             },
             cell: ({ row }) => {
                 const app = row.original;
@@ -406,67 +477,124 @@ export default function RentalApplicationTableList({
                     label = 'In Review';
                 }
 
+                if (isApproved) {
+                    return (
+                        <div
+                            className="flex items-center justify-center gap-1.5 py-1"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <Badge
+                                variant="outline"
+                                className="border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 font-semibold text-xs px-2.5 py-0.5 gap-1"
+                            >
+                                <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                Approved
+                            </Badge>
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={isProcessing}
+                                onClick={() => showConfirmationDialog(app, false)}
+                                className="group h-7 px-2.5 text-xs font-semibold inline-flex items-center gap-1.5 rounded-lg border-rose-200/80 bg-rose-50/70 text-rose-700 hover:bg-rose-100 hover:border-rose-300 hover:text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-900/50 shadow-2xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                                title="Revoke Approval"
+                            >
+                                <AlertTriangle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0 transition-transform group-hover:scale-110" />
+                                <span>Revoke</span>
+                            </Button>
+                        </div>
+                    );
+                }
+
+                if (app.application_status === 'pending') {
+                    return (
+                        <div
+                            className="flex items-center justify-center gap-1.5 py-1"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <Badge
+                                variant="outline"
+                                className="border-amber-200 dark:border-amber-800/50 bg-amber-50/80 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 font-semibold text-xs px-2 py-0.5 gap-1 shrink-0"
+                            >
+                                <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                                Pending
+                            </Badge>
+
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <span>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                disabled={isDisabled}
+                                                onClick={() =>
+                                                    showConfirmationDialog(
+                                                        app,
+                                                        true,
+                                                    )
+                                                }
+                                                className="h-7 px-2.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs gap-1 cursor-pointer disabled:cursor-not-allowed"
+                                            >
+                                                {isProcessing ? (
+                                                    <Loader2 className="h-3 w-3 animate-spin" />
+                                                ) : (
+                                                    <Check className="h-3.5 w-3.5" />
+                                                )}
+                                                {hasConflict
+                                                    ? 'Raffle Req.'
+                                                    : isStallBlocked
+                                                      ? 'Stall Held'
+                                                      : 'Approve'}
+                                            </Button>
+                                        </span>
+                                    </TooltipTrigger>
+                                    {(hasConflict || isStallBlocked) && (
+                                        <TooltipContent side="top">
+                                            {hasConflict
+                                                ? 'Conflicting application - Must be resolved via raffle'
+                                                : app.stall_blocked_reason ||
+                                                  'Stall is currently held by another vendor'}
+                                        </TooltipContent>
+                                    )}
+                                </Tooltip>
+                            </TooltipProvider>
+
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={isDisabled || isProcessing}
+                                onClick={() => handleRejectApplication(app)}
+                                className="h-7 px-2 text-xs font-semibold text-rose-600 border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30 gap-1 cursor-pointer disabled:cursor-not-allowed"
+                                title="Reject application"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                                Reject
+                            </Button>
+                        </div>
+                    );
+                }
+
                 return (
                     <div className="flex items-center justify-center py-1">
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <div
-                                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-all duration-200 ${
-                                            isDisabled
-                                                ? 'cursor-not-allowed opacity-75'
-                                                : 'cursor-pointer'
-                                        } ${pillClass}`}
+                                    <Badge
+                                        variant="outline"
+                                        className={`text-xs font-semibold px-2.5 py-0.5 ${pillClass} ${textClass}`}
                                     >
-                                        {isProcessing && (
-                                            <Loader2 className="h-3 w-3 animate-spin text-emerald-600 dark:text-emerald-400 shrink-0" />
-                                        )}
-                                        <Switch
-                                            aria-label={`Toggle approval status for application #${app.application_id}`}
-                                            checked={isApproved}
-                                            disabled={isDisabled}
-                                            onCheckedChange={(
-                                                checked: boolean,
-                                            ) =>
-                                                showConfirmationDialog(
-                                                    app,
-                                                    checked,
-                                                )
-                                            }
-                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-75 cursor-pointer disabled:cursor-not-allowed transition-colors duration-200"
-                                        />
-
-                                        <span
-                                            className={`text-[11px] sm:text-xs font-semibold transition-colors ${textClass}`}
-                                        >
-                                            {isProcessing
-                                                ? 'Updating...'
-                                                : label}
-                                        </span>
-                                    </div>
+                                        {label}
+                                    </Badge>
                                 </TooltipTrigger>
-                                <TooltipContent side="top">
-                                    {isProcessing
-                                        ? 'Synchronizing status with server...'
-                                        : isCancelled
-                                          ? app.rejection_reason
-                                              ? `Revoked / Cancelled: ${app.rejection_reason} (Vendor must re-apply)`
-                                              : 'Cancelled / Lost in raffle - Cannot toggle approval'
-                                          : isRejected
-                                            ? app.rejection_reason
-                                                ? `Rejected: ${app.rejection_reason}`
-                                                : 'Rejected - Cannot toggle approval'
-                                            : hasConflict
-                                              ? 'Conflicting application - Must be resolved via raffle'
-                                              : isStallBlocked
-                                                ? app.stall_blocked_reason ||
-                                                  'Stall is currently held by another vendor'
-                                                : isUnderReview
-                                                  ? 'Application is under review'
-                                                  : isApproved
-                                                    ? 'Click switch to revoke approval'
-                                                    : 'Click switch to approve application'}
-                                </TooltipContent>
+                                {(app.rejection_reason ||
+                                    isCancelled ||
+                                    isRejected) && (
+                                    <TooltipContent side="top">
+                                        {app.rejection_reason || label}
+                                    </TooltipContent>
+                                )}
                             </Tooltip>
                         </TooltipProvider>
                     </div>

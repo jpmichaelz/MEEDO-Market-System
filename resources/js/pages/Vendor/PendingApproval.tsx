@@ -33,24 +33,42 @@ interface LoiData {
     review_date?: string | null;
 }
 
+interface LoiHistoryItem {
+    loi_id: number;
+    file_name: string;
+    approval_status: string;
+    created_at?: string | null;
+    review_date?: string | null;
+}
+
 interface VendorData {
     first_name: string;
+    middle_name?: string | null;
     last_name: string;
     email: string;
     contact_number: string;
+    address?: string | null;
+    birthdate?: string | null;
+    sex?: string | null;
+    occupation?: string | null;
     approval_status: string;
     record_source?: string;
     rejection_reason?: string | null;
+    is_profile_approved?: boolean;
+    attempts_count?: number;
+    max_attempts?: number;
 }
 
 interface PendingApprovalProps {
     vendor: VendorData;
     loi: LoiData | null;
+    loi_history?: LoiHistoryItem[];
 }
 
 export default function PendingApproval({
     vendor,
     loi: initialLoi,
+    loi_history = [],
 }: PendingApprovalProps) {
     const [currentLoi, setCurrentLoi] = useState<LoiData | null>(initialLoi);
     const [vendorStatus, setVendorStatus] = useState<string>(
@@ -65,9 +83,64 @@ export default function PendingApproval({
     const [showFullPreview, setShowFullPreview] = useState(false);
     const previewOpenerRef = useRef<HTMLElement | null>(null);
 
+    // Profile form state for profile_changes_required
+    const [profileForm, setProfileForm] = useState({
+        first_name: vendor.first_name || '',
+        middle_name: vendor.middle_name || '',
+        last_name: vendor.last_name || '',
+        contact_number: vendor.contact_number || '',
+        address: vendor.address || '',
+        birthdate: vendor.birthdate || '',
+        sex: vendor.sex || 'male',
+        occupation: vendor.occupation || '',
+    });
+    const [isSavingProfile, setIsSavingProfile] = useState(false);
+
+    const isProfileApproved = [
+        'pending_loi_review',
+        'loi_revision_required',
+        'needs_in_person_visit',
+        'approved',
+    ].includes(vendorStatus);
+
+    const isProfileChangesRequired =
+        vendorStatus === 'profile_changes_required';
+    const isLoiRevisionRequired =
+        vendorStatus === 'loi_revision_required' || vendorStatus === 'rejected';
+    const isNeedsInPersonVisit = vendorStatus === 'needs_in_person_visit';
+    const isPendingLoiReview = vendorStatus === 'pending_loi_review';
+    const isPendingProfileReview =
+        vendorStatus === 'pending' || vendorStatus === 'pending_profile_review';
+
+    const isLoiRejected = Boolean(
+        currentLoi?.approval_status === 'rejected' || isLoiRevisionRequired,
+    );
+
+    const handleResubmitProfile = (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsSavingProfile(true);
+        router.post('/vendor/profile/resubmit', profileForm, {
+            onSuccess: () => {
+                toast.success('Profile resubmitted for supervisor review!');
+                setVendorStatus('pending_profile_review');
+                setRejectionReason(null);
+            },
+            onError: (err) => {
+                const firstErr = Object.values(err)[0];
+                toast.error(
+                    typeof firstErr === 'string'
+                        ? firstErr
+                        : 'Failed to update profile.',
+                );
+            },
+            onFinish: () => setIsSavingProfile(false),
+        });
+    };
+
     useEffect(() => {
         if (showFullPreview) {
-            previewOpenerRef.current = (document.activeElement as HTMLElement) || null;
+            previewOpenerRef.current =
+                (document.activeElement as HTMLElement) || null;
         } else if (previewOpenerRef.current) {
             previewOpenerRef.current.focus?.();
             previewOpenerRef.current = null;
@@ -189,7 +262,9 @@ export default function PendingApproval({
 
         setIsCancelling(true);
         try {
-            const response = await axios.delete('/vendor/letter-of-intent/cancel');
+            const response = await axios.delete(
+                '/vendor/letter-of-intent/cancel',
+            );
             const data = response.data;
 
             if (data.success) {
@@ -239,11 +314,15 @@ export default function PendingApproval({
         formData.append('file', selectedFile);
 
         try {
-            const response = await axios.post('/vendor/letter-of-intent/upload', formData, {
-                headers: {
-                    'Content-Type': 'multipart/form-data',
+            const response = await axios.post(
+                '/vendor/letter-of-intent/upload',
+                formData,
+                {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
                 },
-            });
+            );
 
             const data = response.data;
 
@@ -259,7 +338,7 @@ export default function PendingApproval({
                         newLoi.image_url || `/storage/${newLoi.file_path}`,
                     approval_status: 'pending',
                 });
-                setVendorStatus('pending');
+                setVendorStatus('pending_loi_review');
                 setRejectionReason(null);
                 setSelectedFile(null);
                 if (fileInputRef.current) fileInputRef.current.value = '';
@@ -268,8 +347,12 @@ export default function PendingApproval({
             }
         } catch (error: unknown) {
             console.error(error);
-            const axiosError = error as { response?: { data?: { message?: string } } };
-            const msg = axiosError?.response?.data?.message || 'An error occurred during upload.';
+            const axiosError = error as {
+                response?: { data?: { message?: string } };
+            };
+            const msg =
+                axiosError?.response?.data?.message ||
+                'An error occurred during upload.';
             toast.error(msg);
         } finally {
             setIsUploading(false);
@@ -350,72 +433,151 @@ export default function PendingApproval({
                 {/* Visual Onboarding Progress Stepper */}
                 <div className="bg-white rounded-2xl border border-slate-200/90 shadow-md p-4 sm:p-5 w-full">
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest text-center mb-4">
-                        Application Progress
+                        2-Step Application & Review Flow
                     </p>
                     <div className="relative flex items-center justify-between max-w-2xl mx-auto px-6 sm:px-14">
-                        {/* Connecting Line Backdrop (Active Green for Step 1 -> Step 2, Slate for Step 2 -> Step 3) */}
+                        {/* Connecting Line Backdrop */}
                         <div className="absolute left-14 right-14 top-5 h-1 bg-slate-100 rounded-full -z-0">
                             <div
-                                className={`h-full rounded-full transition-all duration-500 ${isRejected ? 'w-1/2 bg-red-400' : 'w-1/2 bg-emerald-500'}`}
+                                className={`h-full rounded-full transition-all duration-500 ${
+                                    vendorStatus === 'approved'
+                                        ? 'w-full bg-emerald-500'
+                                        : isProfileApproved
+                                          ? 'w-1/2 bg-emerald-500'
+                                          : isProfileChangesRequired
+                                            ? 'w-1/4 bg-amber-400'
+                                            : 'w-1/6 bg-blue-500'
+                                }`}
                             />
                         </div>
 
-                        {/* Step 1: Registered */}
+                        {/* Step 1: Profile Review */}
                         <div className="relative z-10 flex flex-col items-center gap-2.5 bg-white px-2">
-                            <div className="h-10 w-10 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-emerald-500/20 border-2 border-white">
-                                <Check className="h-5 w-5 stroke-[3]" />
+                            <div
+                                className={`h-10 w-10 rounded-full font-bold text-sm flex items-center justify-center shadow-md border-2 border-white ${
+                                    isProfileApproved
+                                        ? 'bg-emerald-600 text-white shadow-emerald-500/20'
+                                        : isProfileChangesRequired
+                                          ? 'bg-amber-500 text-white shadow-amber-500/20 ring-4 ring-amber-100'
+                                          : 'bg-blue-600 text-white shadow-blue-500/20'
+                                }`}
+                            >
+                                {isProfileApproved ? (
+                                    <Check className="h-5 w-5 stroke-[3]" />
+                                ) : isProfileChangesRequired ? (
+                                    <AlertCircle className="h-5 w-5" />
+                                ) : (
+                                    '1'
+                                )}
                             </div>
                             <div className="text-center space-y-0.5">
                                 <span className="block text-xs font-bold text-slate-900">
-                                    1. Registration
+                                    Step 1: Profile
                                 </span>
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    <CheckCircle2 className="h-3 w-3" />{' '}
-                                    Completed
+                                <span
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                        isProfileApproved
+                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                            : isProfileChangesRequired
+                                              ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                              : 'bg-blue-50 text-blue-700 border-blue-200'
+                                    }`}
+                                >
+                                    {isProfileApproved
+                                        ? 'Approved'
+                                        : isProfileChangesRequired
+                                          ? 'Action Needed'
+                                          : 'In Review'}
                                 </span>
                             </div>
                         </div>
 
-                        {/* Step 2: Verification (Active) */}
+                        {/* Step 2: LOI Verification */}
                         <div className="relative z-10 flex flex-col items-center gap-2.5 bg-white px-2">
                             <div
                                 className={`h-10 w-10 rounded-full text-sm font-extrabold flex items-center justify-center border-2 border-white shadow-md ${
-                                    isRejected
-                                        ? 'bg-red-600 text-white shadow-red-500/20 ring-4 ring-red-100'
-                                        : 'bg-amber-500 text-white shadow-amber-500/20 ring-4 ring-amber-100 animate-bounce-subtle'
+                                    vendorStatus === 'approved'
+                                        ? 'bg-emerald-600 text-white shadow-emerald-500/20'
+                                        : isNeedsInPersonVisit
+                                          ? 'bg-rose-600 text-white shadow-rose-500/20 ring-4 ring-rose-100'
+                                          : isLoiRevisionRequired
+                                            ? 'bg-amber-500 text-white shadow-amber-500/20 ring-4 ring-amber-100 animate-bounce-subtle'
+                                            : !isProfileApproved
+                                              ? 'bg-slate-200 text-slate-500'
+                                              : 'bg-blue-600 text-white shadow-blue-500/20'
                                 }`}
                             >
-                                2
+                                {vendorStatus === 'approved' ? (
+                                    <Check className="h-5 w-5 stroke-[3]" />
+                                ) : !isProfileApproved ? (
+                                    '2'
+                                ) : isNeedsInPersonVisit ? (
+                                    <ShieldAlert className="h-5 w-5" />
+                                ) : isLoiRevisionRequired ? (
+                                    '2'
+                                ) : (
+                                    '2'
+                                )}
                             </div>
                             <div className="text-center space-y-0.5">
                                 <span className="block text-xs font-bold text-slate-900">
-                                    2. LOI Verification
+                                    Step 2: LOI Review
                                 </span>
                                 <span
                                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                                        isRejected
-                                            ? 'bg-red-50 text-red-700 border-red-200'
-                                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                                        vendorStatus === 'approved'
+                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                            : isNeedsInPersonVisit
+                                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                              : isLoiRevisionRequired
+                                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                                : !isProfileApproved
+                                                  ? 'bg-slate-100 text-slate-500 border-slate-200'
+                                                  : 'bg-blue-50 text-blue-700 border-blue-200'
                                     }`}
                                 >
-                                    {isRejected
-                                        ? 'Action Required'
-                                        : 'Under Review'}
+                                    {vendorStatus === 'approved'
+                                        ? 'Approved'
+                                        : isNeedsInPersonVisit
+                                          ? 'Visit Office'
+                                          : isLoiRevisionRequired
+                                            ? 'Revision Needed'
+                                            : !isProfileApproved
+                                              ? 'Locked'
+                                              : 'Under Review'}
                                 </span>
                             </div>
                         </div>
 
-                        {/* Step 3: Approval */}
-                        <div className="relative z-10 flex flex-col items-center gap-2.5 bg-white px-2 opacity-75">
-                            <div className="h-10 w-10 rounded-full bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center border-2 border-slate-300 shadow-xs">
-                                3
+                        {/* Step 3: Activation */}
+                        <div className="relative z-10 flex flex-col items-center gap-2.5 bg-white px-2">
+                            <div
+                                className={`h-10 w-10 rounded-full font-bold text-sm flex items-center justify-center border-2 border-white shadow-xs ${
+                                    vendorStatus === 'approved'
+                                        ? 'bg-emerald-600 text-white shadow-emerald-500/20'
+                                        : 'bg-slate-100 text-slate-600 border-slate-300'
+                                }`}
+                            >
+                                {vendorStatus === 'approved' ? (
+                                    <Check className="h-5 w-5 stroke-[3]" />
+                                ) : (
+                                    '3'
+                                )}
                             </div>
                             <div className="text-center space-y-0.5">
                                 <span className="block text-xs font-bold text-slate-700">
-                                    3. Approval
+                                    Final Activation
                                 </span>
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">
-                                    Pending
+                                <span
+                                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                        vendorStatus === 'approved'
+                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                            : 'bg-slate-100 text-slate-600 border-slate-300'
+                                    }`}
+                                >
+                                    {vendorStatus === 'approved'
+                                        ? 'Active'
+                                        : 'Pending'}
                                 </span>
                             </div>
                         </div>
@@ -427,92 +589,242 @@ export default function PendingApproval({
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                         {/* LEFT COLUMN: Status Banner & Explanatory Callout */}
                         <div className="space-y-6">
-                            {/* Status Alert Banner */}
-                            {isRejected ? (
+                            {/* Scenario A: Profile Changes Required */}
+                            {isProfileChangesRequired && (
                                 <div className="space-y-4">
-                                    <div className="bg-red-50 border border-red-200/80 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
-                                        <div className="p-3 bg-red-100 text-red-600 rounded-xl shrink-0">
-                                            <ShieldAlert className="h-6 w-6" />
+                                    <div className="bg-amber-50 border border-amber-200/80 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
+                                        <div className="p-3 bg-amber-100 text-amber-700 rounded-xl shrink-0">
+                                            <AlertCircle className="h-6 w-6" />
                                         </div>
-                                        <div className="space-y-1.5">
-                                            <h2 className="text-base font-bold text-red-900">
-                                                Letter of Intent (LOI) Rejected
+                                        <div className="space-y-1.5 flex-1">
+                                            <h2 className="text-base font-bold text-amber-900">
+                                                Profile Changes Requested
                                             </h2>
-                                            <p className="text-xs sm:text-sm font-semibold text-red-800 leading-relaxed">
-                                                Reason for rejection:
+                                            <p className="text-xs sm:text-sm font-semibold text-amber-800 leading-relaxed">
+                                                Supervisor Instructions:
                                             </p>
-                                            <div className="bg-white/80 dark:bg-slate-900/40 rounded-xl p-3 border border-red-200/50 text-xs text-red-700 font-mono leading-relaxed whitespace-pre-line">
+                                            <div className="bg-white/90 rounded-xl p-3 border border-amber-200/50 text-xs text-amber-900 leading-relaxed whitespace-pre-line font-medium">
                                                 {rejectionReason ||
-                                                    'No specific comments provided by the supervisor. Please upload a clear image of your official LOI document.'}
+                                                    'Please review and update your profile details below as instructed.'}
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Guidelines Card */}
-                                    <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3 shadow-xs">
-                                        <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-                                            <CheckCircle2 className="h-4 w-4 text-blue-600" />
-                                            Correction Checklist:
+                                    {/* Inline Profile Editing Form */}
+                                    <form
+                                        onSubmit={handleResubmitProfile}
+                                        className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3"
+                                    >
+                                        <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                            Update Profile Details
                                         </h3>
-                                        <ul className="space-y-2 text-xs text-slate-600">
-                                            <li className="flex items-start gap-2">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
-                                                <span>
-                                                    <strong>Legibility:</strong>{' '}
-                                                    Ensure all text, signatures,
-                                                    and stamps on your LOI are
-                                                    clear and fully readable
-                                                    (not blurry).
-                                                </span>
-                                            </li>
-                                            <li className="flex items-start gap-2">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
-                                                <span>
-                                                    <strong>
-                                                        Format & Size:
-                                                    </strong>{' '}
-                                                    The upload must be an image
-                                                    file (JPG, JPEG, or PNG) and
-                                                    under 5MB in size.
-                                                </span>
-                                            </li>
-                                            <li className="flex items-start gap-2">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
-                                                <span>
-                                                    <strong>
-                                                        Details Match:
-                                                    </strong>{' '}
-                                                    Verify that the name and
-                                                    details on the LOI match
-                                                    your registered account
-                                                    profile.
-                                                </span>
-                                            </li>
-                                        </ul>
-                                    </div>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <div>
+                                                <label className="text-[11px] font-semibold text-slate-600">
+                                                    First Name
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={
+                                                        profileForm.first_name
+                                                    }
+                                                    onChange={(e) =>
+                                                        setProfileForm({
+                                                            ...profileForm,
+                                                            first_name:
+                                                                e.target.value,
+                                                        })
+                                                    }
+                                                    required
+                                                    className="w-full text-xs rounded-lg border border-slate-200 p-2 bg-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[11px] font-semibold text-slate-600">
+                                                    Last Name
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={
+                                                        profileForm.last_name
+                                                    }
+                                                    onChange={(e) =>
+                                                        setProfileForm({
+                                                            ...profileForm,
+                                                            last_name:
+                                                                e.target.value,
+                                                        })
+                                                    }
+                                                    required
+                                                    className="w-full text-xs rounded-lg border border-slate-200 p-2 bg-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[11px] font-semibold text-slate-600">
+                                                    Contact Number (09...)
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={
+                                                        profileForm.contact_number
+                                                    }
+                                                    onChange={(e) =>
+                                                        setProfileForm({
+                                                            ...profileForm,
+                                                            contact_number:
+                                                                e.target.value,
+                                                        })
+                                                    }
+                                                    required
+                                                    className="w-full text-xs rounded-lg border border-slate-200 p-2 bg-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[11px] font-semibold text-slate-600">
+                                                    Occupation
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={
+                                                        profileForm.occupation
+                                                    }
+                                                    onChange={(e) =>
+                                                        setProfileForm({
+                                                            ...profileForm,
+                                                            occupation:
+                                                                e.target.value,
+                                                        })
+                                                    }
+                                                    required
+                                                    className="w-full text-xs rounded-lg border border-slate-200 p-2 bg-white"
+                                                />
+                                            </div>
+                                            <div className="sm:col-span-2">
+                                                <label className="text-[11px] font-semibold text-slate-600">
+                                                    Address
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={profileForm.address}
+                                                    onChange={(e) =>
+                                                        setProfileForm({
+                                                            ...profileForm,
+                                                            address:
+                                                                e.target.value,
+                                                        })
+                                                    }
+                                                    required
+                                                    className="w-full text-xs rounded-lg border border-slate-200 p-2 bg-white"
+                                                />
+                                            </div>
+                                        </div>
+                                        <Button
+                                            type="submit"
+                                            disabled={isSavingProfile}
+                                            size="sm"
+                                            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs h-9 mt-2"
+                                        >
+                                            {isSavingProfile
+                                                ? 'Resubmitting...'
+                                                : 'Resubmit Profile for Review'}
+                                        </Button>
+                                    </form>
                                 </div>
-                            ) : (
-                                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
-                                    <div className="p-3 bg-amber-100 text-amber-700 rounded-xl shrink-0 mt-0.5">
-                                        <Clock className="h-6 w-6 animate-spin-slow" />
+                            )}
+
+                            {/* Scenario B: LOI Revision Required */}
+                            {isLoiRevisionRequired && (
+                                <div className="space-y-4">
+                                    <div className="bg-amber-50 border border-amber-200/80 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
+                                        <div className="p-3 bg-amber-100 text-amber-700 rounded-xl shrink-0">
+                                            <ShieldAlert className="h-6 w-6" />
+                                        </div>
+                                        <div className="space-y-1.5 flex-1">
+                                            <div className="flex items-center justify-between">
+                                                <h2 className="text-base font-bold text-amber-900">
+                                                    Letter of Intent Revision
+                                                    Required
+                                                </h2>
+                                                <span className="text-[10px] font-bold px-2 py-0.5 bg-amber-200/60 text-amber-900 rounded-full">
+                                                    Attempt{' '}
+                                                    {(vendor.attempts_count ??
+                                                        0) + 1}{' '}
+                                                    of 3
+                                                </span>
+                                            </div>
+                                            <p className="text-xs sm:text-sm font-semibold text-amber-800 leading-relaxed">
+                                                Supervisor Revision Notes:
+                                            </p>
+                                            <div className="bg-white/80 rounded-xl p-3 border border-amber-200/50 text-xs text-amber-900 leading-relaxed whitespace-pre-line font-medium">
+                                                {rejectionReason ||
+                                                    'Please review your document requirements and upload a corrected signed copy.'}
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="space-y-1.5">
-                                        <h2 className="text-base font-bold text-amber-900">
-                                            Application Pending Verification
-                                        </h2>
-                                        <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
-                                            Welcome,{' '}
-                                            <span className="font-semibold text-slate-900">
-                                                {vendor.first_name}
-                                            </span>
-                                            ! Your vendor registration and
-                                            submitted Letter of Intent are
-                                            currently being verified by Market
-                                            Supervisors.
+
+                                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600">
+                                        <p className="font-semibold text-slate-800">
+                                            🔒 Profile Locked:
+                                        </p>
+                                        <p className="text-[11px] text-slate-500 mt-0.5">
+                                            Step 1 (Profile) has been verified
+                                            and locked. You only need to upload
+                                            your revised Letter of Intent on the
+                                            right.
                                         </p>
                                     </div>
                                 </div>
                             )}
+
+                            {/* Scenario C: Needs In-Person Visit */}
+                            {isNeedsInPersonVisit && (
+                                <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
+                                    <div className="p-3 bg-rose-100 text-rose-700 rounded-xl shrink-0">
+                                        <ShieldAlert className="h-6 w-6" />
+                                    </div>
+                                    <div className="space-y-2 flex-1">
+                                        <h2 className="text-base font-bold text-rose-900">
+                                            In-Person Consultation Required
+                                        </h2>
+                                        <p className="text-xs sm:text-sm text-rose-800 leading-relaxed">
+                                            You have reached the maximum online
+                                            submission attempts (3/3). To ensure
+                                            your application is processed
+                                            properly, please visit the MEEDO
+                                            Office in Balingasag with physical
+                                            paper copies of your documents.
+                                        </p>
+                                        <div className="bg-white/80 rounded-xl p-3 border border-rose-200/50 text-xs text-rose-900 leading-relaxed">
+                                            <strong>Supervisor Note:</strong>{' '}
+                                            {rejectionReason ||
+                                                'Please visit MEEDO office for in-person document review.'}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Scenario D: Step 1 or Step 2 Under Review */}
+                            {!isProfileChangesRequired &&
+                                !isLoiRevisionRequired &&
+                                !isNeedsInPersonVisit && (
+                                    <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
+                                        <div className="p-3 bg-blue-100 text-blue-700 rounded-xl shrink-0 mt-0.5">
+                                            <Clock className="h-6 w-6" />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <h2 className="text-base font-bold text-blue-900">
+                                                {isPendingLoiReview
+                                                    ? 'Step 2: LOI Under Review'
+                                                    : 'Step 1: Profile Under Review'}
+                                            </h2>
+                                            <p className="text-xs sm:text-sm text-blue-800 leading-relaxed">
+                                                {isPendingLoiReview
+                                                    ? 'Your Profile has been approved! The Market Supervisor is currently reviewing your Letter of Intent.'
+                                                    : 'Your registration and profile details are currently being verified by the Market Supervisor.'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
 
                             {/* Explanatory Callout */}
                             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-3 shadow-xs">
@@ -546,7 +858,17 @@ export default function PendingApproval({
                                 <div className="mt-3 pt-3 border-t border-slate-200/90 text-xs text-amber-800 bg-amber-50/80 p-3 rounded-xl flex items-start gap-2.5">
                                     <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                                     <span>
-                                        <strong>Deposit Notice:</strong> After your rental application is approved, a refundable <strong>security deposit equivalent to 1 month rent</strong> (e.g. ₱5,000 depending on your assigned stall's monthly rate) is required at the Revenue Collector office to finalize your contract and receive keys.
+                                        <strong>Deposit Notice:</strong> After
+                                        your rental application is approved, a
+                                        refundable{' '}
+                                        <strong>
+                                            security deposit equivalent to 1
+                                            month rent
+                                        </strong>{' '}
+                                        (e.g. ₱5,000 depending on your assigned
+                                        stall's monthly rate) is required at the
+                                        Revenue Collector office to finalize
+                                        your contract and receive keys.
                                     </span>
                                 </div>
                             </div>
@@ -588,24 +910,38 @@ export default function PendingApproval({
                                     <FileText className="h-4 w-4 text-blue-600" />
                                     Letter of Intent Document
                                 </h3>
-                                {hasActiveLoi && currentLoi && (
-                                    <span
-                                        className={`text-xs px-2.5 py-1 rounded-full font-semibold capitalize border ${
-                                            currentLoi.approval_status ===
-                                            'approved'
-                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                                : currentLoi.approval_status ===
-                                                    'rejected'
-                                                  ? 'bg-red-50 text-red-700 border-red-200'
-                                                  : 'bg-amber-50 text-amber-700 border-amber-200'
-                                        }`}
-                                    >
-                                        {currentLoi.approval_status}
-                                    </span>
-                                )}
                             </div>
 
-                            {hasActiveLoi && currentLoi ? (
+                            {/* In-Person Consultation Notice when capped */}
+                            {isNeedsInPersonVisit ? (
+                                <div className="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center space-y-2">
+                                    <ShieldAlert className="h-8 w-8 text-rose-600 mx-auto" />
+                                    <h4 className="text-sm font-bold text-rose-900">
+                                        Online LOI Upload Restricted
+                                    </h4>
+                                    <p className="text-xs text-rose-700 leading-relaxed">
+                                        You have reached the maximum online
+                                        submission attempts (3/3). Please visit
+                                        the MEEDO Office in Balingasag with
+                                        physical paper copies of your
+                                        application documents for in-person
+                                        review and verification.
+                                    </p>
+                                </div>
+                            ) : isProfileChangesRequired ? (
+                                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center space-y-2">
+                                    <Clock className="h-8 w-8 text-amber-600 mx-auto" />
+                                    <h4 className="text-sm font-bold text-amber-900">
+                                        LOI Submission Paused
+                                    </h4>
+                                    <p className="text-xs text-amber-700 leading-relaxed">
+                                        Please update and resubmit your profile
+                                        details on the left. Step 2 (LOI) will
+                                        resume as soon as Step 1 is reviewed by
+                                        the supervisor.
+                                    </p>
+                                </div>
+                            ) : hasActiveLoi && currentLoi ? (
                                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
                                     <div className="flex items-center justify-between gap-3">
                                         <div className="flex items-center gap-3 min-w-0">
@@ -666,7 +1002,7 @@ export default function PendingApproval({
                                     {/* Thumbnail Preview */}
                                     {isPdf ? (
                                         <div
-                                            className="flex flex-col items-center justify-center p-6 text-center space-y-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors shadow-2xs"
+                                            className="relative flex flex-col items-center justify-center p-6 text-center space-y-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors shadow-2xs overflow-hidden"
                                             onClick={() =>
                                                 setShowFullPreview(true)
                                             }
@@ -692,6 +1028,23 @@ export default function PendingApproval({
                                                 <Eye size={13} />
                                                 Preview PDF
                                             </Button>
+
+                                            {/* REJECTED Stamp Watermark (matching VOID OR design) */}
+                                            {isLoiRejected && (
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden bg-rose-950/10"
+                                                >
+                                                    <div className="transform -rotate-25 select-none border-4 border-dashed border-rose-600/90 px-5 py-1.5 text-center rounded-lg bg-white/85 dark:bg-slate-900/85 backdrop-blur-[1px] shadow-lg">
+                                                        <div className="text-2xl sm:text-3xl font-black tracking-widest text-rose-600 uppercase leading-tight">
+                                                            REJECTED
+                                                        </div>
+                                                        <div className="text-[9px] tracking-wider font-bold text-rose-700 dark:text-rose-400 uppercase mt-0.5">
+                                                            Revision Required
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     ) : (
                                         <div
@@ -703,7 +1056,11 @@ export default function PendingApproval({
                                             <img
                                                 src={loiUrl}
                                                 alt="Letter of Intent Preview"
-                                                className="max-h-64 sm:max-h-72 object-contain p-2 transition-transform duration-200 group-hover:scale-[1.02]"
+                                                className={`max-h-64 sm:max-h-72 object-contain p-2 transition-transform duration-200 group-hover:scale-[1.02] ${
+                                                    isLoiRejected
+                                                        ? 'filter grayscale-[25%] opacity-85'
+                                                        : ''
+                                                }`}
                                                 onError={(e) => {
                                                     const target =
                                                         e.currentTarget;
@@ -717,10 +1074,28 @@ export default function PendingApproval({
                                                     }
                                                 }}
                                             />
-                                            <div className="absolute inset-0 bg-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1.5 backdrop-blur-xs">
+                                            <div className="absolute inset-0 bg-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1.5 backdrop-blur-xs z-10">
                                                 <Eye className="h-4 w-4" />{' '}
                                                 Click to enlarge preview
                                             </div>
+
+                                            {/* REJECTED Stamp Watermark (matching VOID OR design) */}
+                                            {isLoiRejected && (
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden bg-rose-950/10"
+                                                >
+                                                    <div className="transform -rotate-25 select-none border-4 border-dashed border-rose-600/90 px-6 py-2 text-center rounded-lg bg-white/85 dark:bg-slate-900/85 backdrop-blur-[1px] shadow-lg">
+                                                        <div className="text-2xl sm:text-3xl font-black tracking-widest text-rose-600 uppercase leading-tight">
+                                                            REJECTED
+                                                        </div>
+                                                        <div className="text-[10px] tracking-wider font-bold text-rose-700 dark:text-rose-400 uppercase mt-0.5">
+                                                            Revision Required •
+                                                            Resubmit Signed LOI
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     )}
 
@@ -876,7 +1251,7 @@ export default function PendingApproval({
                                 </Button>
                             </div>
                         </div>
-                        <div className="p-4 overflow-auto flex items-center justify-center bg-slate-100 flex-1 min-h-[300px]">
+                        <div className="relative p-4 overflow-auto flex items-center justify-center bg-slate-100 flex-1 min-h-[300px]">
                             {isPdf ? (
                                 <iframe
                                     src={loiUrl}
@@ -887,7 +1262,11 @@ export default function PendingApproval({
                                 <img
                                     src={loiUrl}
                                     alt="Letter of Intent Full View"
-                                    className="max-h-[75vh] w-auto object-contain rounded-lg shadow-md"
+                                    className={`max-h-[75vh] w-auto object-contain rounded-lg shadow-md ${
+                                        isLoiRejected
+                                            ? 'filter grayscale-[20%]'
+                                            : ''
+                                    }`}
                                     onError={(e) => {
                                         const target = e.currentTarget;
                                         if (
@@ -900,6 +1279,24 @@ export default function PendingApproval({
                                         }
                                     }}
                                 />
+                            )}
+
+                            {/* Fullscreen REJECTED Stamp Watermark (matching VOID OR design) */}
+                            {isLoiRejected && (
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden bg-rose-950/10"
+                                >
+                                    <div className="transform -rotate-25 select-none border-4 sm:border-[5px] border-dashed border-rose-600/90 px-8 py-3 text-center rounded-xl bg-white/85 dark:bg-slate-900/90 backdrop-blur-[1px] shadow-2xl">
+                                        <div className="text-3xl sm:text-5xl font-black tracking-widest text-rose-600 uppercase leading-tight">
+                                            REJECTED
+                                        </div>
+                                        <div className="text-xs sm:text-sm tracking-wider font-bold text-rose-700 dark:text-rose-400 uppercase mt-1">
+                                            Revision Required • Please Resubmit
+                                            Signed LOI
+                                        </div>
+                                    </div>
+                                </div>
                             )}
                         </div>
                     </div>

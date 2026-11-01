@@ -507,6 +507,8 @@ export default function RecordPaymentsIndex({
             {/* Success & Official Receipt Modal */}
             {successPaymentData && (
                 <PaymentSuccessModal
+                    key={successPaymentData.orNumber}
+                    advance={successPaymentData.advance}
                     isOpen={successModalOpen}
                     onClose={() => setSuccessModalOpen(false)}
                     payment={successPaymentData.payment}

@@ -1,4 +1,5 @@
 import {
+    AlertTriangle,
     Calendar,
     ChevronLeft,
     ChevronRight,
@@ -10,6 +11,7 @@ import {
     MapPin,
     PhilippinePeso,
     Phone,
+    RotateCcw,
     ShieldCheck,
     Store,
     User,
@@ -28,7 +30,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
 
 import ReasonRejection from './Dialogs/ReasonRejection';
 import type { vendor } from './type';
@@ -302,35 +303,44 @@ export function EditVendorModal({
                                                     Approval Status
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-3">
-                                                <Switch
-                                                    aria-label="Vendor approval status"
-                                                    checked={
-                                                        vendor?.vendor
-                                                            ?.approval_status ===
-                                                        'approved'
-                                                    }
-                                                    onCheckedChange={(
-                                                        checked,
-                                                    ) => {
-                                                        if (vendor) {
-                                                            handleToggleApproval(
-                                                                vendor,
-                                                                checked,
-                                                            );
-                                                        }
-                                                    }}
-                                                    size="default"
-                                                    className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-110"
-                                                />
+                                            <div className="flex items-center gap-2">
                                                 <Badge
                                                     variant="outline"
-                                                    className="text-xs px-2.5 py-0.5 font-bold uppercase"
+                                                    className={`text-xs px-2.5 py-0.5 font-bold uppercase ${
+                                                        vendor?.vendor?.approval_status === 'approved'
+                                                            ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                                            : vendor?.vendor?.approval_status === 'rejected'
+                                                              ? 'border-rose-300 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
+                                                              : 'border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+                                                    }`}
                                                 >
                                                     {vendor?.vendor
                                                         ?.approval_status ||
                                                         'Pending'}
                                                 </Badge>
+                                                {vendor && (
+                                                    vendor.vendor?.approval_status === 'approved' ? (
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            onClick={() => handleToggleApproval(vendor, false)}
+                                                            className="group h-7 px-2.5 text-xs font-semibold inline-flex items-center gap-1.5 rounded-lg border-rose-200/80 bg-rose-50/70 text-rose-700 hover:bg-rose-100 hover:border-rose-300 hover:text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-900/50 shadow-2xs transition-all active:scale-95 cursor-pointer"
+                                                        >
+                                                            <AlertTriangle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0 transition-transform group-hover:scale-110" />
+                                                            <span>Revoke Approval</span>
+                                                        </Button>
+                                                    ) : vendor.vendor?.approval_status !== 'rejected' ? (
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            onClick={() => handleToggleApproval(vendor, true)}
+                                                            className="h-7 px-2.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"
+                                                        >
+                                                            Approve Vendor
+                                                        </Button>
+                                                    ) : null
+                                                )}
                                             </div>
                                         </div>
 
@@ -412,13 +422,13 @@ export function EditVendorModal({
                                                 onClick={() =>
                                                     setShowRejectDialog(true)
                                                 }
-                                                className="h-7 text-xs px-3 bg-red-400 hover:bg-red-500 text-white border-none"
+                                                className="h-7 text-xs px-3 bg-amber-500 hover:bg-amber-600 text-white border-none gap-1"
                                             >
-                                                <XCircle
+                                                <RotateCcw
                                                     size={13}
-                                                    className="mr-1.5"
+                                                    className="mr-1"
                                                 />{' '}
-                                                Reject
+                                                Request Revision
                                             </Button>
                                         )}
                                         <Button

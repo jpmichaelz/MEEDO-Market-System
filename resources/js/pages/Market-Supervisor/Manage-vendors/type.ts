@@ -87,7 +87,18 @@ export interface vendor extends Record<string, unknown> {
         };
     } | null;
     stallRentals?: StallRentalItem[];
+    loi_history?: LoiHistoryItem[];
     created_at: string;
+}
+
+export interface LoiHistoryItem {
+    loi_id: number;
+    file_name: string;
+    approval_status: string;
+    rejection_reason?: string | null;
+    file_url?: string | null;
+    review_date?: string | null;
+    created_at?: string | null;
 }
 
 export interface StallRentalItem {

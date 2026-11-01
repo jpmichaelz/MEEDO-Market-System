@@ -164,6 +164,7 @@ export default function PaymentTransactionFilter({
         onFilterChange('alphabeticalSort', '');
         onFilterChange('search', '');
         onFilterChange('paymentCategory', '');
+        onFilterChange('dateFilter', '');
         setIsFilterOpen(false);
     };
 
@@ -171,7 +172,8 @@ export default function PaymentTransactionFilter({
         filters.paymentStatus ||
         filters.dateSort ||
         filters.alphabeticalSort ||
-        filters.search,
+        filters.search ||
+        filters.dateFilter,
     );
 
     return (
@@ -269,6 +271,36 @@ export default function PaymentTransactionFilter({
                                     >
                                         {option.label}
                                     </DropdownMenuItem>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Date Scope Filter */}
+                        <div className="border-t border-gray-100 dark:border-gray-800 pt-2 px-1">
+                            <div className="px-2 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                                Period Filter
+                            </div>
+                            <div className="grid grid-cols-3 gap-1">
+                                {[
+                                    { value: '', label: 'All Dates' },
+                                    { value: 'today', label: 'Today Only' },
+                                    { value: 'this_month', label: 'This Month' },
+                                ].map((period) => (
+                                    <button
+                                        key={period.value}
+                                        type="button"
+                                        onClick={() => {
+                                            onFilterChange('dateFilter', period.value);
+                                            setIsFilterOpen(false);
+                                        }}
+                                        className={`px-2 py-1 rounded text-[11px] font-semibold text-center transition-colors cursor-pointer ${
+                                            (filters.dateFilter || '') === period.value
+                                                ? 'bg-emerald-600 text-white shadow-2xs'
+                                                : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+                                        }`}
+                                    >
+                                        {period.label}
+                                    </button>
                                 ))}
                             </div>
                         </div>

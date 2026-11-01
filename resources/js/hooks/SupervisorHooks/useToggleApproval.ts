@@ -35,12 +35,17 @@ export const useToggleApproval = () => {
                             v.user_id === vendor.user_id
                                 ? {
                                       ...v,
-                                      vendor: {
-                                          ...v.vendor!,
-                                          approval_status: checked
-                                              ? 'approved'
-                                              : 'pending',
-                                      },
+                                      approval_status: checked
+                                          ? 'approved'
+                                          : 'pending',
+                                      vendor: v.vendor
+                                          ? {
+                                                ...v.vendor,
+                                                approval_status: checked
+                                                    ? 'approved'
+                                                    : 'pending',
+                                            }
+                                          : v.vendor,
                                   }
                                 : v,
                         ),
@@ -55,12 +60,17 @@ export const useToggleApproval = () => {
                             prev
                                 ? {
                                       ...prev,
-                                      vendor: {
-                                          ...prev.vendor!,
-                                          approval_status: checked
-                                              ? 'approved'
-                                              : 'pending',
-                                      },
+                                      approval_status: checked
+                                          ? 'approved'
+                                          : 'pending',
+                                      vendor: prev.vendor
+                                          ? {
+                                                ...prev.vendor,
+                                                approval_status: checked
+                                                    ? 'approved'
+                                                    : 'pending',
+                                            }
+                                          : prev.vendor,
                                   }
                                 : null,
                         );

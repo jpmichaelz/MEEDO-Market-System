@@ -32,6 +32,7 @@ function PaymentTransactionIndex() {
         dateSort: '',
         paymentStatus: '',
         paymentCategory: '',
+        dateFilter: '',
     });
     const updateFilter = (key: string, value: string) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
@@ -109,8 +110,28 @@ function PaymentTransactionIndex() {
         return payment.paymentTransactionType === filters.paymentCategory;
     });
 
+    // Apply date scope filter (today, this_month)
+    const dateScopedFiltered = categoryFiltered.filter((payment) => {
+        if (!filters.dateFilter) return true;
+
+        const pDate = payment.paymentDate || (payment.createdAt ? payment.createdAt.slice(0, 10) : null);
+        if (!pDate) return false;
+
+        const todayStr = new Date().toISOString().slice(0, 10);
+
+        if (filters.dateFilter === 'today') {
+            return pDate.startsWith(todayStr);
+        }
+
+        if (filters.dateFilter === 'this_month') {
+            return pDate.slice(0, 7) === todayStr.slice(0, 7);
+        }
+
+        return true;
+    });
+
     // Apply sorting
-    const sortedPayments = [...categoryFiltered].sort((a, b) => {
+    const sortedPayments = [...dateScopedFiltered].sort((a, b) => {
         // Alphabetical sorting
         if (filters.alphabeticalSort) {
             const nameA = a.vendorName.toLowerCase();

@@ -30,6 +30,8 @@ export interface SearchedVendor {
         rental_status: string;
         payment_status?: string;
         is_overdue?: boolean;
+        is_due_today?: boolean;
+        due_date?: string | null;
         stall_number: string;
         section_name: string;
         establishment: string;
@@ -58,8 +60,8 @@ export default function VendorDirectory({
 }: VendorDirectoryProps) {
     const [searchTerm, setSearchTerm] = useState('');
     const [activeFilter, setActiveFilter] = useState<
-        'all' | 'with_balance' | 'pending_deposit'
-    >('all');
+        'due_today' | 'with_balance' | 'pending_deposit' | 'all'
+    >('due_today');
 
     // Draggable scroll refs for mouse/touch gesture
     const chipsScrollRef = useRef<HTMLDivElement>(null);
@@ -99,6 +101,7 @@ export default function VendorDirectory({
 
     // Counts for filter tabs
     const counts = useMemo(() => {
+        let dueToday = 0;
         let withBalance = 0;
         let pendingDeposit = 0;
         for (const v of vendors) {
@@ -109,17 +112,25 @@ export default function VendorDirectory({
                 (sum, s) => sum + (s.current_balance || 0),
                 0,
             );
+            const isDueToday = v.stalls.some(
+                (s) =>
+                    Boolean(s.is_due_today || s.is_overdue) &&
+                    (s.current_balance || 0) > 0,
+            );
+
+            if (isDueToday) dueToday++;
             if (hasDeposit) pendingDeposit++;
             if (totalBalance > 0) withBalance++;
         }
         return {
             all: vendors.length,
+            dueToday,
             withBalance,
             pendingDeposit,
         };
     }, [vendors]);
 
-    // Filter vendors in memory
+    // Filter and sort vendors in memory: prioritize overdue, then highest balance
     const filteredVendors = useMemo(() => {
         let list = vendors;
 
@@ -141,7 +152,15 @@ export default function VendorDirectory({
             });
         }
 
-        if (activeFilter === 'with_balance') {
+        if (activeFilter === 'due_today') {
+            list = list.filter((v) =>
+                v.stalls.some(
+                    (s) =>
+                        Boolean(s.is_due_today || s.is_overdue) &&
+                        (s.current_balance || 0) > 0,
+                ),
+            );
+        } else if (activeFilter === 'with_balance') {
             list = list.filter((v) =>
                 v.stalls.some((s) => (s.current_balance || 0) > 0),
             );
@@ -151,7 +170,33 @@ export default function VendorDirectory({
             );
         }
 
-        return list;
+        // Sort: overdue vendors first, then vendors with balance (highest balance first), then name
+        return [...list].sort((a, b) => {
+            const aOverdue = a.stalls.some(
+                (s) => Boolean(s.is_overdue) && (s.current_balance || 0) > 0,
+            );
+            const bOverdue = b.stalls.some(
+                (s) => Boolean(s.is_overdue) && (s.current_balance || 0) > 0,
+            );
+
+            if (aOverdue && !bOverdue) return -1;
+            if (!aOverdue && bOverdue) return 1;
+
+            const aBalance = a.stalls.reduce(
+                (sum, s) => sum + (s.current_balance || 0),
+                0,
+            );
+            const bBalance = b.stalls.reduce(
+                (sum, s) => sum + (s.current_balance || 0),
+                0,
+            );
+
+            if (bBalance !== aBalance) {
+                return bBalance - aBalance;
+            }
+
+            return a.vendor_name.localeCompare(b.vendor_name);
+        });
     }, [vendors, searchTerm, activeFilter]);
 
     return (
@@ -212,18 +257,18 @@ export default function VendorDirectory({
                             <button
                                 type="button"
                                 role="tab"
-                                aria-selected={activeFilter === 'all'}
+                                aria-selected={activeFilter === 'due_today'}
                                 onClick={() => {
                                     if (isDraggingRef.current) return;
-                                    setActiveFilter('all');
+                                    setActiveFilter('due_today');
                                 }}
                                 className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
-                                    activeFilter === 'all'
-                                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xs'
-                                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200 dark:border-slate-700'
+                                    activeFilter === 'due_today'
+                                        ? 'bg-rose-700 text-white shadow-2xs ring-1 ring-rose-700'
+                                        : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 border border-rose-200/80 dark:border-rose-900/50'
                                 }`}
                             >
-                                All Active ({counts.all})
+                                Collect Today ({counts.dueToday})
                             </button>
 
                             <button
@@ -236,11 +281,11 @@ export default function VendorDirectory({
                                 }}
                                 className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
                                     activeFilter === 'with_balance'
-                                        ? 'bg-rose-600 text-white shadow-2xs'
+                                        ? 'bg-amber-600 text-white shadow-2xs'
                                         : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200 dark:border-slate-700'
                                 }`}
                             >
-                                With Balance ({counts.withBalance})
+                                All With Balance ({counts.withBalance})
                             </button>
 
                             <button
@@ -260,6 +305,23 @@ export default function VendorDirectory({
                                 }`}
                             >
                                 Pending Deposit ({counts.pendingDeposit})
+                            </button>
+
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={activeFilter === 'all'}
+                                onClick={() => {
+                                    if (isDraggingRef.current) return;
+                                    setActiveFilter('all');
+                                }}
+                                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                                    activeFilter === 'all'
+                                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xs'
+                                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200 dark:border-slate-700'
+                                }`}
+                            >
+                                All Active ({counts.all})
                             </button>
                         </div>
                     </div>

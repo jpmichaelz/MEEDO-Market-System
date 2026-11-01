@@ -14,8 +14,8 @@ export const createInitialFormData = (
         address: vendorData?.address || '',
         birthdate: vendorData?.birthdate || '',
         sex: vendorData?.sex || '',
-        residence: vendorData?.residence || '',
-        civilStatus: vendorData?.civilStatus || '',
+        residence: vendorData?.residence || 'Balingasag',
+        civilStatus: vendorData?.civilStatus || 'Single',
         occupation: vendorData?.occupation || '',
         annualGrossIncome: vendorData?.annualGrossIncome || '',
         contact_number: vendorData?.contact_number || '',
@@ -70,6 +70,17 @@ export const validateStepWithErrors = (
         }
     } else if (step === 2 || step === 3) {
         // Step 2: Application Details, Step 3: Review (re-validates details)
+        if (!formData.occupation?.trim()) {
+            errors.occupation = 'Occupation is required';
+        }
+        if (
+            formData.annualGrossIncome === undefined ||
+            formData.annualGrossIncome === null ||
+            (typeof formData.annualGrossIncome === 'string' &&
+                !formData.annualGrossIncome.trim())
+        ) {
+            errors.annualGrossIncome = 'Annual gross income is required';
+        }
         if (!formData.name?.trim()) {
             errors.name = 'Full name is required';
         }
@@ -81,20 +92,6 @@ export const validateStepWithErrors = (
                 errors.contact_number = 'Please enter a valid contact number (e.g. 09XXXXXXXXX)';
             }
         }
-        if (!formData.residence?.trim()) {
-            errors.residence = 'City / Municipality is required';
-        }
-        if (!formData.civilStatus?.trim()) {
-            errors.civilStatus = 'Civil status is required';
-        }
-        if (
-            formData.annualGrossIncome === undefined ||
-            formData.annualGrossIncome === null ||
-            (typeof formData.annualGrossIncome === 'string' &&
-                !formData.annualGrossIncome.trim())
-        ) {
-            errors.annualGrossIncome = 'Annual gross income is required';
-        }
         if (!formData.address?.trim()) {
             errors.address = 'Complete address is required';
         }
@@ -103,9 +100,6 @@ export const validateStepWithErrors = (
         }
         if (!formData.sex?.trim()) {
             errors.sex = 'Sex is required';
-        }
-        if (!formData.occupation?.trim()) {
-            errors.occupation = 'Occupation is required';
         }
     }
 

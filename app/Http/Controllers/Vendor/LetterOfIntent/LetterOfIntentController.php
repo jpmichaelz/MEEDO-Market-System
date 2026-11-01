@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Vendor\LetterOfIntent;
 
+use App\Enums\VendorReviewStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VendorRequest\StoreLoiUploadImageRequest;
 use App\Models\LetterOfIntent;
@@ -83,35 +84,47 @@ class LetterOfIntentController extends Controller
 
             // Optimized upload with database transaction
             return DB::transaction(function () use ($file, $vendorId) {
-                // Check if vendor already has an LOI submission
-                $existingLoi = LetterOfIntent::where('vendor_id', $vendorId)
-                    ->select(['loi_id', 'vendor_id', 'file_path', 'approval_status'])
-                    ->first();
-
                 $vendor = Auth::user()->vendor;
 
-                if ($existingLoi && ! in_array($existingLoi->approval_status, ['cancelled', 'rejected']) && $vendor->approval_status !== 'rejected') {
+                // 1. If capped at 3 attempts, block online upload
+                if ($vendor->approval_status === VendorReviewStatus::NEEDS_IN_PERSON_VISIT->value) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'You have already submitted a Letter of Intent. Please wait for approval.',
+                        'message' => 'Maximum online submission attempts reached (3/3). Please visit the MEEDO Office in Balingasag for in-person consultation.',
                     ], 422);
                 }
 
-                // If there's a rejected LOI or vendor is rejected, delete the old LOI and reset vendor status
-                if ($existingLoi && ($vendor->approval_status === 'rejected' || $existingLoi->approval_status === 'cancelled')) {
-                    // Delete the old file
-                    if (Storage::disk('public')->exists($existingLoi->file_path)) {
-                        Storage::disk('public')->delete($existingLoi->file_path);
-                    }
-                    if (Storage::disk('local')->exists($existingLoi->file_path)) {
-                        Storage::disk('local')->delete($existingLoi->file_path);
-                    }
-                    // Delete the old record
-                    $existingLoi->delete();
+                // 2. If already approved, block upload
+                if ($vendor->approval_status === 'approved') {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Your vendor account is already approved.',
+                    ], 422);
+                }
 
-                    // Reset vendor approval status to allow new submission
+                // 3. Check for existing pending LOI
+                $existingPendingLoi = LetterOfIntent::where('vendor_id', $vendorId)
+                    ->where('approval_status', 'pending')
+                    ->first();
+
+                if ($existingPendingLoi && ! in_array($vendor->approval_status, ['loi_revision_required', 'rejected', 'profile_changes_required'])) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You have already submitted a Letter of Intent. Please wait for supervisor review.',
+                    ], 422);
+                }
+
+                // 4. Mark existing pending LOI as superseded instead of deleting, to preserve history
+                if ($existingPendingLoi) {
+                    $existingPendingLoi->update([
+                        'approval_status' => 'cancelled',
+                    ]);
+                }
+
+                // If vendor was in revision, transition to pending_loi_review (Step 2 active)
+                if (in_array($vendor->approval_status, ['loi_revision_required', 'rejected'])) {
                     $vendor->update([
-                        'approval_status' => 'pending',
+                        'approval_status' => VendorReviewStatus::PENDING_LOI_REVIEW->value,
                         'rejection_reason' => null,
                     ]);
 
@@ -130,7 +143,7 @@ class LetterOfIntentController extends Controller
                     'public'
                 );
 
-                // Create database record
+                // Create database record (history is strictly preserved!)
                 $letterOfIntent = LetterOfIntent::create([
                     'vendor_id' => $vendorId,
                     'file_path' => $filePath,

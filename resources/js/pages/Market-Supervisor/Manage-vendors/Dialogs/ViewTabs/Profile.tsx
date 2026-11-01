@@ -8,9 +8,12 @@ import {
     Phone,
     ShieldCheck,
     Store,
+    Trash2,
     User,
 } from 'lucide-react';
 import React, { useCallback } from 'react';
+
+import { Button } from '@/components/ui/button';
 import type { vendor } from '../../type';
 
 function StatusPill({ status }: { status?: string }) {
@@ -102,6 +105,7 @@ interface ProfileTabProps {
     setActiveTab: (tab: 'profile' | 'documents' | 'stalls') => void;
     setImageZoomOpen?: (val: boolean) => void;
     fullName: string;
+    onArchiveVendor?: (vendor: vendor) => void;
 }
 
 export const ProfileTab = React.memo(function ProfileTab({
@@ -110,6 +114,7 @@ export const ProfileTab = React.memo(function ProfileTab({
     setActiveTab,
     setImageZoomOpen,
     fullName,
+    onArchiveVendor,
 }: ProfileTabProps) {
     const loi =
         vendor?.letter_of_intent ??
@@ -342,12 +347,42 @@ export const ProfileTab = React.memo(function ProfileTab({
                 <button
                     type="button"
                     onClick={goToDocumentsTab}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 text-xs font-medium transition-colors shadow-sm shrink-0"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 text-xs font-medium transition-colors shadow-sm shrink-0 cursor-pointer"
                 >
                     <span>View Docs & QR</span>
                     <ArrowRight size={13} />
                 </button>
             </div>
+
+            {/* Danger Zone: Vendor Archival */}
+            {onArchiveVendor && vendor && (
+                <div className="col-span-2 sm:col-span-3 rounded-xl border border-rose-200/90 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">
+                            <Trash2 size={16} />
+                        </div>
+                        <div>
+                            <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                Archive Vendor Account
+                            </h4>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                Safely archive this vendor record. Active stall rentals and financial ledgers remain strictly guarded.
+                            </p>
+                        </div>
+                    </div>
+
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onArchiveVendor(vendor)}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/50 px-3.5 py-1.5 text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                    >
+                        <Trash2 size={13} />
+                        <span>Archive Vendor</span>
+                    </Button>
+                </div>
+            )}
         </div>
     );
 });

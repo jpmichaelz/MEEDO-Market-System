@@ -50,6 +50,7 @@ class VendorApprovalMiddleware
                 // Allowed routes for pending/unapproved vendors
                 $allowedRouteNames = [
                     'vendor.pending-approval',
+                    'vendor.profile.resubmit',
                     'vendor.letter-of-intent.cancel',
                     'vendor.letter-of-intent.resubmit',
                     'vendor.letter-of-intent.upload',

@@ -38,6 +38,8 @@ interface PaymentSuccessModalProps {
     orNumber?: string;
     isSecurityDeposit?: boolean;
     isOfflineQueued?: boolean;
+    /** Second OR issued for future (advance) months when the payment was split. */
+    advance?: { orNumber: string; amount: number; paymentId?: number };
     onScanNext?: () => void;
 }
 
@@ -52,9 +54,11 @@ export default function PaymentSuccessModal({
     orNumber,
     isSecurityDeposit = false,
     isOfflineQueued = false,
+    advance,
     onScanNext,
 }: PaymentSuccessModalProps) {
     const [copied, setCopied] = useState(false);
+    const [activeReceipt, setActiveReceipt] = useState<'due' | 'advance'>('due');
 
     // Keyboard shortcut: Press Enter to immediately trigger "Scan Next QR"
     React.useEffect(() => {
@@ -85,6 +89,11 @@ export default function PaymentSuccessModal({
         payment.referenceNumber ||
         String(payment.id).padStart(7, '0');
 
+    const showAdvance = Boolean(advance) && activeReceipt === 'advance';
+    const dueAmount = advance ? amountPaid - advance.amount : amountPaid;
+    const displayOr = showAdvance && advance ? advance.orNumber : effectiveOrNumber;
+    const displayAmount = showAdvance && advance ? advance.amount : dueAmount;
+
     const handlePrint = () => {
         window.print();
     };
@@ -93,13 +102,14 @@ export default function PaymentSuccessModal({
         if (isOfflineQueued) {
             return;
         }
-        if (payment.id) {
-            window.open(`/rcc/payment-transaction/${payment.id}/receipt/pdf`, '_blank');
+        const receiptId = showAdvance && advance ? advance.paymentId : payment.id;
+        if (receiptId) {
+            window.open(`/rcc/payment-transaction/${receiptId}/receipt/pdf`, '_blank');
         }
     };
 
     const handleCopyRef = () => {
-        const ref = effectiveOrNumber;
+        const ref = displayOr;
         navigator.clipboard.writeText(ref);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -107,7 +117,7 @@ export default function PaymentSuccessModal({
 
     const natureOfCollection = isSecurityDeposit
         ? 'Security Deposit'
-        : `Monthly Stall Rental${payment.stallNumber ? ` (Stall ${payment.stallNumber})` : ''}`;
+        : `${showAdvance ? 'Advance ' : ''}Monthly Stall Rental${payment.stallNumber ? ` (Stall ${payment.stallNumber})` : ''}`;
 
     const accountCode = isSecurityDeposit ? '652-01' : '642-01';
 
@@ -115,7 +125,7 @@ export default function PaymentSuccessModal({
         {
             natureOfCollection,
             accountCode,
-            amount: amountPaid,
+            amount: displayAmount,
         },
     ];
 
@@ -256,11 +266,36 @@ export default function PaymentSuccessModal({
                         ) : (
                             <>
                                 <Copy className="w-3 h-3 text-emerald-600" />
-                                <span>OR #{effectiveOrNumber}</span>
+                                <span>OR #{displayOr}</span>
                             </>
                         )}
                     </button>
                 </div>
+
+                {/* Receipt switcher: dues OR vs advance OR (only when payment was split) */}
+                {advance && (
+                    <div className="px-3.5 sm:px-4 py-1.5 bg-white border-b border-emerald-100 flex items-center gap-1.5 shrink-0">
+                        {(
+                            [
+                                ['due', `OR #${effectiveOrNumber} · Dues (${formatCurrency(dueAmount)})`],
+                                ['advance', `OR #${advance.orNumber} · Advance (${formatCurrency(advance.amount)})`],
+                            ] as const
+                        ).map(([key, label]) => (
+                            <button
+                                key={key}
+                                type="button"
+                                onClick={() => setActiveReceipt(key)}
+                                className={`flex-1 text-[10px] font-bold px-2 py-1 rounded border cursor-pointer transition-colors ${
+                                    activeReceipt === key
+                                        ? 'bg-emerald-600 text-white border-emerald-600'
+                                        : 'bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50'
+                                }`}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                )}
 
                 {/* ── Clear Document Viewing Stage (Light Green Theme) ── */}
                 <div className="flex-1 overflow-y-auto overflow-x-auto p-1.5 sm:p-2 flex justify-center items-center bg-gradient-to-b from-emerald-50/80 via-teal-50/40 to-emerald-100/30 select-none w-full min-h-0">
@@ -268,12 +303,12 @@ export default function PaymentSuccessModal({
                         {/* Official Receipt physical document */}
                         <div className="p-0.5 sm:p-1 bg-white rounded-xs overflow-x-auto">
                             <OfficialReceipt
-                                receiptNumber={effectiveOrNumber}
+                                receiptNumber={displayOr}
                                 paymentDate={paymentDate}
                                 payorName={payment.vendorName}
                                 stallInfo={stallInfo}
                                 collections={collections}
-                                totalAmount={amountPaid}
+                                totalAmount={displayAmount}
                                 paymentMethod={paymentMethod}
                                 collectionOfficer="COLLECTING OFFICER"
                                 officeName="OFFICE OF THE TREASURER"

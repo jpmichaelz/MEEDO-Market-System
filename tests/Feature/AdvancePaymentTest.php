@@ -189,3 +189,47 @@ test('rcc can record payment via http post route successfully', function () {
     expect($nextBill)->not->toBeNull()
         ->and($nextBill->status)->toBe('paid');
 });
+
+test('payment covering future months splits into dues OR and advance OR that follows OR number', function () {
+    $this->travelTo('2026-08-15');
+    $action = new RecordRentalPayment;
+
+    // Aug (current) ?3,000 -> OR #1; Sep ?3,000 + Oct partial ?1,500 -> advance OR #2
+    $payment = $action->execute(
+        $this->rental, 7500.00, $this->rcc, null, null, null, 'cash', '2026-08-15', null, '0001050'
+    );
+
+    expect((float) $payment->amount)->toBe(3000.00)
+        ->and($payment->or_number)->toBe('0001050')
+        ->and($action->advancePayment)->not->toBeNull()
+        ->and((float) $action->advancePayment->amount)->toBe(4500.00)
+        ->and($action->advancePayment->or_number)->toBe('0001051')
+        ->and($action->advancePayment->allocations()->count())->toBe(2);
+
+    expect((float) $this->rental->fresh()->calculateOutstandingBalance())->toBe(1500.00);
+});
+
+test('advance OR can be edited and must be unique and different', function () {
+    $this->travelTo('2026-08-15');
+    $action = new RecordRentalPayment;
+
+    expect(fn () => $action->execute(
+        $this->rental, 6000.00, $this->rcc, null, null, null, 'cash', '2026-08-15', null, '0001050', '0001050'
+    ))->toThrow(Exception::class, 'must be different');
+
+    $payment = $action->execute(
+        $this->rental, 6000.00, $this->rcc, null, null, null, 'cash', '2026-08-15', null, '0001050', '0001099'
+    );
+
+    expect($action->advancePayment->or_number)->toBe('0001099');
+});
+
+test('payment without future months creates a single OR', function () {
+    $this->travelTo('2026-08-15');
+    $action = new RecordRentalPayment;
+
+    $payment = $action->execute($this->rental, 3000.00, $this->rcc, null, null, null, 'cash', '2026-08-15', null, '0001050');
+
+    expect($action->advancePayment)->toBeNull()
+        ->and((float) $payment->amount)->toBe(3000.00);
+});

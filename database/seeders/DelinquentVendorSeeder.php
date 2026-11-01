@@ -121,9 +121,9 @@ class DelinquentVendorSeeder extends Seeder
         $rental = StallRental::create([
             'vendor_id' => $vendor->vendor_id,
             'stall_id' => $stall->stall_id,
-            'occupancy_start_date' => now()->subMonths(4)->startOfMonth()->toDateString(),
-            'start_date' => now()->subMonths(4)->startOfMonth()->toDateString(),
-            'end_date' => now()->addMonths(8)->endOfMonth()->toDateString(),
+            'occupancy_start_date' => now()->startOfMonth()->subMonths(4)->toDateString(),
+            'start_date' => now()->startOfMonth()->subMonths(4)->toDateString(),
+            'end_date' => now()->startOfMonth()->addMonths(8)->endOfMonth()->toDateString(),
             'monthly_rent' => $monthlyRate,
             'total_amount' => $monthlyRate * 12,
             'current_balance' => $monthlyRate * 3, // 3 months overdue
@@ -140,7 +140,7 @@ class DelinquentVendorSeeder extends Seeder
             'or_number' => '5019975 B',
             'payment_type' => 'security_deposit',
             'amount' => $monthlyRate,
-            'payment_date' => now()->subMonths(4)->startOfMonth()->toDateString(),
+            'payment_date' => now()->startOfMonth()->subMonths(4)->toDateString(),
             'payment_method' => 'cash',
             'status' => RentalPaymentStatus::COMPLETED,
             'notes' => 'Initial security deposit payment confirmed upon stall assignment.',
@@ -166,7 +166,7 @@ class DelinquentVendorSeeder extends Seeder
         ];
 
         foreach ($overdueMonths as $info) {
-            $billingMonth = now()->subMonths($info['month_offset'])->startOfMonth();
+            $billingMonth = now()->startOfMonth()->subMonths($info['month_offset']);
             $dueDate = $billingMonth->copy()->addDays(5);
 
             RentalBill::create([

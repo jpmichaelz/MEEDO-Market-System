@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Users, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, RotateCcw, Users } from 'lucide-react';
 import React from 'react';
 
 import type { vendor } from './type';
@@ -14,18 +14,36 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
     activeStatusFilter,
     onSelectStatusFilter,
 }) => {
-    // Count vendors strictly by approval status
+    // Count vendors strictly by approval status categories
     const approvedCount = vendors.filter(
         (v) => (v.vendor?.approval_status || v.approval_status) === 'approved',
     ).length;
 
-    const pendingCount = vendors.filter(
-        (v) => (v.vendor?.approval_status || v.approval_status) === 'pending',
-    ).length;
+    const pendingCount = vendors.filter((v) => {
+        const s = (
+            v.vendor?.approval_status ||
+            v.approval_status ||
+            'pending'
+        ).toLowerCase();
+        return (
+            s === 'pending' ||
+            s === 'pending_profile_review' ||
+            s === 'pending_loi_review'
+        );
+    }).length;
 
-    const rejectedCount = vendors.filter(
-        (v) => (v.vendor?.approval_status || v.approval_status) === 'rejected',
-    ).length;
+    const rejectedCount = vendors.filter((v) => {
+        const s = (
+            v.vendor?.approval_status ||
+            v.approval_status ||
+            ''
+        ).toLowerCase();
+        return (
+            s === 'rejected' ||
+            s === 'loi_revision_required' ||
+            s === 'profile_changes_required'
+        );
+    }).length;
 
     interface CardItem {
         id: string;
@@ -81,20 +99,20 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
         },
         {
             id: 'rejected',
-            label: 'Rejected',
+            label: 'Revision Required',
             count: rejectedCount,
-            icon: XCircle,
+            icon: RotateCcw,
             filterValue: 'rejected',
             bgColor:
-                'bg-rose-300/35 hover:bg-rose-300/50 dark:bg-rose-950/50 dark:hover:bg-rose-900/50',
-            borderColor: 'border-rose-400 dark:border-rose-700/80',
+                'bg-amber-300/25 hover:bg-amber-300/40 dark:bg-amber-950/40 dark:hover:bg-amber-900/40',
+            borderColor: 'border-amber-400 dark:border-amber-700/80',
             activeBorder:
-                'border-rose-600 ring-2 ring-rose-500/30 bg-rose-300/55 dark:border-rose-400 dark:bg-rose-900/60',
-            textColor: 'text-rose-900 dark:text-rose-300',
-            iconColor: 'text-rose-800 dark:text-rose-300',
+                'border-amber-600 ring-2 ring-amber-500/30 bg-amber-300/50 dark:border-amber-400 dark:bg-amber-900/50',
+            textColor: 'text-amber-900 dark:text-amber-300',
+            iconColor: 'text-amber-800 dark:text-amber-300',
             activeBadge:
-                'bg-rose-600 text-white border-rose-600 dark:bg-rose-500 dark:text-white shadow-xs',
-            badgeText: 'Denied LOI',
+                'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 dark:text-white shadow-xs',
+            badgeText: 'Awaiting resubmission',
         },
     ];
 

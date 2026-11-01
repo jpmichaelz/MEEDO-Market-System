@@ -50,11 +50,21 @@ class VendorPolicy
     }
 
     /**
+     * Determine if the user can review vendors.
+     */
+    public function review(User $user, Vendor $vendor): bool
+    {
+        return $user->role === UserRole::SUPERVISOR
+            && ($vendor->supervisor_id === null || (int) $vendor->supervisor_id === (int) $user->user_id);
+    }
+
+    /**
      * Determine if the user can approve vendors.
      */
     public function approve(User $user, Vendor $vendor): bool
     {
-        return $user->role === UserRole::SUPERVISOR && $vendor->supervisor_id === $user->user_id;
+        return $user->role === UserRole::SUPERVISOR
+            && ($vendor->supervisor_id === null || (int) $vendor->supervisor_id === (int) $user->user_id);
     }
 
     /**

@@ -18,5 +18,5 @@ export const ANNUAL_GROSS_INCOME_OPTIONS = [
 ];
 
 export const INPUT_BASE_CLASSES =
-    'mt-1 h-10 sm:h-9 text-xs sm:text-sm rounded-xl sm:rounded-lg border-slate-500 dark:border-slate-400 focus:border-blue-500 transition-colors';
+    'mt-1.5 h-11 sm:h-12 text-sm sm:text-base rounded-xl border-slate-300 dark:border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 px-3.5 py-2.5 transition-all shadow-xs';
 export const READONLY_CLASSES = `${INPUT_BASE_CLASSES} bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 font-medium cursor-not-allowed`;

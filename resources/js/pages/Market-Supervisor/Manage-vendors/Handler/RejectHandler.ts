@@ -36,7 +36,7 @@ export class RejectHandler {
             await enqueueOutboxItem({
                 client_uuid: clientUuid,
                 action_type: 'supervisor_loi_approval',
-                title: `LOI Rejection: ${vendorName}`,
+                title: `LOI Revision Request: ${vendorName}`,
                 subtitle: `Reason: ${reason}`,
                 payload: {
                     loi_id: loiId,
@@ -45,7 +45,7 @@ export class RejectHandler {
                 },
             });
 
-            toast.success('Letter of Intent rejection saved offline. Queued for sync.');
+            toast.success('Letter of Intent revision request saved offline. Queued for sync.');
             onDialogClose();
             onSuccess?.();
             return;
@@ -62,7 +62,7 @@ export class RejectHandler {
             );
 
             if (response.data.success) {
-                toast.success('Letter of Intent rejected successfully!');
+                toast.success('Letter of Intent revision requested successfully!');
                 onDialogClose();
                 onSuccess?.();
                 router.reload({ only: ['navigationBadges'] });
@@ -82,10 +82,10 @@ export class RejectHandler {
                     const validationErrors = Object.values(axiosError.response.data.errors).flat();
                     toast.error(String(validationErrors[0] || 'Validation failed'));
                 } else {
-                    toast.error('Failed to reject document. Please try again.');
+                    toast.error('Failed to request revision. Please try again.');
                 }
             } else {
-                toast.error('Failed to reject document. Please try again.');
+                toast.error('Failed to request revision. Please try again.');
             }
         } finally {
             onProcessingChange(false);

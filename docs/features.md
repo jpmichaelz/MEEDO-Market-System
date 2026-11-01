@@ -29,6 +29,21 @@ Prospective vendors follow a structured 4-step guided application flow (`Horizon
 3. **Application Review Step**: Summary of selected stall, monthly rental obligation, and required security deposit terms.
 4. **Draft Persistence**: Unsubmitted applications save progress to local browser storage and database draft states, preventing lost work if the vendor navigates away.
 
+### 2.1 Market Supervisor 2-Step Sequential Vendor Review Flow
+
+Registration verification in the Market Supervisor **Manage Vendors** module is governed by a sequential 2-step stepper (`VendorReviewStepper`):
+
+1. **Step 1: Profile Review (Personal & Business Information)**:
+   - Supervisor inspects personal details, contact information, occupation, and business profile.
+   - **Approve Profile**: Sets status to `pending_loi_review`, logs supervisor activity, and unlocks Step 2.
+   - **Request Profile Changes**: Sets status to `profile_changes_required` with mandatory notes. Vendor is notified and given access to adjust and resubmit profile information.
+2. **Step 2: Letter of Intent (LOI) Review (Unlocked upon Step 1 Approval)**:
+   - Enforces strict sequential order (actions throw 422 if Step 1 is unapproved).
+   - **Approve LOI (Final Activation)**: Marks LOI approved, activates vendor account (`approved`), generates digital QR pass, and notifies vendor.
+   - **Request New LOI (Recoverable Send-Back)**: Sets status to `loi_revision_required` with mandatory notes. Old LOI is preserved in database history. Vendor profile is locked; vendor can only upload a replacement signed LOI. Upon upload, status automatically returns to `pending_loi_review`.
+   - **Attempt Cap (3 Revisions)**: Upon the 3rd send-back, the status transitions to `needs_in_person_visit`. Online upload is restricted and the vendor is advised to visit the MEEDO Office in Balingasag with physical documentation. Supervisor can reset the cap via `resetLoiAttempts`.
+   - **Audit Trail**: Every action (approvals, revisions, resets) creates an `ActivityLog` entry recording who, when, and supervisor notes.
+
 ---
 
 ## 3. Contested Stall Conflict Resolution & Raffle System

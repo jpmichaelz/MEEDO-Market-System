@@ -33,6 +33,7 @@ use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorControlle
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorDetailsController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorRentBillController;
+use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorReviewController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn\WalkInController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardController as RCCDashboardController;
@@ -252,6 +253,13 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::patch('vendors/{id}/approve', [UpdateApprovalController::class, 'update'])->name('vendors.approve');
     Route::patch('vendors/{id}/reject', [VendorController::class, 'rejectLetterOfIntent'])->name('vendors.reject');
 
+    // Vendor Stepper Review Process (Step 1: Profile, Step 2: LOI)
+    Route::post('vendors/{id}/review/approve-profile', [VendorReviewController::class, 'approveProfile'])->name('vendors.review.approve-profile');
+    Route::post('vendors/{id}/review/send-back-profile', [VendorReviewController::class, 'sendBackProfile'])->name('vendors.review.send-back-profile');
+    Route::post('vendors/{id}/review/approve-loi', [VendorReviewController::class, 'approveLoi'])->name('vendors.review.approve-loi');
+    Route::post('vendors/{id}/review/send-back-loi', [VendorReviewController::class, 'sendBackLoi'])->name('vendors.review.send-back-loi');
+    Route::post('vendors/{id}/review/reset-loi-attempts', [VendorReviewController::class, 'resetLoiAttempts'])->name('vendors.review.reset-loi-attempts');
+
     // Vendor Details
     Route::get('vendors/{id}/edit', [VendorDetailsController::class, 'edit'])->name('vendors.edit');
     Route::patch('vendors/{id}/details', [VendorDetailsController::class, 'update'])->name('vendors.update');
@@ -307,6 +315,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 // Vendor Pending Approval Route (accessible to unapproved vendors)
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
     Route::get('/pending-approval', [PendingApprovalController::class, 'index'])->name('pending-approval');
+    Route::post('/profile/resubmit', [PendingApprovalController::class, 'resubmitProfile'])->name('profile.resubmit');
 
     // LOI operations accessible while pending approval
     Route::get('/letter-of-intent/file', [PendingApprovalController::class, 'loiFile'])->name('letter-of-intent.file');

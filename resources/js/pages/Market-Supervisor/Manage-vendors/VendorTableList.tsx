@@ -1,5 +1,13 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, Trash2, XCircle } from 'lucide-react';
+import {
+    AlertTriangle,
+    ArrowRight,
+    Check,
+    Clock,
+    Eye,
+    FileText,
+    RotateCcw,
+} from 'lucide-react';
 import React from 'react';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -13,7 +21,6 @@ import {
     type MobileTableField,
     type MobileTableStatus,
 } from '@/components/ui/mobile-view-table';
-import { Switch } from '@/components/ui/switch';
 import {
     Tooltip,
     TooltipContent,
@@ -216,73 +223,192 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
     // Define mobile table actions
     const mobileActions: MobileTableAction<vendor>[] = [
         {
-            key: 'view',
-            label: 'View',
-            icon: Eye,
-            onClick: (vendor) => handleViewVendor(vendor),
-            className:
-                'text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950',
-        },
-        {
-            key: 'reject',
-            label: 'Reject',
-            icon: XCircle,
+            key: 'review',
+            label: 'Proceed to Review',
+            icon: ArrowRight,
             onClick: (vendor) => {
-                handleViewVendor(vendor, 'documents');
-            },
-            className:
-                'text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950',
-            show: (vendor) =>
-                hasLetterOfIntent(vendor) &&
-                vendor.vendor?.approval_status === 'pending',
-        },
-        {
-            key: 'delete',
-            label: 'Delete',
-            icon: Trash2,
-            onClick: (vendor, e) => handleDeleteVendor(vendor, e),
-            variant: 'ghost',
-            className: 'text-red-500 hover:text-red-700',
-        },
-    ];
-
-    // Define mobile table status fields
-    const mobileStatusFields: MobileTableStatus<vendor>[] = [
-        {
-            key: 'account_status',
-            label: 'Account',
-            type: 'badge',
-            renderValue: (value, vendor) => {
-                const isActive = vendor.vendor?.account_status === 'active';
-                return (
-                    <span
-                        className={`text-xs font-medium ${
-                            isActive
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-muted-foreground'
-                        }`}
-                    >
-                        {isActive ? 'Active' : 'Inactive'}
-                    </span>
-                );
-            },
-        },
-        {
-            key: 'approval_status',
-            label: 'Approval',
-            type: 'switch',
-            isDisabled: (vendor) =>
-                vendor.vendor?.approval_status === 'rejected' ||
-                vendor.vendor?.account_status === 'inactive' ||
-                vendor.vendor?.account_status === 'archived',
-            onToggle: (vendor, checked) => {
                 handleApprovalWithLoiCheck(
                     vendor,
-                    checked,
+                    true,
                     showLoiDialog,
                     proceedWithApproval,
                 );
             },
+            className:
+                'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold',
+            show: (vendor) => {
+                const s = (
+                    vendor.vendor?.approval_status ||
+                    vendor.approval_status ||
+                    'pending'
+                ).toLowerCase();
+                return (
+                    s === 'pending' ||
+                    s === 'pending_profile_review' ||
+                    s === 'pending_loi_review'
+                );
+            },
+        },
+        {
+            key: 'view',
+            label: 'View Profile',
+            icon: Eye,
+            onClick: (vendor) => handleViewVendor(vendor),
+            className:
+                'text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950',
+            show: (vendor) => {
+                const s = (
+                    vendor.vendor?.approval_status ||
+                    vendor.approval_status ||
+                    'pending'
+                ).toLowerCase();
+                return !(
+                    s === 'pending' ||
+                    s === 'pending_profile_review' ||
+                    s === 'pending_loi_review'
+                );
+            },
+        },
+        {
+            key: 'revoke',
+            label: 'Revoke Approval',
+            icon: AlertTriangle,
+            onClick: (vendor) => {
+                proceedWithApproval(vendor, false);
+            },
+            className:
+                'text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950 font-semibold',
+            show: (vendor) => {
+                const s = (
+                    vendor.vendor?.approval_status ||
+                    vendor.approval_status ||
+                    'pending'
+                ).toLowerCase();
+                return s === 'approved';
+            },
+        },
+    ];
+
+    const renderApprovalBadge = (vendor: vendor) => {
+        const rawStatus = (
+            vendor.vendor?.approval_status ||
+            vendor.approval_status ||
+            'pending'
+        ).toLowerCase();
+
+        const cfg = {
+            approved: {
+                icon: (
+                    <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                ),
+                label: 'Approved',
+                className:
+                    'border-emerald-200 dark:border-emerald-800/50 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300',
+                tooltip: 'Vendor is approved and operational in market records',
+            },
+            pending_loi_review: {
+                icon: (
+                    <FileText className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                ),
+                label: 'Step 2: Review LOI',
+                className:
+                    'border-blue-200 dark:border-blue-800/50 bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300',
+                tooltip:
+                    'Profile approved. Awaiting Letter of Intent verification',
+            },
+            loi_revision_required: {
+                icon: (
+                    <RotateCcw className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                ),
+                label: 'LOI Revision Required',
+                className:
+                    'border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300',
+                tooltip:
+                    'Vendor notified to upload a corrected Letter of Intent',
+            },
+            profile_changes_required: {
+                icon: (
+                    <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                ),
+                label: 'Profile Changes Required',
+                className:
+                    'border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300',
+                tooltip: 'Vendor notified to update their profile information',
+            },
+            needs_in_person_visit: {
+                icon: (
+                    <AlertTriangle className="w-3 h-3 text-rose-600 dark:text-rose-400" />
+                ),
+                label: 'Visit Required',
+                className:
+                    'border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300',
+                tooltip:
+                    'Reached 3 LOI revision attempts. In-person visit required.',
+            },
+            rejected: {
+                icon: (
+                    <RotateCcw className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                ),
+                label: 'Revision Required',
+                className:
+                    'border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300',
+                tooltip: 'Document revision requested from vendor',
+            },
+            pending_profile_review: {
+                icon: (
+                    <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                ),
+                label: 'Step 1: Profile Review',
+                className:
+                    'border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300',
+                tooltip: 'New applicant awaiting personal profile review',
+            },
+            pending: {
+                icon: (
+                    <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                ),
+                label: 'Pending Review',
+                className:
+                    'border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300',
+                tooltip: 'Awaiting supervisor evaluation',
+            },
+        }[rawStatus] ?? {
+            icon: (
+                <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+            ),
+            label: rawStatus,
+            className: 'border-slate-200 bg-slate-50 text-slate-700',
+            tooltip: rawStatus,
+        };
+
+        return (
+            <div className="flex items-center justify-center">
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Badge
+                                variant="outline"
+                                className={`font-semibold text-xs px-2.5 py-0.5 gap-1 shrink-0 cursor-default ${cfg.className}`}
+                            >
+                                {cfg.icon}
+                                <span>{cfg.label}</span>
+                            </Badge>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">
+                            {cfg.tooltip}
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            </div>
+        );
+    };
+
+    // Define mobile table status fields
+    const mobileStatusFields: MobileTableStatus<vendor>[] = [
+        {
+            key: 'approval_status',
+            label: 'Approval Status',
+            renderValue: (_, vendor) => renderApprovalBadge(vendor),
         },
     ];
 
@@ -425,205 +551,138 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
             },
         },
         {
-            accessorKey: 'account_status',
-            header: 'Account',
-            cell: ({ row }) => {
-                const vendor = row.original;
-                const isActive = vendor.vendor?.account_status === 'active';
-
-                return (
-                    <div className="flex justify-center">
-                        <Badge
-                            variant="outline"
-                            className={`
-                                px-1.5 md:px-2 py-0.2 rounded-full text-[10px] md:text-[11px] font-medium border transition-all duration-200 shadow-2xs
-                                ${
-                                    isActive
-                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
-                                        : 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800/50 dark:text-slate-400 dark:border-slate-700'
-                                }
-                            `}
-                        >
-                            <span className="flex items-center gap-1">
-                                <span
-                                    className={`w-1.5 h-1.5 rounded-full ${
-                                        isActive
-                                            ? 'bg-emerald-500 animate-pulse'
-                                            : 'bg-slate-400'
-                                    }`}
-                                />
-                                {isActive ? 'Active' : 'Inactive'}
-                            </span>
-                        </Badge>
-                    </div>
-                );
-            },
-        },
-        {
             accessorKey: 'approval_status',
-            header: 'Approval Status',
-            cell: ({ row }) => {
-                const vendor = row.original;
-                const approvalStatus =
-                    vendor.vendor?.approval_status || 'pending';
-                const isApproved = approvalStatus === 'approved';
-                const isRejected = approvalStatus === 'rejected';
-                const isInactive =
-                    vendor.vendor?.account_status === 'inactive' ||
-                    vendor.vendor?.account_status === 'archived';
-                const isDisabled = isRejected || isInactive;
-
-                let pillClass =
-                    'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 hover:bg-amber-100/80';
-                let textClass = 'text-amber-700 dark:text-amber-300';
-                let label = 'Pending';
-
-                if (isApproved) {
-                    pillClass =
-                        'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100/80';
-                    textClass = 'text-emerald-700 dark:text-emerald-300';
-                    label = 'Approved';
-                } else if (isRejected) {
-                    pillClass =
-                        'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50 opacity-70';
-                    textClass = 'text-rose-700 dark:text-rose-300';
-                    label = 'Rejected';
-                }
-
-                return (
-                    <div className="flex items-center justify-center">
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div
-                                        className={`flex items-center gap-1 md:gap-1.5 px-1.5 md:px-2.5 py-0.5 rounded-full border transition-all duration-200 ${
-                                            isDisabled
-                                                ? 'cursor-not-allowed opacity-75'
-                                                : 'cursor-pointer'
-                                        } ${pillClass}`}
-                                    >
-                                        <Switch
-                                            aria-label={`Toggle approval status for ${vendor.first_name} ${vendor.last_name}`}
-                                            checked={isApproved}
-                                            disabled={isDisabled}
-                                            onCheckedChange={(
-                                                checked: boolean,
-                                            ) => {
-                                                handleApprovalWithLoiCheck(
-                                                    vendor,
-                                                    checked,
-                                                    showLoiDialog,
-                                                    proceedWithApproval,
-                                                );
-                                            }}
-                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-75 md:scale-85 cursor-pointer disabled:cursor-not-allowed"
-                                        />
-
-                                        <span
-                                            className={`text-[10px] md:text-[11px] font-semibold transition-colors ${textClass}`}
-                                        >
-                                            {label}
-                                        </span>
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent side="top">
-                                    {isRejected
-                                        ? 'Vendor rejected - Cannot toggle approval'
-                                        : isInactive
-                                          ? 'Vendor account is inactive'
-                                          : isApproved
-                                            ? 'Click switch to revoke approval'
-                                            : 'Click switch to approve vendor'}
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </div>
-                );
-            },
+            header: () => <div className="text-center">Approval Status</div>,
+            cell: ({ row }) => renderApprovalBadge(row.original),
         },
         {
             id: 'actions',
-            header: 'Actions',
+            header: () => <div className="text-center">Actions</div>,
             cell: ({ row }) => {
                 const vendor = row.original;
+                const rawStatus = (
+                    vendor.vendor?.approval_status ||
+                    vendor.approval_status ||
+                    'pending'
+                ).toLowerCase();
+                const isApproved = rawStatus === 'approved';
+                const isInactive =
+                    vendor.vendor?.account_status === 'inactive' ||
+                    vendor.vendor?.account_status === 'archived';
+                const isDisabled = isInactive;
+
+                const needsReview =
+                    rawStatus === 'pending' ||
+                    rawStatus === 'pending_profile_review' ||
+                    rawStatus === 'pending_loi_review';
 
                 return (
-                    <TooltipProvider>
-                        <div className="flex justify-center items-center gap-1 sm:gap-1.5">
-                            {/* View Details Button */}
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div className="relative inline-flex">
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            aria-label={`View vendor profile for ${vendor.vendor_name || 'vendor'}`}
-                                            className="h-7 w-7 sm:h-7 sm:w-7 md:h-8 md:w-8 rounded-lg text-slate-600 dark:text-slate-300 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-300 dark:hover:bg-blue-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent"
-                                            onClick={() =>
-                                                handleViewVendor(vendor)
-                                            }
-                                        >
-                                            <Eye className="h-3.5 w-3.5 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
-                                        </Button>
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent side="top">
-                                    View Vendor Profile & Details
-                                </TooltipContent>
-                            </Tooltip>
+                    <div
+                        className="flex justify-center items-center gap-1.5"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {needsReview ? (
+                            <Button
+                                type="button"
+                                size="sm"
+                                disabled={isDisabled}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleApprovalWithLoiCheck(
+                                        vendor,
+                                        true,
+                                        showLoiDialog,
+                                        proceedWithApproval,
+                                    );
+                                }}
+                                className="h-7 px-2.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-all active:scale-95"
+                            >
+                                <span>Proceed to Review</span>
+                                <ArrowRight className="h-3.5 w-3.5" />
+                            </Button>
+                        ) : (
+                            <>
+                                {isApproved && (
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    disabled={isDisabled}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        proceedWithApproval(
+                                                            vendor,
+                                                            false,
+                                                        );
+                                                    }}
+                                                    className="group h-7 px-2.5 text-xs font-semibold inline-flex items-center gap-1.5 rounded-lg border-rose-200/80 bg-rose-50/70 text-rose-700 hover:bg-rose-100 hover:border-rose-300 hover:text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-900/50 shadow-2xs transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-rose-500/20"
+                                                >
+                                                    <AlertTriangle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0 transition-transform group-hover:scale-110" />
+                                                    <span>Revoke</span>
+                                                </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent side="top">
+                                                Revoke vendor approval
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                )}
 
-                            {/* Reject Button (Only shown if pending and has LOI) */}
-                            {hasLetterOfIntent(vendor) &&
-                                vendor.vendor?.approval_status ===
-                                    'pending' && (
+                                {/* View Details Button */}
+                                <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                aria-label={`Review and reject letter of intent for ${vendor.vendor_name || 'vendor'}`}
-                                                className="h-7 w-7 sm:h-7 sm:w-7 md:h-8 md:w-8 rounded-lg text-slate-500 dark:text-slate-400 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent"
-                                                onClick={() => {
-                                                    handleViewVendor(
-                                                        vendor,
-                                                        'documents',
-                                                    );
+                                                aria-label={`View vendor profile for ${vendor.vendor_name || 'vendor'}`}
+                                                className="h-7 w-7 md:h-8 md:w-8 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-300 dark:hover:bg-blue-950/50 transition-all cursor-pointer active:scale-95"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleViewVendor(vendor);
                                                 }}
                                             >
-                                                <XCircle className="h-3.5 w-3.5 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 text-rose-500" />
+                                                <Eye className="h-3.5 w-3.5 md:h-4 md:w-4" />
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent side="top">
-                                            Review & Reject Letter of Intent (LOI)
+                                            View Vendor Profile & Details
                                         </TooltipContent>
                                     </Tooltip>
-                                )}
-
-                            {/* Delete Button */}
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        aria-label={`Delete or archive vendor ${vendor.vendor_name || 'vendor'}`}
-                                        className="h-7 w-7 sm:h-7 sm:w-7 md:h-8 md:w-8 rounded-lg text-slate-500 dark:text-slate-400 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent"
-                                        onClick={(e) =>
-                                            handleDeleteVendor(vendor, e)
-                                        }
-                                    >
-                                        <Trash2 className="h-3.5 w-3.5 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent side="top">
-                                    Delete Vendor Record
-                                </TooltipContent>
-                            </Tooltip>
-                        </div>
-                    </TooltipProvider>
+                                </TooltipProvider>
+                            </>
+                        )}
+                    </div>
                 );
             },
         },
     ];
+
+    const handleRowClick = (vendor: vendor) => {
+        const s = (
+            vendor.vendor?.approval_status ||
+            vendor.approval_status ||
+            'pending'
+        ).toLowerCase();
+        const needsReview =
+            s === 'pending' ||
+            s === 'pending_profile_review' ||
+            s === 'pending_loi_review';
+
+        if (needsReview) {
+            handleApprovalWithLoiCheck(
+                vendor,
+                true,
+                showLoiDialog,
+                proceedWithApproval,
+            );
+        } else {
+            handleViewVendor(vendor);
+        }
+    };
 
     return (
         <div className="space-y-3 sm:space-y-4">
@@ -641,7 +700,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                     )}
                     enableRowSelection={true}
                     onSelectionChange={handleSelectionChange}
-                    onRowClick={handleViewVendor}
+                    onRowClick={handleRowClick}
                     emptyMessage="No vendors found"
                 />
             </div>
@@ -661,7 +720,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 actions={mobileActions as MobileTableAction<vendor>[]}
                 statusFields={mobileStatusFields as MobileTableStatus<vendor>[]}
                 bulkActionsComponent={BulkActionsComponent}
-                onRowClick={handleViewVendor}
+                onRowClick={handleRowClick}
                 getItemName={(vendor) =>
                     `${vendor.vendor?.first_name ?? vendor.first_name ?? ''} ${vendor.vendor?.last_name ?? vendor.last_name ?? ''}`
                 }

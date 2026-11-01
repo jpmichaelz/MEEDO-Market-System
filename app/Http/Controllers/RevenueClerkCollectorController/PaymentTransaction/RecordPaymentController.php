@@ -32,7 +32,8 @@ class RecordPaymentController extends Controller
                 $request->payment_method,
                 $request->payment_date,
                 $request->idempotency_key,
-                $request->or_number
+                $request->or_number,
+                $request->advance_or_number
             );
         } catch (\Exception $e) {
             return back()
@@ -41,8 +42,11 @@ class RecordPaymentController extends Controller
         }
 
         return redirect()->route('rcc.payment-transaction.index')->with([
-            'success' => 'Payment recorded successfully! Official Receipt (Accountable Form No. 51) has been generated.',
+            'success' => $recordPaymentAction->advancePayment
+                ? 'Payment recorded successfully! Two Official Receipts (Accountable Form No. 51) were generated: one for dues and one for advance rent.'
+                : 'Payment recorded successfully! Official Receipt (Accountable Form No. 51) has been generated.',
             'recordedPaymentId' => $payment->payment_id,
+            'recordedAdvancePaymentId' => $recordPaymentAction->advancePayment?->payment_id,
         ]);
     }
 }

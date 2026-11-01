@@ -3,7 +3,10 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import RecordPaymentController from '@/actions/App/Http/Controllers/RevenueClerkCollectorController/PaymentTransaction/RecordPaymentController';
 import { useConnectionState } from '@/hooks/useOnlineStatus';
-import type { RecordPaymentData } from '@/pages/Revenue-clerk-collector/payment-transaction/handler/RecordPaymentHandler';
+import {
+    calculatePaymentBreakdown,
+    type RecordPaymentData,
+} from '@/pages/Revenue-clerk-collector/payment-transaction/handler/RecordPaymentHandler';
 import type { Payment } from '@/pages/Revenue-clerk-collector/payment-transaction/payment_types';
 import {
     enqueueOutboxItem,
@@ -68,6 +71,7 @@ export function useRecordPaymentFlow({
         orNumber?: string;
         isSecurityDeposit: boolean;
         isOfflineQueued?: boolean;
+        advance?: { orNumber: string; amount: number; paymentId?: number };
     } | null>(null);
 
     // Auto-detect flash recorded payment to pop success dialog
@@ -244,13 +248,24 @@ export function useRecordPaymentFlow({
                     payment_method: data.paymentMethod,
                     payment_date: data.paymentDate,
                     or_number: data.or_number,
+                    advance_or_number: data.advance_or_number,
                     notes: data.notes ?? '',
                     idempotency_key: data.idempotency_key,
                 },
                 {
                     preserveScroll: true,
                     preserveState: true,
-                    onSuccess: () => {
+                    onSuccess: (page) => {
+                        const advanceAmount = data.advance_or_number
+                            ? calculatePaymentBreakdown(currentPayment, data.amount)
+                                  .months.filter((m) => m.isAdvance)
+                                  .reduce((sum, m) => sum + m.amountAllocated, 0)
+                            : 0;
+                        const advancePaymentId = (
+                            page.props.flash as
+                                | { recordedAdvancePaymentId?: number }
+                                | undefined
+                        )?.recordedAdvancePaymentId;
                         setIsSubmitting(false);
                         setPaymentServerError(null);
                         setProcessPaymentModalOpen(false);
@@ -264,9 +279,17 @@ export function useRecordPaymentFlow({
                             orNumber: data.or_number,
                             isSecurityDeposit: false,
                             isOfflineQueued: false,
+                            advance:
+                                advanceAmount > 0 && data.advance_or_number
+                                    ? {
+                                          orNumber: data.advance_or_number,
+                                          amount: advanceAmount,
+                                          paymentId: advancePaymentId,
+                                      }
+                                    : undefined,
                         });
                         toast.success(
-                            `Official Receipt #${data.or_number || 'Issued'} generated successfully for ${currentPayment.vendorName}.`,
+                            `Official Receipt #${data.or_number || 'Issued'}${data.advance_or_number ? ` and Advance OR #${data.advance_or_number}` : ''} generated successfully for ${currentPayment.vendorName}.`,
                         );
                         setSuccessModalOpen(true);
                         onPaymentSuccess?.(currentPayment);

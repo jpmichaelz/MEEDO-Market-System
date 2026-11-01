@@ -118,6 +118,7 @@ class VendorController extends Controller
                 'qr_value',
             ]),
             'vendor.letterOfIntent.reviewer',
+            'vendor.lettersOfIntent',
             'vendor.stallRentals' => fn ($srQuery) => $srQuery
                 ->whereIn('rental_status', ['active', 'pending'])
                 ->select([
@@ -212,6 +213,19 @@ class VendorController extends Controller
             }
             $u->letter_of_intent = $loi;
 
+            $history = $u->vendor?->lettersOfIntent ?? collect();
+            $u->loi_history = $history->map(function ($item) use ($u) {
+                return [
+                    'loi_id' => $item->loi_id,
+                    'file_name' => $item->file_name,
+                    'approval_status' => $item->approval_status,
+                    'rejection_reason' => $item->rejection_reason,
+                    'file_url' => route('staff.vendor.loi-file', $u->user_id),
+                    'review_date' => $item->review_date ? $item->review_date->format('M d, Y h:i A') : null,
+                    'created_at' => $item->created_at ? $item->created_at->format('M d, Y h:i A') : null,
+                ];
+            })->values()->toArray();
+
             return $u;
         });
 
@@ -247,6 +261,7 @@ class VendorController extends Controller
         $user = User::with([
             'vendor',
             'vendor.letterOfIntent.reviewer',
+            'vendor.lettersOfIntent',
             'vendor.stallRentals' => fn ($srQuery) => $srQuery
                 ->whereIn('rental_status', ['active', 'pending'])
                 ->with(['stall.establishment', 'stall.section']),
@@ -343,6 +358,19 @@ class VendorController extends Controller
             }
         }
         $user->letter_of_intent = $loi;
+
+        $history = $user->vendor?->lettersOfIntent ?? collect();
+        $user->loi_history = $history->map(function ($item) use ($user) {
+            return [
+                'loi_id' => $item->loi_id,
+                'file_name' => $item->file_name,
+                'approval_status' => $item->approval_status,
+                'rejection_reason' => $item->rejection_reason,
+                'file_url' => route('staff.vendor.loi-file', $user->user_id),
+                'review_date' => $item->review_date ? $item->review_date->format('M d, Y h:i A') : null,
+                'created_at' => $item->created_at ? $item->created_at->format('M d, Y h:i A') : null,
+            ];
+        })->values()->toArray();
 
         if ($request->wantsJson() || $request->ajax() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
             return response()->json($user);

@@ -78,7 +78,23 @@ function ManageVendors() {
         search: initialSearch,
         alphabeticalSort: '',
         dateSort: '',
-        approvalStatus: '',
+        approvalStatus:
+            !initialSearch &&
+            !viewVendorId &&
+            initialVendors.some((v) => {
+                const s = (
+                    v.vendor?.approval_status ||
+                    v.approval_status ||
+                    'pending'
+                ).toLowerCase();
+                return (
+                    s === 'pending' ||
+                    s === 'pending_profile_review' ||
+                    s === 'pending_loi_review'
+                );
+            })
+                ? 'pending'
+                : '',
         source: '',
         loiStatus: '',
     });
@@ -256,11 +272,28 @@ function ManageVendors() {
 
         // Apply status filter
         if (filters.approvalStatus) {
-            filtered = filtered.filter(
-                (vendor) =>
-                    (vendor.vendor?.approval_status ||
-                        vendor.approval_status) === filters.approvalStatus,
-            );
+            filtered = filtered.filter((vendor) => {
+                const s = (
+                    vendor.vendor?.approval_status ||
+                    vendor.approval_status ||
+                    'pending'
+                ).toLowerCase();
+                if (filters.approvalStatus === 'pending') {
+                    return (
+                        s === 'pending' ||
+                        s === 'pending_profile_review' ||
+                        s === 'pending_loi_review'
+                    );
+                }
+                if (filters.approvalStatus === 'rejected') {
+                    return (
+                        s === 'rejected' ||
+                        s === 'loi_revision_required' ||
+                        s === 'profile_changes_required'
+                    );
+                }
+                return s === filters.approvalStatus;
+            });
         }
 
         // Apply registration source filter
@@ -631,6 +664,10 @@ function ManageVendors() {
                 vendor={viewingVendor}
                 initialTab={viewModalInitialTab}
                 onUpdateVendors={refreshVendors}
+                onArchiveVendor={(vendor) => {
+                    setIsViewModalOpen(false);
+                    handleDeleteVendor(vendor);
+                }}
             />
 
             <WalkInImportWizard

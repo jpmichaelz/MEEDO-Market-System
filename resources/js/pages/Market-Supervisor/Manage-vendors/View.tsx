@@ -1,5 +1,4 @@
 import {
-    CheckCircle2,
     ExternalLink,
     FileText,
     ShieldCheck,
@@ -17,40 +16,68 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import ReasonRejection from './Dialogs/ReasonRejection';
+import { VendorReviewStepper } from './Components/VendorReviewStepper';
 import { DocumentTab } from './Dialogs/ViewTabs/Document';
 import { ProfileTab } from './Dialogs/ViewTabs/Profile';
 import { StallTabs } from './Dialogs/ViewTabs/StallTabs';
-import { ApprovalHandler } from './Handler/ApprovalHandler';
-import { RejectHandler } from './Handler/RejectHandler';
 import type { vendor } from './type';
 
 function StatusPill({ status }: { status?: string }) {
     const s = (status ?? 'pending').toLowerCase();
     const cfg = {
         approved: {
-            dot: 'bg-emerald-400',
-            text: 'text-emerald-800',
-            bg: 'bg-emerald-100 border-emerald-300',
+            dot: 'bg-emerald-500',
+            text: 'text-emerald-800 dark:text-emerald-300',
+            bg: 'bg-emerald-100 border-emerald-300 dark:bg-emerald-950/40 dark:border-emerald-800',
             label: 'Approved',
         },
+        pending_loi_review: {
+            dot: 'bg-blue-500',
+            text: 'text-blue-800 dark:text-blue-300',
+            bg: 'bg-blue-100 border-blue-300 dark:bg-blue-950/40 dark:border-blue-800',
+            label: 'Step 2: LOI Review',
+        },
+        loi_revision_required: {
+            dot: 'bg-amber-500',
+            text: 'text-amber-800 dark:text-amber-300',
+            bg: 'bg-amber-100 border-amber-300 dark:bg-amber-950/40 dark:border-amber-800',
+            label: 'LOI Revision Required',
+        },
+        profile_changes_required: {
+            dot: 'bg-amber-500',
+            text: 'text-amber-800 dark:text-amber-300',
+            bg: 'bg-amber-100 border-amber-300 dark:bg-amber-950/40 dark:border-amber-800',
+            label: 'Profile Changes Required',
+        },
+        needs_in_person_visit: {
+            dot: 'bg-rose-500',
+            text: 'text-rose-800 dark:text-rose-300',
+            bg: 'bg-rose-100 border-rose-300 dark:bg-rose-950/40 dark:border-rose-800',
+            label: 'In-Person Visit Required',
+        },
         rejected: {
-            dot: 'bg-red-400',
-            text: 'text-red-800',
-            bg: 'bg-red-100 border-red-300',
+            dot: 'bg-rose-500',
+            text: 'text-rose-800 dark:text-rose-300',
+            bg: 'bg-rose-100 border-rose-300 dark:bg-rose-950/40 dark:border-rose-800',
             label: 'Rejected',
         },
         pending: {
-            dot: 'bg-amber-400',
-            text: 'text-amber-800',
-            bg: 'bg-amber-100 border-amber-300',
-            label: 'Pending Review',
+            dot: 'bg-blue-400',
+            text: 'text-blue-800 dark:text-blue-300',
+            bg: 'bg-blue-100 border-blue-300 dark:bg-blue-950/40 dark:border-blue-800',
+            label: 'Step 1: Profile Review',
+        },
+        pending_profile_review: {
+            dot: 'bg-blue-400',
+            text: 'text-blue-800 dark:text-blue-300',
+            bg: 'bg-blue-100 border-blue-300 dark:bg-blue-950/40 dark:border-blue-800',
+            label: 'Step 1: Profile Review',
         },
     }[s] ?? {
-        dot: 'bg-amber-400',
-        text: 'text-amber-800',
-        bg: 'bg-amber-100 border-amber-300',
-        label: 'Pending Review',
+        dot: 'bg-blue-400',
+        text: 'text-blue-800 dark:text-blue-300',
+        bg: 'bg-blue-100 border-blue-300 dark:bg-blue-950/40 dark:border-blue-800',
+        label: 'Step 1: Profile Review',
     };
 
     return (
@@ -69,6 +96,7 @@ interface ViewVendorModalProps {
     vendor: vendor | null;
     initialTab?: 'profile' | 'documents' | 'stalls';
     onUpdateVendors?: () => void;
+    onArchiveVendor?: (vendor: vendor) => void;
 }
 
 export function ViewVendorModal({
@@ -77,19 +105,12 @@ export function ViewVendorModal({
     vendor,
     initialTab = 'profile',
     onUpdateVendors,
+    onArchiveVendor,
 }: ViewVendorModalProps) {
     const [activeTab, setActiveTab] = useState<
         'profile' | 'documents' | 'stalls'
     >(initialTab);
     const [imageZoomOpen, setImageZoomOpen] = useState(false);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
-
-    useEffect(() => {
-        if (open) {
-            setActiveTab(initialTab);
-        }
-    }, [open, initialTab]);
 
     const vendorId =
         vendor?.vendor_id ??
@@ -106,6 +127,7 @@ export function ViewVendorModal({
 
     const approvalStatus =
         vendor?.approval_status ?? vendor?.vendor?.approval_status;
+    const isReviewMode = approvalStatus !== 'approved';
 
     const loi =
         vendor?.letter_of_intent ??
@@ -131,6 +153,28 @@ export function ViewVendorModal({
                   ? rawLoiPath
                   : `/storage/${rawLoiPath}`
               : null));
+
+    useEffect(() => {
+        if (open) {
+            if (isReviewMode) {
+                const s = (approvalStatus ?? 'pending').toLowerCase();
+                const profileApproved = [
+                    'pending_loi_review',
+                    'loi_revision_required',
+                    'needs_in_person_visit',
+                ].includes(s);
+                if (initialTab === 'documents' && profileApproved) {
+                    setActiveTab('documents');
+                } else if (profileApproved && initialTab !== 'profile') {
+                    setActiveTab('documents');
+                } else {
+                    setActiveTab('profile');
+                }
+            } else {
+                setActiveTab(initialTab);
+            }
+        }
+    }, [open, initialTab, isReviewMode, approvalStatus]);
 
     const fullName = useMemo(() => {
         return [
@@ -158,48 +202,12 @@ export function ViewVendorModal({
         [onOpenChange],
     );
 
-    const handleApprove = useCallback(() => {
-        if (!vendor) return;
-        ApprovalHandler.approveLetter(vendor, setIsProcessing, () => {
-            onOpenChange(false);
-            if (onUpdateVendors) {
-                onUpdateVendors();
-            } else {
-                window.location.reload();
-            }
-        });
-    }, [vendor, onOpenChange, onUpdateVendors]);
-
-    const handleReject = useCallback(
-        () => RejectHandler.handleReject(() => setRejectDialogOpen(true)),
-        [],
-    );
-
-    const handleRejectLetter = useCallback(
-        (vendorData: vendor, reason: string) => {
-            RejectHandler.rejectLetter(
-                vendorData,
-                reason,
-                setIsProcessing,
-                () => setRejectDialogOpen(false),
-                () => {
-                    onOpenChange(false);
-                    if (onUpdateVendors) {
-                        onUpdateVendors();
-                    } else {
-                        window.location.reload();
-                    }
-                },
-            );
-        },
-        [onOpenChange, onUpdateVendors],
-    );
-
     const handleTabClick = useCallback(
         (tabKey: 'profile' | 'documents' | 'stalls') => {
+            if (isReviewMode && tabKey === 'stalls') return;
             setActiveTab(tabKey);
         },
-        [],
+        [isReviewMode],
     );
 
     const tabs = useMemo(
@@ -268,37 +276,57 @@ export function ViewVendorModal({
                                     <DialogTitle className="text-xs sm:text-sm font-semibold text-white truncate leading-tight">
                                         {fullName || 'Unknown Vendor'}
                                     </DialogTitle>
-                                    <div className="scale-90 origin-left">
+                                    <div className="scale-90 origin-left flex items-center gap-1.5 flex-wrap">
                                         <StatusPill status={approvalStatus} />
+                                        <span
+                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                                (vendor?.account_status || (vendor?.vendor as any)?.account_status) === 'active'
+                                                    ? 'bg-emerald-500/20 text-emerald-100 border-emerald-400/40'
+                                                    : 'bg-slate-500/20 text-slate-200 border-slate-400/40'
+                                            }`}
+                                        >
+                                            <span
+                                                className={`w-1.5 h-1.5 rounded-full ${
+                                                    (vendor?.account_status || (vendor?.vendor as any)?.account_status) === 'active'
+                                                        ? 'bg-emerald-400 animate-pulse'
+                                                        : 'bg-slate-400'
+                                                }`}
+                                            />
+                                            {(vendor?.account_status || (vendor?.vendor as any)?.account_status) === 'active'
+                                                ? 'Account Active'
+                                                : 'Account Inactive'}
+                                        </span>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Right: Tabs + Close Button */}
+                            {/* Right: Tabs (View Mode Only) + Close Button */}
                             <div className="flex items-center gap-2 shrink-0">
-                                <div className="flex items-center gap-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 p-1 shrink-0">
-                                    {tabs.map((tab) => (
-                                        <button
-                                            key={tab.key}
-                                            onClick={() =>
-                                                handleTabClick(tab.key)
-                                            }
-                                            className={`relative flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${
-                                                activeTab === tab.key
-                                                    ? 'bg-white text-blue-700 shadow-sm'
-                                                    : 'text-blue-100 hover:bg-white/10 hover:text-white'
-                                            }`}
-                                        >
-                                            {tab.icon}
-                                            <span className="hidden xs:inline sm:inline">
-                                                {tab.label}
-                                            </span>
-                                            {tab.badge && (
-                                                <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white" />
-                                            )}
-                                        </button>
-                                    ))}
-                                </div>
+                                {!isReviewMode && (
+                                    <div className="flex items-center gap-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 p-1 shrink-0">
+                                        {tabs.map((tab) => (
+                                            <button
+                                                key={tab.key}
+                                                onClick={() =>
+                                                    handleTabClick(tab.key)
+                                                }
+                                                className={`relative flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${
+                                                    activeTab === tab.key
+                                                        ? 'bg-white text-blue-700 shadow-sm'
+                                                        : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                                                }`}
+                                            >
+                                                {tab.icon}
+                                                <span className="hidden xs:inline sm:inline">
+                                                    {tab.label}
+                                                </span>
+                                                {tab.badge && (
+                                                    <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white" />
+                                                )}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
 
                                 <button
                                     type="button"
@@ -312,6 +340,16 @@ export function ViewVendorModal({
                         </div>
                     </DialogHeader>
 
+                    {/* ── 2-Step Sequential Stepper for Market Supervisor (Review Mode Only) ── */}
+                    {vendor && isReviewMode && (
+                        <VendorReviewStepper
+                            vendor={vendor}
+                            activeTab={activeTab}
+                            onTabChange={handleTabClick}
+                            onSuccess={onUpdateVendors}
+                        />
+                    )}
+
                     {/* ── Scrollable Body ── */}
                     <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 md:p-5">
                         {/* ═══ TAB 1: Profile ═══ */}
@@ -322,6 +360,7 @@ export function ViewVendorModal({
                                 setActiveTab={handleTabClick}
                                 setImageZoomOpen={setImageZoomOpen}
                                 fullName={fullName}
+                                onArchiveVendor={onArchiveVendor}
                             />
                         )}
 
@@ -330,20 +369,15 @@ export function ViewVendorModal({
                             <DocumentTab
                                 vendor={vendor}
                                 approvalStatus={approvalStatus}
-                                setIsProcessing={setIsProcessing}
-                                handleApprove={handleApprove}
-                                handleReject={handleReject}
                                 setImageZoomOpen={setImageZoomOpen}
-                                setRejectDialogOpen={setRejectDialogOpen}
-                                isProcessing={isProcessing}
                                 loiUrl={loiUrl}
                                 qr_code={qr_code}
                                 fullName={fullName}
                             />
                         )}
 
-                        {/* ═══ TAB 3: Stalls ═══ */}
-                        {activeTab === 'stalls' && (
+                        {/* ═══ TAB 3: Stalls (View Mode Only) ═══ */}
+                        {activeTab === 'stalls' && !isReviewMode && (
                             <StallTabs vendor={vendor} />
                         )}
                     </div>
@@ -477,39 +511,6 @@ export function ViewVendorModal({
                         </div>
 
                         <div className="flex items-center gap-2 ml-auto">
-                            {(!approvalStatus ||
-                                approvalStatus === 'pending') &&
-                                (loiUrl || isPhysicalLoi) && (
-                                    <>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            disabled={isProcessing}
-                                            onClick={() => {
-                                                setImageZoomOpen(false);
-                                                handleReject();
-                                            }}
-                                            className="h-8 text-xs gap-1.5 rounded-xl border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/30 dark:border-rose-900/50 dark:text-rose-400 font-semibold"
-                                        >
-                                            <X size={13} />
-                                            Reject Application
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            disabled={isProcessing}
-                                            onClick={() => {
-                                                setImageZoomOpen(false);
-                                                handleApprove();
-                                            }}
-                                            className="h-8 text-xs gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
-                                        >
-                                            <CheckCircle2 size={13} />
-                                            Approve Vendor
-                                        </Button>
-                                    </>
-                                )}
                             <Button
                                 type="button"
                                 variant="ghost"
@@ -523,13 +524,6 @@ export function ViewVendorModal({
                     </div>
                 </DialogContent>
             </Dialog>
-
-            <ReasonRejection
-                open={rejectDialogOpen}
-                onOpenChange={setRejectDialogOpen}
-                vendor={vendor}
-                handleRejectLetter={handleRejectLetter}
-            />
         </>
     );
 }

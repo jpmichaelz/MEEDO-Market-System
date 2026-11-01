@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import type { Payment } from '../payment_types';
 
@@ -8,6 +8,7 @@ export interface RecordPaymentData {
     paymentMethod: 'cash' | 'gcash';
     paymentDate: string;
     or_number?: string;
+    advance_or_number?: string;
     notes?: string;
     idempotency_key?: string;
 }
@@ -41,6 +42,16 @@ function generateIdempotencyKey(): string {
         return crypto.randomUUID();
     }
     return `pay_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+}
+
+// Mirrors OfficialReceiptService::incrementOrString (keeps prefix, zero-padding, letter suffix)
+export function incrementOrString(orNumber: string): string {
+    const trimmed = orNumber.trim();
+    const match = trimmed.match(/^(.*?)(\d+)(\s*[A-Za-z]*)$/);
+    if (!match) return trimmed ? `${trimmed}-1` : '';
+    const [, prefix, digits, suffix] = match;
+    const next = (parseInt(digits, 10) + 1).toString().padStart(digits.length, '0');
+    return `${prefix}${next}${suffix}`;
 }
 
 // Convert numbers into Philippine Peso currency text representation
@@ -149,13 +160,15 @@ export function calculatePaymentBreakdown(
             // Check if this unpaid bill is for current month or overdue
             const isCurrentMonth = bill.monthLabel.toLowerCase().includes(currentMonthLabel.toLowerCase());
             const isOverdue = !isCurrentMonth && bill.status === 'overdue';
+            const billMonthDate = new Date(bill.monthLabel);
+            const isFutureBill = !isCurrentMonth && !isNaN(billMonthDate.getTime()) && billMonthDate > currentMonthDate;
 
             months.push({
                 monthIndex: monthIdx,
                 monthName: bill.monthLabel,
                 isCurrentMonth,
                 isOverdue,
-                isAdvance: false,
+                isAdvance: isFutureBill,
                 amountAllocated: allocation,
                 monthDue: billDue,
                 status: isFull ? 'full' : 'partial',
@@ -266,6 +279,53 @@ export function useRecordPaymentHandler({
     const [isDuplicateOr, setIsDuplicateOr] = useState<boolean>(false);
     const [isCheckingOr, setIsCheckingOr] = useState<boolean>(false);
 
+    // Split: overdue/current months get OR #1, future (advance) months get OR #2
+    const breakdown = calculatePaymentBreakdown(payment, formData.amount);
+    const hasAdvanceSplit =
+        breakdown.months.some((m) => m.isAdvance) &&
+        breakdown.months.some((m) => !m.isAdvance);
+    const advanceOrManual = useRef(false);
+    const [isDuplicateAdvanceOr, setIsDuplicateAdvanceOr] = useState(false);
+
+    // Auto-follow: OR #2 = OR #1 + 1 until the clerk edits OR #2 by hand
+    useEffect(() => {
+        if (advanceOrManual.current) return;
+        const base = formData.or_number?.trim();
+        const next = base ? incrementOrString(base) : '';
+        setFormData((prev) =>
+            prev.advance_or_number === next
+                ? prev
+                : { ...prev, advance_or_number: next },
+        );
+    }, [formData.or_number, formData.paymentId, hasAdvanceSplit]);
+
+    // Debounced duplicate check for OR #2
+    useEffect(() => {
+        const trimmed = formData.advance_or_number?.trim();
+        if (
+            !hasAdvanceSplit ||
+            !trimmed ||
+            (typeof navigator !== 'undefined' && !navigator.onLine)
+        ) {
+            setIsDuplicateAdvanceOr(false);
+            return;
+        }
+        const timer = setTimeout(async () => {
+            try {
+                const res = await fetch(
+                    `/rcc/payment-transaction/check-or-number?or_number=${encodeURIComponent(trimmed)}`,
+                );
+                if (res.ok) {
+                    const data = await res.json();
+                    setIsDuplicateAdvanceOr(Boolean(data.is_taken));
+                }
+            } catch {
+                // Ignore network issues for check
+            }
+        }, 350);
+        return () => clearTimeout(timer);
+    }, [formData.advance_or_number, hasAdvanceSplit]);
+
     // Fetch next sequential OR number (only if online)
     const fetchNextOr = async () => {
         if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -339,6 +399,7 @@ export function useRecordPaymentHandler({
     useEffect(() => {
         if (payment && payment.id !== formData.paymentId) {
             const timer = setTimeout(() => {
+                advanceOrManual.current = false;
                 setFormData({
                     paymentId: payment.id,
                     amount: (payment.balance || payment.amount || 0).toString(),
@@ -360,6 +421,11 @@ export function useRecordPaymentHandler({
         field: keyof RecordPaymentData,
         value: string,
     ) => {
+        if (field === 'advance_or_number') {
+            advanceOrManual.current = true;
+        } else if (field === 'or_number') {
+            advanceOrManual.current = false;
+        }
         setFormData((prev) => ({ ...prev, [field]: value }));
 
         // Clear error or perform reactive check
@@ -419,6 +485,19 @@ export function useRecordPaymentHandler({
             newErrors.or_number =
                 'Duplicate OR: Please use a valid, unused Official Receipt booklet number.';
         }
+        if (hasAdvanceSplit) {
+            const advOr = formData.advance_or_number?.trim();
+            if (!advOr) {
+                newErrors.advance_or_number =
+                    'Advance OR number is required for the advance months.';
+            } else if (advOr === formData.or_number?.trim()) {
+                newErrors.advance_or_number =
+                    'Advance OR must be different from the first OR number.';
+            } else if (isDuplicateAdvanceOr) {
+                newErrors.advance_or_number =
+                    'Duplicate OR: This advance Official Receipt is already registered.';
+            }
+        }
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -446,11 +525,16 @@ export function useRecordPaymentHandler({
 
         if (validateForm()) {
             setIsSubmitting(true);
-            onSubmit(formData);
+            onSubmit(
+                hasAdvanceSplit
+                    ? formData
+                    : { ...formData, advance_or_number: undefined },
+            );
         }
     };
 
     const handleClose = () => {
+        advanceOrManual.current = false;
         setIsSubmitting(false);
         setStep('entry');
         setFormData({
@@ -465,13 +549,13 @@ export function useRecordPaymentHandler({
         onClose();
     };
 
-    const breakdown = calculatePaymentBreakdown(payment, formData.amount);
-
     return {
         step,
         formData,
         errors,
         breakdown,
+        hasAdvanceSplit,
+        isDuplicateAdvanceOr,
         suggestedOr,
         isDuplicateOr,
         isCheckingOr,

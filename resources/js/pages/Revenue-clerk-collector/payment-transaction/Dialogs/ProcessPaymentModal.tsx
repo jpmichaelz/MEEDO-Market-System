@@ -9,7 +9,6 @@ import {
     CreditCard,
     Eye,
     FileText,
-    Printer,
     QrCode,
     Receipt,
     Wallet,
@@ -34,7 +33,7 @@ import {
 } from '../handler/RecordPaymentHandler';
 import type { Payment } from '../payment_types';
 import OfficialReceipt from '../receipt/OfficialReceipt';
-import { formatFilipinoDate } from '../utils';
+import { formatCurrency, formatFilipinoDate } from '../utils';
 
 interface ProcessPaymentModalProps {
     isOpen: boolean;
@@ -80,6 +79,8 @@ export default function ProcessPaymentModal({
         formData,
         errors,
         breakdown,
+        hasAdvanceSplit,
+        isDuplicateAdvanceOr,
         suggestedOr,
         isDuplicateOr,
         isCheckingOr,
@@ -93,6 +94,7 @@ export default function ProcessPaymentModal({
     } = useRecordPaymentHandler({ payment, onSubmit, onClose });
 
     // Review tab state on mobile screens
+    const [reviewReceipt, setReviewReceipt] = useState<'due' | 'advance'>('due');
     const [reviewMobileTab, setReviewMobileTab] = useState<
         'summary' | 'receipt'
     >('summary');
@@ -245,9 +247,25 @@ export default function ProcessPaymentModal({
 
     const wordsAmount = numberToWords(currentAmount);
 
-    const handlePrint = () => {
-        window.print();
-    };
+    // Split receipts: overdue/current months on OR #1, future (advance) months on OR #2
+    const dueMonths = breakdown.months.filter((m) => !m.isAdvance);
+    const advanceMonths = breakdown.months.filter((m) => m.isAdvance);
+    const dueTotal = dueMonths.reduce((s, m) => s + m.amountAllocated, 0);
+    const advanceTotal = advanceMonths.reduce((s, m) => s + m.amountAllocated, 0);
+    const showAdvanceReceipt = hasAdvanceSplit && reviewReceipt === 'advance';
+    const receiptMonths = hasAdvanceSplit
+        ? showAdvanceReceipt
+            ? advanceMonths
+            : dueMonths
+        : breakdown.months;
+    const receiptTotal = hasAdvanceSplit
+        ? showAdvanceReceipt
+            ? advanceTotal
+            : dueTotal
+        : currentAmount;
+    const receiptOr = showAdvanceReceipt
+        ? formData.advance_or_number || ''
+        : formData.or_number || suggestedOr || '5019981 B';
 
     const initialAmount = (payment.balance || payment.amount || 0).toString();
     const defaultNotes =
@@ -436,18 +454,6 @@ export default function ProcessPaymentModal({
 
                             {/* Top Action Controls */}
                             <div className="flex items-center gap-1.5 shrink-0">
-                                {step === 'review' && (
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        onClick={handlePrint}
-                                        className="h-7 px-2.5 text-[11px] font-bold bg-white text-emerald-900 hover:bg-emerald-50 shadow-xs cursor-pointer border border-white/30 rounded-lg"
-                                    >
-                                        <Printer className="w-3.5 h-3.5 mr-1 text-emerald-800" />
-                                        <span>Print OR</span>
-                                    </Button>
-                                )}
-
                                 <button
                                     type="button"
                                     onClick={safeClose}
@@ -1092,6 +1098,68 @@ export default function ProcessPaymentModal({
                                             )}
                                         </div>
 
+                                        {/* Advance OR #: only when payment covers future months */}
+                                        {hasAdvanceSplit && (
+                                            <div className="sm:col-span-2">
+                                                <label
+                                                    htmlFor="payment_advance_or_number"
+                                                    className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1"
+                                                >
+                                                    Advance Payment OR # (future
+                                                    months)
+                                                </label>
+                                                <div className="relative">
+                                                    <Receipt
+                                                        className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none ${
+                                                            isDuplicateAdvanceOr
+                                                                ? 'text-rose-500'
+                                                                : 'text-gray-400'
+                                                        }`}
+                                                    />
+                                                    <input
+                                                        id="payment_advance_or_number"
+                                                        aria-label="Advance Official Receipt Number"
+                                                        type="text"
+                                                        value={
+                                                            formData.advance_or_number ||
+                                                            ''
+                                                        }
+                                                        onChange={(e) =>
+                                                            handleInputChange(
+                                                                'advance_or_number',
+                                                                e.target.value.toUpperCase(),
+                                                            )
+                                                        }
+                                                        className={`w-full pl-8 pr-2.5 py-1.5 text-xs font-semibold font-mono border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none transition-all placeholder:text-gray-400 ${
+                                                            isDuplicateAdvanceOr ||
+                                                            errors.advance_or_number
+                                                                ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+                                                                : 'border-gray-400 dark:border-gray-500 focus:ring-2 focus:ring-emerald-500/30'
+                                                        }`}
+                                                    />
+                                                </div>
+                                                <p
+                                                    className={`text-[10px] font-semibold mt-1 flex items-center gap-1 ${
+                                                        isDuplicateAdvanceOr ||
+                                                        errors.advance_or_number
+                                                            ? 'text-rose-600 dark:text-rose-400'
+                                                            : 'text-gray-500'
+                                                    }`}
+                                                >
+                                                    {isDuplicateAdvanceOr ||
+                                                    errors.advance_or_number ? (
+                                                        <>
+                                                            <AlertCircle className="w-3 h-3 shrink-0" />
+                                                            {errors.advance_or_number ||
+                                                                'OR # already recorded. Check booklet.'}
+                                                        </>
+                                                    ) : (
+                                                        'Auto-follows the first OR (+1). Edit if the next booklet form differs.'
+                                                    )}
+                                                </p>
+                                            </div>
+                                        )}
+
                                         {/* Payment Date: collapsible on mobile */}
                                         <div
                                             className={`${showMoreDetails ? 'block' : 'hidden sm:block'}`}
@@ -1294,6 +1362,7 @@ export default function ProcessPaymentModal({
                                             currentAmount <= 0 ||
                                             currentAmount > 100000 ||
                                             isDuplicateOr ||
+                                            isDuplicateAdvanceOr ||
                                             isCheckingOr
                                         }
                                         className="h-9 px-3 sm:px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs rounded-xl gap-1.5 flex-1 sm:flex-none justify-center min-w-0 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1518,13 +1587,32 @@ export default function ProcessPaymentModal({
                                         className={`lg:col-span-7 flex justify-center items-start p-2.5 sm:p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-gradient-to-b from-emerald-50/80 via-teal-50/40 to-emerald-100/30 dark:from-emerald-950/20 dark:via-transparent dark:to-emerald-950/30 overflow-x-auto select-none ${reviewMobileTab === 'receipt' ? 'block' : 'hidden lg:block'}`}
                                     >
                                         <div className="relative shadow-xl rounded-sm border border-emerald-200 bg-white transition-all mx-auto">
+                                            {hasAdvanceSplit && (
+                                                <div className="flex gap-1.5 p-1.5 border-b border-emerald-100">
+                                                    {(
+                                                        [
+                                                            ['due', `OR #${formData.or_number || suggestedOr} · Dues (${formatCurrency(dueTotal)})`],
+                                                            ['advance', `OR #${formData.advance_or_number || '—'} · Advance (${formatCurrency(advanceTotal)})`],
+                                                        ] as const
+                                                    ).map(([key, label]) => (
+                                                        <button
+                                                            key={key}
+                                                            type="button"
+                                                            onClick={() => setReviewReceipt(key)}
+                                                            className={`flex-1 text-[10px] font-bold px-2 py-1 rounded border cursor-pointer transition-colors ${
+                                                                reviewReceipt === key
+                                                                    ? 'bg-emerald-600 text-white border-emerald-600'
+                                                                    : 'bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50'
+                                                            }`}
+                                                        >
+                                                            {label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
                                             <div className="p-1 sm:p-2 bg-white rounded-xs">
                                                 <OfficialReceipt
-                                                    receiptNumber={
-                                                        formData.or_number ||
-                                                        suggestedOr ||
-                                                        '5019981 B'
-                                                    }
+                                                    receiptNumber={receiptOr}
                                                     paymentDate={
                                                         formData.paymentDate
                                                             ? formatFilipinoDate(
@@ -1543,9 +1631,9 @@ export default function ProcessPaymentModal({
                                                             : undefined
                                                     }
                                                     collections={
-                                                        breakdown.months
-                                                            .length > 1
-                                                            ? breakdown.months.map(
+                                                        receiptMonths.length > 1 ||
+                                                        (hasAdvanceSplit && receiptMonths.length > 0)
+                                                            ? receiptMonths.map(
                                                                   (m) => ({
                                                                       natureOfCollection: `Monthly Stall Rental (${m.monthName}${m.isAdvance ? ' - Advance' : ''})`,
                                                                       accountCode:
@@ -1562,8 +1650,8 @@ export default function ProcessPaymentModal({
                                                                   },
                                                               ]
                                                     }
-                                                    totalAmount={currentAmount}
-                                                    amountInWords={wordsAmount}
+                                                    totalAmount={receiptTotal}
+                                                    amountInWords={numberToWords(receiptTotal)}
                                                     paymentMethod={
                                                         formData.paymentMethod
                                                     }

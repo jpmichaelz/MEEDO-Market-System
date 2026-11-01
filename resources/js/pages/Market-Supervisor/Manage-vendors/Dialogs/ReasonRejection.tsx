@@ -1,3 +1,4 @@
+import { RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -23,7 +24,7 @@ export default function ReasonRejection({
 
     return (
         <>
-            {/* Rejection reason dialog */}
+            {/* Revision request dialog */}
             <Dialog
                 open={open}
                 onOpenChange={(open) => {
@@ -32,32 +33,17 @@ export default function ReasonRejection({
                 }}
             >
                 <DialogContent className="max-w-md overflow-hidden p-0 border-none shadow-2xl">
-                    {/* Modern Accent Header */}
-                    <div className="bg-red-50/50 px-6 py-4 border-b border-red-100 flex items-center gap-3">
-                        <div className="p-2 bg-red-100 rounded-full text-red-600">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <circle cx="12" cy="12" r="10" />
-                                <line x1="12" y1="8" x2="12" y2="12" />
-                                <line x1="12" y1="16" x2="12.01" y2="16" />
-                            </svg>
+                    {/* Modern Warm Accent Header */}
+                    <div className="bg-amber-50/70 dark:bg-amber-950/40 px-6 py-4 border-b border-amber-200/70 dark:border-amber-800/60 flex items-center gap-3">
+                        <div className="p-2 bg-amber-100 dark:bg-amber-900/50 rounded-full text-amber-700 dark:text-amber-300">
+                            <RotateCcw className="w-5 h-5" />
                         </div>
                         <div>
-                            <DialogTitle className="text-xl font-bold text-slate-900 leading-none">
-                                Reject Letter
+                            <DialogTitle className="text-xl font-bold text-slate-900 dark:text-slate-100 leading-none">
+                                Request LOI Revision
                             </DialogTitle>
-                            <p className="text-xs text-slate-500 mt-1">
-                                This action will notify the vendor and remove
-                                the document.
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                Instruct vendor to submit a corrected Letter of Intent.
                             </p>
                         </div>
                     </div>
@@ -69,11 +55,11 @@ export default function ReasonRejection({
                                     htmlFor="rejection-reason"
                                     className="text-sm font-semibold text-slate-700 dark:text-slate-200"
                                 >
-                                    Rejection Reason <span className="text-red-500">*</span>
+                                    Revision Instructions <span className="text-amber-500">*</span>
                                 </Label>
                                 <span className={`text-[11px] font-medium ${
                                     rejectionReason.trim().length < 10
-                                        ? 'text-amber-500'
+                                         ? 'text-amber-500'
                                         : 'text-emerald-600 dark:text-emerald-400'
                                 }`}>
                                     {rejectionReason.trim().length < 10
@@ -88,16 +74,16 @@ export default function ReasonRejection({
                                     onChange={(
                                         e: React.ChangeEvent<HTMLTextAreaElement>,
                                     ) => setRejectionReason(e.target.value)}
-                                    placeholder="Explain clearly why this Letter of Intent was rejected (minimum 10 characters required)..."
-                                    className="w-full min-h-[140px] p-4 text-sm bg-slate-50 border border-slate-200 rounded-xl transition-all duration-200 
-                                 focus:bg-white focus:ring-4 focus:ring-red-500/10 focus:border-red-500 outline-none resize-none placeholder:text-slate-400"
+                                    placeholder="Explain clearly what needs to be corrected in the Letter of Intent (e.g., missing signature, blurry image, wrong template)..."
+                                    className="w-full min-h-[140px] p-4 text-sm bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl transition-all duration-200 
+                                 focus:bg-white dark:focus:bg-slate-900 focus:ring-4 focus:ring-amber-500/10 focus:border-amber-500 outline-none resize-none placeholder:text-slate-400"
                                     maxLength={1000}
                                 />
                                 <div
                                     className={`absolute bottom-3 right-3 text-[10px] font-bold px-2 py-1 rounded-md transition-colors ${
                                         rejectionReason.length > 900
-                                            ? 'bg-red-100 text-red-600'
-                                            : 'bg-slate-200 text-slate-500'
+                                            ? 'bg-amber-100 text-amber-700'
+                                            : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                                     }`}
                                 >
                                     {rejectionReason.length} / 1000
@@ -107,8 +93,8 @@ export default function ReasonRejection({
 
                         {/* Confirmation Step Notice */}
                         {rejectionReason.trim().length >= 10 && (
-                            <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-[11px] text-red-700 dark:text-red-300">
-                                <strong>Warning:</strong> Rejection will officially notify the vendor and remove the LOI document from consideration.
+                            <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-[11px] text-amber-800 dark:text-amber-300">
+                                <strong>Notice:</strong> The vendor will be notified and given access to upload a revised copy of their Letter of Intent. Their profile remains preserved.
                             </div>
                         )}
 
@@ -120,7 +106,7 @@ export default function ReasonRejection({
                                     onOpenChange(false);
                                     setRejectionReason('');
                                 }}
-                                className="text-slate-500 hover:text-slate-700 hover:bg-slate-100 font-medium px-5"
+                                className="text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium px-5"
                             >
                                 Cancel
                             </Button>
@@ -136,10 +122,10 @@ export default function ReasonRejection({
                                         setRejectionReason('');
                                     }
                                 }}
-                                className="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2 rounded-lg shadow-lg shadow-red-500/20 
+                                className="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-2 rounded-lg shadow-lg shadow-amber-500/20 
                              disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none transition-all active:scale-95"
                             >
-                                Confirm Rejection
+                                Send Revision Request
                             </Button>
                         </div>
                     </div>

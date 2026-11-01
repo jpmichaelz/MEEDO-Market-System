@@ -100,6 +100,10 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData, stalls = [] }) => {
                             label="Civil Status"
                             value={vendorData?.civilStatus}
                         />
+                        <ReviewItem
+                            label="City / Municipality"
+                            value={vendorData?.residence}
+                        />
                         <div className="sm:col-span-2">
                             <ReviewItem
                                 label="Home Address"

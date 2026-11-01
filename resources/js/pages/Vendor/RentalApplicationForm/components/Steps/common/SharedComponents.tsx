@@ -36,16 +36,16 @@ export const FormField: React.FC<FormFieldProps> = ({
     className = INPUT_BASE_CLASSES,
     error,
 }) => (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
         <div className="flex items-center justify-between">
             <Label
                 htmlFor={id}
-                className="text-xs font-semibold text-slate-700 dark:text-slate-300 select-none"
+                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 select-none"
             >
                 {label}
             </Label>
             {readOnly && (
-                <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-1.5 py-0.5 rounded border border-blue-200/60 dark:border-blue-900/60">
+                <span className="text-[10px] sm:text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200/60 dark:border-blue-900/60">
                     Verified
                 </span>
             )}
@@ -64,7 +64,7 @@ export const FormField: React.FC<FormFieldProps> = ({
             }`}
         />
         {error && (
-            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 animate-in fade-in slide-in-from-top-0.5 duration-150">
+            <p className="text-xs font-medium text-rose-600 dark:text-rose-400 animate-in fade-in slide-in-from-top-0.5 duration-150">
                 {error}
             </p>
         )}
@@ -80,10 +80,10 @@ export const SelectField: React.FC<SelectFieldProps> = ({
     options,
     error,
 }) => (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
         <Label
             htmlFor={id}
-            className="text-xs font-semibold text-slate-700 dark:text-slate-300 select-none"
+            className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 select-none"
         >
             {label}
         </Label>
@@ -102,7 +102,7 @@ export const SelectField: React.FC<SelectFieldProps> = ({
                     <SelectItem
                         key={option.value}
                         value={option.value}
-                        className="text-xs sm:text-sm py-2 sm:py-1.5 cursor-pointer"
+                        className="text-sm py-2.5 sm:py-2 cursor-pointer"
                     >
                         {option.label}
                     </SelectItem>
@@ -110,7 +110,7 @@ export const SelectField: React.FC<SelectFieldProps> = ({
             </SelectContent>
         </Select>
         {error && (
-            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 animate-in fade-in slide-in-from-top-0.5 duration-150">
+            <p className="text-xs font-medium text-rose-600 dark:text-rose-400 animate-in fade-in slide-in-from-top-0.5 duration-150">
                 {error}
             </p>
         )}
@@ -126,10 +126,10 @@ export const NativeSelectField: React.FC<SelectFieldProps> = ({
     options,
     error,
 }) => (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
         <Label
             htmlFor={id}
-            className="text-xs font-semibold text-slate-700 dark:text-slate-300 select-none"
+            className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 select-none"
         >
             {label}
         </Label>
@@ -137,7 +137,7 @@ export const NativeSelectField: React.FC<SelectFieldProps> = ({
             id={id}
             value={value}
             onChange={(e) => onChange?.(e.target.value)}
-            className={`mt-1 flex h-10 sm:h-9 w-full rounded-xl sm:rounded-lg border bg-background px-3 py-1 text-xs sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors cursor-pointer ${
+            className={`mt-1.5 flex h-11 sm:h-12 w-full rounded-xl border bg-background px-3.5 py-2 text-sm sm:text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors cursor-pointer ${
                 error
                     ? '!border-rose-500 ring-2 !ring-rose-500/20 dark:!border-rose-500'
                     : 'border-slate-300 dark:border-slate-700'
@@ -153,7 +153,7 @@ export const NativeSelectField: React.FC<SelectFieldProps> = ({
             ))}
         </select>
         {error && (
-            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 animate-in fade-in slide-in-from-top-0.5 duration-150">
+            <p className="text-xs font-medium text-rose-600 dark:text-rose-400 animate-in fade-in slide-in-from-top-0.5 duration-150">
                 {error}
             </p>
         )}

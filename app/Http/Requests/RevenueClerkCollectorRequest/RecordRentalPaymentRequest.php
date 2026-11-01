@@ -32,6 +32,7 @@ class RecordRentalPaymentRequest extends FormRequest
             'notes' => 'nullable|string|max:1000',
             'payment_tracking_number' => 'nullable|string|max:255',
             'or_number' => 'nullable|string|max:64|unique:rental_payments,or_number',
+            'advance_or_number' => 'nullable|string|max:64|different:or_number|unique:rental_payments,or_number',
             'idempotency_key' => 'nullable|string|max:64',
             'payment_method' => 'required|string|in:cash,gcash',
             'payment_date' => 'required|date|before_or_equal:today',
