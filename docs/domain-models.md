@@ -58,7 +58,7 @@ The application manages 15 primary Eloquent models residing in `app/Models/`:
     - _Attributes_: `user_id`, `first_name`, `last_name`, `contact_number`, `email`, `position`, `employment_status`, timestamps, `deleted_at`.
     - _Relationships_: `belongsTo(User, 'user_id', 'user_id')`.
 - **`Vendor`** (Table: `vendors`, PK: `vendor_id`): Market vendor record.
-    - _Attributes_: `user_id`, `supervisor_id`, `email`, `first_name`, `middle_name`, `last_name`, `address`, `birthdate`, `sex`, `residence`, `civil_status`, `occupation`, `annual_gross_income`, `contact_number`, `account_status` (`pending`, `active`, `suspended`), `approval_status` (`VendorReviewStatus` enum: `pending_profile_review`, `profile_changes_required`, `pending_loi_review`, `loi_revision_required`, `needs_in_person_visit`, `approved`), `record_source`, `loi_required_by`, `imported_at`, `imported_by`, `rejection_reason` (stores active revision notes), `qr_value`, `qr_code`, timestamps, `deleted_at`.
+    - _Attributes_: `user_id`, `supervisor_id`, `email`, `first_name`, `middle_name`, `last_name`, `address`, `birthdate`, `sex`, `residence`, `civil_status`, `occupation`, `annual_gross_income`, `contact_number`, `account_status` (`active`, `inactive`, `suspended`), `approval_status` (`VendorReviewStatus` enum: `pending_profile_review`, `profile_changes_required`, `pending_loi_review`, `loi_revision_required`, `needs_in_person_visit`, `approved`), `record_source`, `loi_required_by`, `imported_at`, `imported_by`, `rejection_reason` (stores active revision notes), `qr_value`, `qr_code`, timestamps, `deleted_at`.
     - _Relationships_: `belongsTo(User, 'user_id', 'user_id')`, `belongsTo(User, 'supervisor_id', 'user_id')`, `hasOne(LetterOfIntent, 'vendor_id', 'vendor_id')` (`letterOfIntent`), `hasMany(LetterOfIntent, 'vendor_id', 'vendor_id')` (`lettersOfIntent`), `hasMany(RentalApplication, 'vendor_id', 'vendor_id')`, `hasMany(StallRental, 'vendor_id', 'vendor_id')`, `hasOne(StallRental, 'vendor_id', 'vendor_id')` (`activeRental`), `hasMany(MaintenanceTicket, 'vendor_id', 'vendor_id')`.
 
 ### 1.2 Market Physical Topography
@@ -113,12 +113,12 @@ The application manages 15 primary Eloquent models residing in `app/Models/`:
 
 ## 2. Enums (`app/Enums/`)
 
-| Enum                 | Class                 | Values                                                            |
-| :------------------- | :-------------------- | :---------------------------------------------------------------- |
-| **User Role**        | `UserRole`            | `head`, `market_supervisor`, `revenue_clerk_collector`, `vendor`  |
-| **Rent Bill Status** | `RentBillStatus`      | `pending`, `overdue`, `paid`, `partial`, `cancelled`              |
-| **Payment Status**   | `RentalPaymentStatus` | `active`, `completed`, `voided`                                   |
-| **Vendor Review Status** | `VendorReviewStatus` | `pending_profile_review`, `profile_changes_required`, `pending_loi_review`, `loi_revision_required`, `needs_in_person_visit`, `approved` |
+| Enum                     | Class                 | Values                                                                                                                                   |
+| :----------------------- | :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| **User Role**            | `UserRole`            | `head`, `market_supervisor`, `revenue_clerk_collector`, `vendor`                                                                         |
+| **Rent Bill Status**     | `RentBillStatus`      | `pending`, `overdue`, `paid`, `partial`, `cancelled`                                                                                     |
+| **Payment Status**       | `RentalPaymentStatus` | `active`, `completed`, `voided`                                                                                                          |
+| **Vendor Review Status** | `VendorReviewStatus`  | `pending_profile_review`, `profile_changes_required`, `pending_loi_review`, `loi_revision_required`, `needs_in_person_visit`, `approved` |
 
 ---
 

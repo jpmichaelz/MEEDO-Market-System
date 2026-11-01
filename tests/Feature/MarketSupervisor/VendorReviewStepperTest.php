@@ -43,7 +43,7 @@ beforeEach(function () {
         'first_name' => 'Elena',
         'last_name' => 'Reyes',
         'approval_status' => VendorReviewStatus::PENDING_PROFILE_REVIEW->value,
-        'account_status' => 'pending',
+        'account_status' => 'inactive',
     ]);
 
     $this->loi = LetterOfIntent::create([
