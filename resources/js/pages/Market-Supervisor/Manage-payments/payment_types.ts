@@ -35,6 +35,7 @@ export interface ActiveStall {
     total_amount: number;
     payment_status: string;
     status?: string;
+    overdue_months?: number;
     current_balance?: number;
     balance?: number;
     is_advance?: boolean;

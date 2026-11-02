@@ -72,11 +72,24 @@ function RentalApplicationsIndex() {
     const [rejectingApplication, setRejectingApplication] =
         useState<RentalApplication | null>(null);
 
+    const statusParam = urlParams.get('status') || '';
+    const initialStatus =
+        statusParam ||
+        (!searchParam &&
+        !viewApplicationId &&
+        initialApplications.some(
+            (app) =>
+                app.application_status === 'pending' ||
+                app.application_status === 'under_review',
+        )
+            ? 'pending'
+            : '');
+
     const [filters, setFilters] = useState({
         search: searchParam,
         alphabeticalSort: '' as '' | 'asc' | 'desc',
         dateSort: '' as '' | 'asc' | 'desc',
-        applicationStatus: '',
+        applicationStatus: initialStatus,
         establishment: '',
     });
 
@@ -195,16 +208,50 @@ function RentalApplicationsIndex() {
                     ? nameA.localeCompare(nameB)
                     : nameB.localeCompare(nameA);
             });
-        }
-
-        // Date sort
-        if (filters.dateSort) {
+        } else if (filters.dateSort) {
+            // Date sort
             filtered.sort((a, b) => {
                 const dateA = new Date(a.submitted_at).getTime();
                 const dateB = new Date(b.submitted_at).getTime();
                 return filters.dateSort === 'asc'
                     ? dateA - dateB
                     : dateB - dateA;
+            });
+        } else {
+            // Default sort: "Needs Action" (Pending / Under Review) first, then newest submitted date
+            filtered.sort((a, b) => {
+                const getStatusPriority = (status?: string) => {
+                    switch (status) {
+                        case 'pending':
+                            return 1;
+                        case 'under_review':
+                            return 2;
+                        case 'approved':
+                            return 3;
+                        case 'draft':
+                            return 4;
+                        case 'rejected':
+                            return 5;
+                        case 'cancelled':
+                            return 6;
+                        default:
+                            return 7;
+                    }
+                };
+
+                const priorityA = getStatusPriority(a.application_status);
+                const priorityB = getStatusPriority(b.application_status);
+
+                if (priorityA !== priorityB) {
+                    return priorityA - priorityB;
+                }
+
+                // Secondary sort: Newest submission first
+                const dateA =
+                    new Date(a.submitted_at || a.created_at).getTime() || 0;
+                const dateB =
+                    new Date(b.submitted_at || b.created_at).getTime() || 0;
+                return dateB - dateA;
             });
         }
 

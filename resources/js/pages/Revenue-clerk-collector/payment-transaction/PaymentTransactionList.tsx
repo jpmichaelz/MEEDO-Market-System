@@ -420,8 +420,8 @@ export default function PaymentTransactionList({
                                                     ? `₱${payment.balance?.toFixed(2)} Balance`
                                                     : payment.status ===
                                                         'overdue'
-                                                      ? 'Overdue Due'
-                                                      : 'Monthly Rate'}
+                                                      ? 'Total Overdue'
+                                                      : 'Monthly Rent'}
                                         </p>
                                     </div>
 

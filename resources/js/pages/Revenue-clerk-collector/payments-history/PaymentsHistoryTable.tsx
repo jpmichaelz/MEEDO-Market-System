@@ -177,47 +177,48 @@ export default function PaymentsHistoryTable({
         },
         {
             id: 'total_balance',
-            header: 'Total Balance',
+            header: 'Balance Due',
             meta: { className: cellClass },
             cell: ({ row }) => {
                 const stalls = row.original.active_stalls;
-                const yearlyTotal = stalls.reduce(
-                    (sum, s) => sum + s.monthly_rent * 12,
+                const totalBalanceDue = stalls.reduce(
+                    (sum, s) => sum + (s.current_balance ?? s.balance ?? 0),
                     0,
                 );
-                const totalPaid = stalls.reduce(
-                    (sum, s) =>
-                        sum +
-                        s.payments.reduce(
-                            (ps, p) =>
-                                ps +
-                                (p.payment_status !== 'voided' ? p.amount : 0),
-                            0,
-                        ),
-                    0,
+                const overdueStalls = stalls.filter(
+                    (s) => s.payment_status === 'overdue' || s.status === 'overdue',
                 );
-                const balance = yearlyTotal - totalPaid;
+                const hasOverdue = overdueStalls.length > 0;
+                const maxOverdueMonths = Math.max(
+                    0,
+                    ...overdueStalls.map((s) => s.overdue_months || 1),
+                );
 
                 return (
                     <div className="flex flex-col">
                         <span
-                            className={`text-sm font-bold ${
-                                balance > 0
-                                    ? 'text-red-600 dark:text-red-400'
+                            className={`text-xs sm:text-xs font-bold ${
+                                totalBalanceDue > 0
+                                    ? hasOverdue
+                                        ? 'text-rose-600 dark:text-rose-400'
+                                        : 'text-blue-600 dark:text-blue-400'
                                     : 'text-emerald-600 dark:text-emerald-400'
                             }`}
                         >
-                            ₱
-                            {balance.toLocaleString('en-PH', {
-                                minimumFractionDigits: 2,
-                            })}
+                            {totalBalanceDue > 0
+                                ? `₱${totalBalanceDue.toLocaleString('en-PH', {
+                                      minimumFractionDigits: 2,
+                                  })}`
+                                : '₱0.00 Due'}
                         </span>
-                        <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                            of ₱
-                            {yearlyTotal.toLocaleString('en-PH', {
-                                minimumFractionDigits: 2,
-                            })}
-                            /yr
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                            {totalBalanceDue > 0
+                                ? hasOverdue
+                                    ? maxOverdueMonths > 1
+                                        ? `Overdue by ${maxOverdueMonths} months`
+                                        : 'Overdue by 1 month'
+                                    : 'Due this month'
+                                : 'Paid for this month'}
                         </span>
                     </div>
                 );

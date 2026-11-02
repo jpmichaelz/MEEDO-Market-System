@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import React from 'react';
 
 import { STATUS_LABELS } from '../types';
@@ -112,6 +112,10 @@ interface ApplicationStatusCardProps {
     reviewedBy?: number;
     rejectionReason?: string;
     notes?: string;
+    stallBlocked?: boolean;
+    stallBlockedReason?: string | null;
+    stallNumber?: string | null;
+    hasConflict?: boolean;
 }
 
 function getSupervisorNotes(notes?: string): string | null {
@@ -133,31 +137,39 @@ export function ApplicationStatusCard({
     reviewedBy,
     rejectionReason,
     notes,
+    stallBlocked,
+    stallBlockedReason,
+    stallNumber,
+    hasConflict,
 }: ApplicationStatusCardProps) {
     const applicationStatus = status ?? 'pending';
     const supervisorNotes = getSupervisorNotes(notes);
 
     const statusCardClass =
-        applicationStatus === 'approved'
-            ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-            : applicationStatus === 'under_review'
+        stallBlocked
+            ? 'bg-amber-50/90 border-amber-300 dark:bg-amber-950/30 dark:border-amber-700/70 shadow-xs'
+            : applicationStatus === 'approved'
+              ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+              : applicationStatus === 'under_review'
                 ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-800'
                 : applicationStatus === 'rejected'
-                    ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                    : applicationStatus === 'cancelled'
-                        ? 'bg-slate-50 border-slate-200 dark:bg-slate-900/40 dark:border-slate-800'
-                        : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800';
+                  ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                  : applicationStatus === 'cancelled'
+                    ? 'bg-slate-50 border-slate-200 dark:bg-slate-900/40 dark:border-slate-800'
+                    : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800';
 
     const statusIconClass =
-        applicationStatus === 'approved'
-            ? 'text-emerald-600'
-            : applicationStatus === 'under_review'
+        stallBlocked
+            ? 'text-amber-600'
+            : applicationStatus === 'approved'
+              ? 'text-emerald-600'
+              : applicationStatus === 'under_review'
                 ? 'text-blue-600'
                 : applicationStatus === 'rejected'
-                    ? 'text-red-600'
-                    : applicationStatus === 'cancelled'
-                        ? 'text-slate-600'
-                        : 'text-amber-600';
+                  ? 'text-red-600'
+                  : applicationStatus === 'cancelled'
+                    ? 'text-slate-600'
+                    : 'text-amber-600';
 
     return (
         <div
@@ -175,6 +187,41 @@ export function ApplicationStatusCard({
                     reason={rejectionReason}
                 />
             </div>
+
+            {/* Clear Stall Blocked Alert (when occupied by another vendor) */}
+            {stallBlocked && (
+                <div className="mt-1 mb-2.5 p-3 rounded-xl border border-amber-300/80 dark:border-amber-700/60 bg-amber-100/70 dark:bg-amber-900/30 text-amber-950 dark:text-amber-100 shadow-2xs">
+                    <div className="flex items-start gap-2.5">
+                        <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                        <div className="space-y-0.5 text-xs">
+                            <p className="font-bold text-amber-950 dark:text-amber-100">
+                                Cannot Approve This Application
+                            </p>
+                            <p className="text-[11px] leading-relaxed text-amber-800 dark:text-amber-200 font-medium">
+                                {stallBlockedReason ||
+                                    `The stall requested (${stallNumber || 'requested stall'}) is already occupied by another vendor.`}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Conflict Alert (Multiple applicants for same stall) */}
+            {hasConflict && !stallBlocked && (
+                <div className="mt-1 mb-2.5 p-3 rounded-xl border border-purple-300/80 dark:border-purple-700/60 bg-purple-100/70 dark:bg-purple-900/30 text-purple-950 dark:text-purple-100 shadow-2xs">
+                    <div className="flex items-start gap-2.5">
+                        <AlertTriangle className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+                        <div className="space-y-0.5 text-xs">
+                            <p className="font-bold text-purple-950 dark:text-purple-100">
+                                Conflicting Applications (Raffle Required)
+                            </p>
+                            <p className="text-[11px] leading-relaxed text-purple-800 dark:text-purple-200 font-medium">
+                                Multiple vendors have applied for this stall. A public raffle draw is required before approval.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {reviewedAt && (
                 <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-8 text-xs text-slate-600 dark:text-slate-400">
@@ -226,8 +273,10 @@ export function ApplicationStatusCard({
                 </div>
             )}
 
-            {(applicationStatus === 'pending' ||
-                applicationStatus === 'draft') && (
+            {!stallBlocked &&
+                !hasConflict &&
+                (applicationStatus === 'pending' ||
+                    applicationStatus === 'draft') && (
                     <p className="text-xs text-amber-700 dark:text-amber-400">
                         This application is awaiting review.
                     </p>

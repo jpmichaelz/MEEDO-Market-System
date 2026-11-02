@@ -171,7 +171,9 @@ export default function RentalApplicationFilter({
                             onChange={(e) => handleSortChange(e.target.value)}
                             className="w-full sm:w-auto sm:min-w-[145px] h-8.5 sm:h-8 pl-8 pr-7 text-[11px] sm:text-xs font-medium bg-slate-50 dark:bg-slate-900 border border-slate-300/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer truncate"
                         >
-                            <option value="">Sort by: Default</option>
+                            <option value="">
+                                Sort by: Needs Action First (Default)
+                            </option>
                             <option value="name_asc">Name (A to Z)</option>
                             <option value="name_desc">Name (Z to A)</option>
                             <option value="date_desc">

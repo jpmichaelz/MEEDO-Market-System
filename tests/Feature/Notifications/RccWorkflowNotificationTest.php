@@ -237,6 +237,11 @@ class RccWorkflowNotificationTest extends TestCase
         $this->assertArrayHasKey('pendingDeposits', $counts);
         $this->assertEquals(1, $counts['pendingDeposits']);
         $this->assertEquals('warning', $counts['pendingDepositsVariant']);
+        $this->assertArrayHasKey('overduePayments', $counts);
+        $this->assertEquals(1, $counts['overduePayments']);
+        $this->assertArrayHasKey('recordPayments', $counts);
+        $this->assertEquals(2, $counts['recordPayments']);
+        $this->assertEquals('urgent', $counts['recordPaymentsVariant']);
     }
 
     public function test_rcc_navigation_badge_shows_amber_warning_when_only_security_deposits_pending(): void
@@ -282,5 +287,10 @@ class RccWorkflowNotificationTest extends TestCase
         $this->assertArrayHasKey('pendingDeposits', $counts);
         $this->assertEquals(1, $counts['pendingDeposits']);
         $this->assertEquals('warning', $counts['pendingDepositsVariant']);
+        $this->assertArrayHasKey('overduePayments', $counts);
+        $this->assertEquals(0, $counts['overduePayments']);
+        $this->assertArrayHasKey('recordPayments', $counts);
+        $this->assertEquals(1, $counts['recordPayments']);
+        $this->assertEquals('warning', $counts['recordPaymentsVariant']);
     }
 }

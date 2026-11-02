@@ -1,15 +1,15 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
-import { toast } from 'sonner';
-import { route } from 'ziggy-js';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import { toast } from 'sonner';
+import { route } from 'ziggy-js';
 
 import ApplicationUnselectedModal from '../components/ApplicationUnselectedModal';
 import ApplicationListView from './components/ApplicationListView';
 import FormView from './components/FormView';
-import { LoadingState } from './components/LoadingState';
+import PendingApplicationLimitModal from './components/PendingApplicationLimitModal';
 import { useRentalApplicationForm } from './handlers/formHandler';
 
 import type {
@@ -23,7 +23,10 @@ import type {
 
 // Constants
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'My Rental application lists', href: '/vendor/rental-application' },
+    {
+        title: 'My Rental application lists',
+        href: '/vendor/rental-application',
+    },
 ];
 
 interface RentalApplicationPageProps {
@@ -51,10 +54,21 @@ export default function RentalApplicationPage({
     });
 
     const [isDeleting, setIsDeleting] = useState(false);
+    const [showLimitModal, setShowLimitModal] = useState(false);
+
+    const pendingApplications = applications.filter((app) => {
+        const s = (app.status || '').toLowerCase();
+        return s === 'pending' || s === 'under_review';
+    });
+    const isPendingLimitReached = pendingApplications.length >= 3;
 
     const formState = useRentalApplicationForm(vendorData);
 
     const handleNewApplication = () => {
+        if (isPendingLimitReached) {
+            setShowLimitModal(true);
+            return;
+        }
         formState.resetForm();
         setShowForm(true);
     };
@@ -83,7 +97,7 @@ export default function RentalApplicationPage({
     };
 
     // Show form view
-    if (showForm) {
+    if (showForm && !isPendingLimitReached) {
         return (
             <FormView
                 vendorData={vendorData}
@@ -111,10 +125,18 @@ export default function RentalApplicationPage({
                             stalls={stalls}
                             onDeleteApplication={handleDeleteApplication}
                             isDeleting={isDeleting}
+                            isLimitReached={isPendingLimitReached}
                         />
                     </div>
                 </div>
             </div>
+
+            <PendingApplicationLimitModal
+                open={showLimitModal}
+                onOpenChange={setShowLimitModal}
+                pendingApplications={pendingApplications}
+                maxLimit={3}
+            />
 
             {(() => {
                 const hasActiveApplications = applications.some((app) => {
@@ -139,7 +161,8 @@ export default function RentalApplicationPage({
                         statusDetails={{
                             application_id: Number(rejApp.id),
                             stall_number: rejApp.stallNumber,
-                            establishment_name: rejApp.stallLocation || 'Market',
+                            establishment_name:
+                                rejApp.stallLocation || 'Market',
                             application_status: 'rejected',
                             rejection_reason:
                                 (rejApp as any).rejection_reason ||

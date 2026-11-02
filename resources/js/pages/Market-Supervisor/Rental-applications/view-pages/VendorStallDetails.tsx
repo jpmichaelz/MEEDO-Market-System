@@ -32,6 +32,22 @@ export function VendorStallDetails({ application }: RentalApplicationProps) {
 
     return (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+            {/* ── Top Priority: Application Status & Action Clearance ── */}
+            <ApplicationStatusCard
+                status={application?.application_status}
+                reviewedAt={application?.reviewed_at}
+                reviewedBy={application?.reviewed_by}
+                rejectionReason={application?.rejection_reason}
+                notes={application?.notes}
+                stallBlocked={application?.stall_blocked}
+                stallBlockedReason={application?.stall_blocked_reason}
+                stallNumber={application?.stall?.stall_number}
+                hasConflict={Boolean(
+                    application?.has_conflict ||
+                        application?.scheduled_raffle_at,
+                )}
+            />
+
             <SectionLabel>Stall Information</SectionLabel>
 
             <Field
@@ -157,16 +173,6 @@ export function VendorStallDetails({ application }: RentalApplicationProps) {
                     />
                 </>
             )}
-
-            <SectionLabel>Application Status</SectionLabel>
-
-            <ApplicationStatusCard
-                status={application?.application_status}
-                reviewedAt={application?.reviewed_at}
-                reviewedBy={application?.reviewed_by}
-                rejectionReason={application?.rejection_reason}
-                notes={application?.notes}
-            />
         </div>
     );
 }

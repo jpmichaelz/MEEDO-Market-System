@@ -12,6 +12,7 @@ export interface Stall {
     outstanding_balance?: number;
     overdue_balance?: number;
     days_overdue?: number;
+    overdue_months?: number;
     rental_id?: number | null;
     vendor?: VendorDetails | null;
     vendor_user_id?: number;

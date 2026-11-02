@@ -79,6 +79,22 @@ class RecordPaymentPageController extends Controller
                         return $bill->status === 'overdue' || ($bill->due_date && $bill->due_date->endOfDay()->isPast() && in_array($bill->status, ['pending', 'partial']));
                     }));
 
+                    $overdueBills = $rental->rentalBills->filter(function ($bill) {
+                        return $bill->status === 'overdue' || (
+                            $bill->due_date &&
+                            $bill->due_date->endOfDay()->isPast() &&
+                            in_array($bill->status, ['pending', 'partial'])
+                        );
+                    });
+
+                    // Count unpaid overdue bills so it matches the payment modal.
+                    $overdueMonths = $overdueBills->count();
+
+                    if ($isOverdue && $overdueMonths === 0) {
+                        $monthlyRent = (float) ($stall?->rental_rate ?? $rental->monthly_rent ?? 0);
+                        $overdueMonths = $monthlyRent > 0 ? max(1, (int) ceil($currentBalance / $monthlyRent)) : 1;
+                    }
+
                     $oldestBill = $rental->rentalBills
                         ->whereIn('status', ['pending', 'overdue', 'partial'])
                         ->sortBy([['billing_month', 'asc'], ['due_date', 'asc']])
@@ -108,6 +124,7 @@ class RecordPaymentPageController extends Controller
                         'rental_status' => $rental->rental_status,
                         'payment_status' => $rental->payment_status,
                         'is_overdue' => $isOverdue,
+                        'overdue_months' => $isOverdue ? max(1, $overdueMonths) : 0,
                         'is_due_today' => $isDueTodayOrPrior,
                         'due_date' => $dueDateStr,
                         'stall_number' => $stall?->stall_number ?? '-',

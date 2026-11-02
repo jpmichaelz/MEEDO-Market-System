@@ -224,7 +224,8 @@ export function ViewRentalDetailsModal({
                                     type="button"
                                     disabled={
                                         isProcessing ||
-                                        Boolean(application.has_conflict)
+                                        Boolean(application.has_conflict) ||
+                                        Boolean(application.stall_blocked)
                                     }
                                     onClick={() =>
                                         showConfirmationDialog(
@@ -232,7 +233,7 @@ export function ViewRentalDetailsModal({
                                             true,
                                         )
                                     }
-                                    className="h-8 px-3.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs"
+                                    className="h-8 px-3.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {isProcessing ? (
                                         <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
@@ -241,7 +242,9 @@ export function ViewRentalDetailsModal({
                                     )}
                                     {application.has_conflict
                                         ? 'Raffle Required'
-                                        : 'Approve Application'}
+                                        : application.stall_blocked
+                                          ? 'Occupied By Another Vendor'
+                                          : 'Approve Application'}
                                 </Button>
                             )}
                         </div>

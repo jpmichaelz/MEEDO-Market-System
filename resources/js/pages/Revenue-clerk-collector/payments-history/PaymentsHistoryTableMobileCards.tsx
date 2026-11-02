@@ -77,6 +77,19 @@ export function PaymentsHistoryTableMobileCards({
                         ratingConfig.neutral;
                     const medalIndex = top3Ids?.get(vendor.id);
                     const theme = getPayerCardTheme(vendor.payer_rating);
+                    const stalls = vendor.active_stalls || [];
+                    const totalBalanceDue = stalls.reduce(
+                        (sum, s) => sum + (s.current_balance ?? s.balance ?? 0),
+                        0,
+                    );
+                    const overdueStalls = stalls.filter(
+                        (s) => s.payment_status === 'overdue' || s.status === 'overdue',
+                    );
+                    const hasOverdue = overdueStalls.length > 0;
+                    const maxOverdueMonths = Math.max(
+                        0,
+                        ...overdueStalls.map((s) => s.overdue_months || 1),
+                    );
 
                     return (
                         <div
@@ -131,36 +144,64 @@ export function PaymentsHistoryTableMobileCards({
                             </div>
 
                             {/* Layer 2: Details Body */}
-                            <div className="p-3.5 flex items-center justify-between gap-3 text-xs">
-                                <div className="min-w-0">
-                                    <span className="text-[10px] text-gray-500 dark:text-gray-400 block uppercase tracking-wider font-semibold">
-                                        Active Stalls
-                                    </span>
-                                    <p className="font-bold text-gray-800 dark:text-gray-200 inline-flex items-center gap-1.5 truncate mt-0.5">
-                                        <Store className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-                                        {vendor.active_stalls.length === 0 ? (
-                                            '—'
-                                        ) : vendor.active_stalls.length === 1 ? (
-                                            vendor.active_stalls[0].stall.stall_number
-                                        ) : (
-                                            <>
-                                                <span>{vendor.active_stalls[0].stall.stall_number}</span>
-                                                <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                                                    +{vendor.active_stalls.length - 1}
-                                                </span>
-                                            </>
-                                        )}
-                                    </p>
+                            <div className="p-3.5 space-y-2.5 text-xs">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <span className="text-[10px] text-gray-500 dark:text-gray-400 block uppercase tracking-wider font-semibold">
+                                            Active Stalls
+                                        </span>
+                                        <p className="font-bold text-gray-800 dark:text-gray-200 inline-flex items-center gap-1.5 truncate mt-0.5">
+                                            <Store className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+                                            {stalls.length === 0 ? (
+                                                '—'
+                                            ) : stalls.length === 1 ? (
+                                                stalls[0].stall.stall_number
+                                            ) : (
+                                                <>
+                                                    <span>{stalls[0].stall.stall_number}</span>
+                                                    <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                                        +{stalls.length - 1}
+                                                    </span>
+                                                </>
+                                            )}
+                                        </p>
+                                    </div>
+                                    <div className="text-right shrink-0">
+                                        <span className="text-[10px] text-gray-500 dark:text-gray-400 block uppercase tracking-wider font-semibold">
+                                            Balance Due
+                                        </span>
+                                        <span
+                                            className={`font-bold text-xs block ${
+                                                totalBalanceDue > 0
+                                                    ? hasOverdue
+                                                        ? 'text-rose-600 dark:text-rose-400'
+                                                        : 'text-blue-600 dark:text-blue-400'
+                                                    : 'text-emerald-600 dark:text-emerald-400'
+                                            }`}
+                                        >
+                                            {totalBalanceDue > 0
+                                                ? `₱${totalBalanceDue.toLocaleString('en-PH', {
+                                                      minimumFractionDigits: 2,
+                                                  })}`
+                                                : '₱0.00 Due'}
+                                        </span>
+                                        <span className="text-[9px] text-gray-400 dark:text-gray-500 block leading-tight">
+                                            {totalBalanceDue > 0
+                                                ? hasOverdue
+                                                    ? maxOverdueMonths > 1
+                                                        ? `Overdue by ${maxOverdueMonths} months`
+                                                        : 'Overdue by 1 month'
+                                                    : 'Due this month'
+                                                : 'Paid for this month'}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div className="text-right shrink-0">
-                                    <span className="text-[10px] text-gray-500 dark:text-gray-400 block uppercase tracking-wider font-semibold">
-                                        Contact
-                                    </span>
-                                    <p className="font-semibold text-gray-700 dark:text-gray-300 inline-flex items-center gap-1 mt-0.5">
-                                        <Phone className="h-3 w-3 text-gray-400" />
-                                        {vendor.contact_number || '—'}
-                                    </p>
-                                </div>
+                                {vendor.contact_number && (
+                                    <div className="pt-2 border-t border-gray-100 dark:border-gray-800/60 flex items-center gap-1 text-[11px] text-gray-600 dark:text-gray-400">
+                                        <Phone className="h-3 w-3 text-gray-400 shrink-0" />
+                                        <span>{vendor.contact_number}</span>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Layer 3: Card Footer */}

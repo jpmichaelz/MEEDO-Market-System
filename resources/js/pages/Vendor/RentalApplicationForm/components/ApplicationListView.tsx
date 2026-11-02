@@ -22,6 +22,7 @@ interface ApplicationListViewProps {
         onSuccess?: () => void,
     ) => void;
     isDeleting?: boolean;
+    isLimitReached?: boolean;
 }
 
 type UnifiedApplication = Omit<Application, 'submittedBy'> & {
@@ -135,6 +136,7 @@ export default function ApplicationListView({
     onNewApplication,
     onDeleteApplication,
     isDeleting = false,
+    isLimitReached = false,
 }: ApplicationListViewProps) {
     const [viewDetailsDialog, setViewDetailsDialog] = useState<{
         open: boolean;
@@ -211,6 +213,11 @@ export default function ApplicationListView({
                         >
                             <Plus className="w-4 h-4 shrink-0" />
                             <span>New Application</span>
+                            {isLimitReached && (
+                                <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-300 dark:border-amber-800/80">
+                                    3/3 Max
+                                </span>
+                            )}
                         </Button>
                     </div>
                 </div>

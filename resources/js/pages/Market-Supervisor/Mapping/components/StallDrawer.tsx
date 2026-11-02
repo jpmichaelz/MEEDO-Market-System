@@ -431,8 +431,11 @@ export default function StallDrawer({
                                     ? 'Current Due'
                                     : 'Settled';
 
+                            const overdueMonths = Number(stall.overdue_months || (isOverdue ? 1 : 0));
                             const badgeSubtitle = isOverdue
-                                ? 'Overdue from last month'
+                                ? overdueMonths > 1
+                                    ? `Overdue by ${overdueMonths} months`
+                                    : 'Overdue by 1 month'
                                 : isPendingDeposit
                                   ? 'Initial deposit'
                                   : isCurrentDue

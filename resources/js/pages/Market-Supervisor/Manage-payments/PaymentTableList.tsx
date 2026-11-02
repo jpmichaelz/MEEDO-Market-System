@@ -133,8 +133,13 @@ export default function PaymentTableList({
                     (sum, s) => sum + (s.current_balance ?? s.balance ?? 0),
                     0,
                 );
-                const hasOverdue = stalls.some(
+                const overdueStalls = stalls.filter(
                     (s) => s.payment_status === 'overdue' || s.status === 'overdue',
+                );
+                const hasOverdue = overdueStalls.length > 0;
+                const maxOverdueMonths = Math.max(
+                    0,
+                    ...overdueStalls.map((s) => s.overdue_months || 1),
                 );
 
                 return (
@@ -157,7 +162,9 @@ export default function PaymentTableList({
                         <span className="text-[10px] text-slate-400 dark:text-slate-500">
                             {totalBalanceDue > 0
                                 ? hasOverdue
-                                    ? 'Overdue from last month'
+                                    ? maxOverdueMonths > 1
+                                        ? `Overdue by ${maxOverdueMonths} months`
+                                        : 'Overdue by 1 month'
                                     : 'Due this month'
                                 : 'Paid for this month'}
                         </span>

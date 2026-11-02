@@ -1,5 +1,6 @@
 import {
     AlertCircle,
+    AlertTriangle,
     ArrowLeft,
     Banknote,
     Calendar,
@@ -9,6 +10,7 @@ import {
     CreditCard,
     Eye,
     FileText,
+    Info,
     QrCode,
     Receipt,
     Wallet,
@@ -94,7 +96,9 @@ export default function ProcessPaymentModal({
     } = useRecordPaymentHandler({ payment, onSubmit, onClose });
 
     // Review tab state on mobile screens
-    const [reviewReceipt, setReviewReceipt] = useState<'due' | 'advance'>('due');
+    const [reviewReceipt, setReviewReceipt] = useState<'due' | 'advance'>(
+        'due',
+    );
     const [reviewMobileTab, setReviewMobileTab] = useState<
         'summary' | 'receipt'
     >('summary');
@@ -153,70 +157,14 @@ export default function ProcessPaymentModal({
 
     // Overdue calculations for dynamic quick presets and waterfall settlement
     const overdueBalance = Number(payment.overdueBalance) || 0;
+    const unpaidBills = payment.unpaidBills || [];
+    const overdueBills = unpaidBills.filter((b) => b.status === 'overdue');
     const isOverdue =
         payment.status === 'overdue' ||
         overdueBalance > 0 ||
-        Boolean(payment.unpaidBills?.some((b) => b.status === 'overdue'));
+        overdueBills.length > 0;
     const hasOverdue = isOverdue;
 
-    const getAccountStatusInfo = () => {
-        if (isOverdue) {
-            return {
-                label: 'Overdue',
-                className:
-                    'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300',
-            };
-        }
-        if (
-            payment.isPendingSecurityDeposit ||
-            payment.paymentTransactionType === 'security_deposit' ||
-            payment.rentalStatus === 'pending'
-        ) {
-            return {
-                label: 'Security Deposit',
-                className:
-                    'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300',
-            };
-        }
-        if (payment.status === 'partial') {
-            return {
-                label: 'Partial Balance',
-                className:
-                    'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300',
-            };
-        }
-        const hasOutstanding =
-            (payment.balance !== undefined && Number(payment.balance) > 0) ||
-            (payment.unpaidBills && payment.unpaidBills.length > 0);
-
-        if (
-            (payment.paymentTransactionType === 'advance_payment' ||
-                payment.isAdvance ||
-                payment.status === 'advance') &&
-            !hasOutstanding
-        ) {
-            return {
-                label: 'Advance Paid',
-                className:
-                    'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300',
-            };
-        }
-        if (hasOutstanding) {
-            return {
-                label: 'Monthly Rent',
-                className:
-                    'bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-300',
-            };
-        }
-        return {
-            label: 'Up to Date',
-            className:
-                'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300',
-        };
-    };
-
-    const accountStatus = getAccountStatusInfo();
-    const unpaidBills = payment.unpaidBills || [];
     const oldestBill = unpaidBills.length > 0 ? unpaidBills[0] : null;
     const oldestBillRemaining = oldestBill
         ? Number(
@@ -234,8 +182,135 @@ export default function ProcessPaymentModal({
               ? overdueBalance + monthlyRate
               : currentDue;
 
+    const getAccountStatusInfo = (): {
+        label: string;
+        subtext: string;
+        subtextPrefix?: string;
+        highlightText?: string;
+        className: string;
+        icon: ComponentType<{ className?: string }>;
+    } => {
+        if (isOverdue) {
+            const count = overdueBills.length;
+            const monthMap: Record<string, string> = {
+                Jan: 'January',
+                Feb: 'February',
+                Mar: 'March',
+                Apr: 'April',
+                May: 'May',
+                Jun: 'June',
+                Jul: 'July',
+                Aug: 'August',
+                Sep: 'September',
+                Oct: 'October',
+                Nov: 'November',
+                Dec: 'December',
+            };
+            // Format full month names without repeating the year (e.g. "July, August, October 2026")
+            const byYear: Record<string, string[]> = {};
+            for (const b of overdueBills) {
+                const parts = b.monthLabel.trim().split(/\s+/);
+                if (parts.length >= 2) {
+                    const rawMonth = parts[0];
+                    const fullMonth = monthMap[rawMonth] || rawMonth;
+                    const year = parts[parts.length - 1];
+                    if (!byYear[year]) byYear[year] = [];
+                    byYear[year].push(fullMonth);
+                } else {
+                    const fallbackYear = '';
+                    if (!byYear[fallbackYear]) byYear[fallbackYear] = [];
+                    byYear[fallbackYear].push(b.monthLabel);
+                }
+            }
+            const monthsList = Object.entries(byYear)
+                .map(
+                    ([year, months]) =>
+                        `${months.join(', ')}${year ? ` ${year}` : ''}`,
+                )
+                .join(' · ');
+
+            return {
+                label: count > 1 ? `${count} Months Late` : '1 Month Late',
+                subtextPrefix: count === 1 ? 'Unpaid Bill' : 'Unpaid Bills',
+                highlightText: monthsList || 'Past Due',
+                subtext: monthsList
+                    ? `${count === 1 ? 'Unpaid bill' : 'Unpaid bills'}: ${monthsList}`
+                    : 'Unpaid balance past due date',
+                icon: AlertTriangle,
+                className:
+                    'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300',
+            };
+        }
+        if (
+            payment.isPendingSecurityDeposit ||
+            payment.paymentTransactionType === 'security_deposit' ||
+            payment.rentalStatus === 'pending'
+        ) {
+            return {
+                label: 'Security Deposit',
+                subtext: 'One-time move-in deposit to activate stall',
+                icon: AlertCircle,
+                className:
+                    'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300',
+            };
+        }
+        if (payment.status === 'partial') {
+            return {
+                label: 'Partial Balance',
+                subtext: 'Remaining balance on monthly rent',
+                icon: AlertCircle,
+                className:
+                    'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300',
+            };
+        }
+        const hasOutstanding =
+            (payment.balance !== undefined && Number(payment.balance) > 0) ||
+            unpaidBills.length > 0;
+
+        if (
+            (payment.paymentTransactionType === 'advance_payment' ||
+                payment.isAdvance ||
+                payment.status === 'advance') &&
+            !hasOutstanding
+        ) {
+            return {
+                label: 'Advance Paid',
+                subtext: 'Account has paid future billing cycles in advance',
+                icon: CheckCircle2,
+                className:
+                    'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300',
+            };
+        }
+        if (hasOutstanding) {
+            const currentBill = unpaidBills.find((b) => b.status !== 'overdue');
+            return {
+                label: 'On Schedule',
+                subtext: currentBill
+                    ? `Monthly rent for ${currentBill.monthLabel}`
+                    : 'Monthly rent for current billing cycle',
+                icon: Calendar,
+                className:
+                    'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300',
+            };
+        }
+        return {
+            label: 'Up to Date',
+            subtext: 'All rent bills are settled',
+            icon: CheckCircle2,
+            className:
+                'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300',
+        };
+    };
+
+    const accountStatus = getAccountStatusInfo();
+
     const isAdvance = currentAmount > currentDue;
     const isPartial = currentAmount > 0 && currentAmount < currentDue;
+    const isSecurityDeposit = Boolean(
+        payment.isPendingSecurityDeposit ||
+        payment.paymentTransactionType === 'security_deposit' ||
+        payment.rentalStatus === 'pending',
+    );
 
     const formattedPaymentDate = formData.paymentDate
         ? new Date(formData.paymentDate).toLocaleDateString('en-US', {
@@ -251,7 +326,10 @@ export default function ProcessPaymentModal({
     const dueMonths = breakdown.months.filter((m) => !m.isAdvance);
     const advanceMonths = breakdown.months.filter((m) => m.isAdvance);
     const dueTotal = dueMonths.reduce((s, m) => s + m.amountAllocated, 0);
-    const advanceTotal = advanceMonths.reduce((s, m) => s + m.amountAllocated, 0);
+    const advanceTotal = advanceMonths.reduce(
+        (s, m) => s + m.amountAllocated,
+        0,
+    );
     const showAdvanceReceipt = hasAdvanceSplit && reviewReceipt === 'advance';
     const receiptMonths = hasAdvanceSplit
         ? showAdvanceReceipt
@@ -492,70 +570,107 @@ export default function ProcessPaymentModal({
                                     </div>
                                 )}
 
-                                {/* Account Dues Summary Bar */}
-                                <div className="bg-white dark:bg-[#11141F] rounded-xl border border-gray-200 dark:border-gray-800 shadow-2xs p-2.5 sm:p-3.5">
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                                        <div className="hidden sm:block bg-gray-50 dark:bg-[#0B0D14] rounded-lg p-2.5 border border-gray-100 dark:border-gray-800">
-                                            <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 block">
-                                                Monthly Rate
+                                {/* Account Dues Hero Banner (Layout A) */}
+                                <div
+                                    className={`rounded-xl border shadow-2xs p-3.5 sm:p-4 transition-all ${
+                                        hasOverdue
+                                            ? 'bg-gradient-to-br from-rose-50/80 via-amber-50/40 to-white dark:from-rose-950/25 dark:via-amber-950/15 dark:to-[#11141F] border-rose-200/80 dark:border-rose-900/40'
+                                            : isSecurityDeposit
+                                              ? 'bg-gradient-to-br from-amber-50/70 via-yellow-50/30 to-white dark:from-amber-950/20 dark:via-yellow-950/10 dark:to-[#11141F] border-amber-200/80 dark:border-amber-900/40'
+                                              : 'bg-gradient-to-br from-emerald-50/70 via-teal-50/30 to-white dark:from-emerald-950/20 dark:via-teal-950/10 dark:to-[#11141F] border-emerald-200/80 dark:border-emerald-900/40'
+                                    }`}
+                                >
+                                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                        {/* Left: Total to Pay */}
+                                        <div className="space-y-0.5">
+                                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                                                {isSecurityDeposit
+                                                    ? 'Security Deposit'
+                                                    : hasOverdue
+                                                      ? 'Total to Pay'
+                                                      : currentDue > 0
+                                                        ? 'Current Rent'
+                                                        : 'Total Balance'}
                                             </span>
-                                            <span className="text-sm font-bold text-gray-900 dark:text-white font-mono block mt-0.5">
+                                            <div className="text-lg sm:text-xl font-bold font-mono tracking-tight text-slate-900 dark:text-white">
+                                                ₱
+                                                {currentDue.toLocaleString(
+                                                    'en-PH',
+                                                    {
+                                                        minimumFractionDigits: 2,
+                                                    },
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Right: Badge + Rent Rate */}
+                                        <div className="flex sm:flex-col sm:items-end items-center justify-between gap-1.5 shrink-0">
+                                            <Badge
+                                                variant="outline"
+                                                className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 ${accountStatus.className}`}
+                                            >
+                                                {accountStatus.icon && (
+                                                    <accountStatus.icon className="w-3.5 h-3.5 shrink-0" />
+                                                )}
+                                                <span>
+                                                    {accountStatus.label}
+                                                </span>
+                                            </Badge>
+                                            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 font-mono">
                                                 ₱
                                                 {monthlyRate.toLocaleString(
                                                     'en-PH',
                                                     {
                                                         minimumFractionDigits: 2,
                                                     },
-                                                )}
+                                                )}{' '}
+                                                / month
                                             </span>
-                                        </div>
-
-                                        <div
-                                            className={`col-span-1 rounded-lg p-2.5 border flex items-center justify-between sm:block ${
-                                                hasOverdue
-                                                    ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/40 text-amber-950 dark:text-amber-200'
-                                                    : 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40 text-emerald-950 dark:text-emerald-200'
-                                            }`}
-                                        >
-                                            <div>
-                                                <span className="text-[10px] uppercase tracking-wider font-semibold opacity-80 block">
-                                                    {hasOverdue
-                                                        ? 'Overdue Due'
-                                                        : 'Current Due'}
-                                                </span>
-                                                <span className="text-sm sm:text-base font-bold font-mono block mt-0.5">
-                                                    ₱
-                                                    {currentDue.toLocaleString(
-                                                        'en-PH',
-                                                        {
-                                                            minimumFractionDigits: 2,
-                                                        },
-                                                    )}
-                                                </span>
-                                            </div>
-                                            {/* Mobile inline status badge */}
-                                            <div className="sm:hidden">
-                                                <Badge
-                                                    variant="outline"
-                                                    className={`text-[10px] font-bold px-2 py-0.5 ${accountStatus.className}`}
-                                                >
-                                                    {accountStatus.label}
-                                                </Badge>
-                                            </div>
-                                        </div>
-
-                                        <div className="hidden sm:block bg-gray-50 dark:bg-[#0B0D14] rounded-lg p-2.5 border border-gray-100 dark:border-gray-800">
-                                            <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 block">
-                                                Account Status
-                                            </span>
-                                            <Badge
-                                                variant="outline"
-                                                className={`text-[10px] font-bold px-2 py-0.5 mt-0.5 ${accountStatus.className}`}
-                                            >
-                                                {accountStatus.label}
-                                            </Badge>
                                         </div>
                                     </div>
+
+                                    {/* Bottom Subtext Note */}
+                                    {accountStatus.subtext && (
+                                        <div
+                                            className={`mt-2.5 pt-2 border-t flex flex-wrap items-center gap-2 text-xs ${
+                                                hasOverdue
+                                                    ? 'border-rose-200/80 dark:border-rose-900/50'
+                                                    : isSecurityDeposit
+                                                      ? 'border-amber-200/80 dark:border-amber-900/50'
+                                                      : 'border-slate-200/60 dark:border-slate-800/60'
+                                            }`}
+                                        >
+                                            {accountStatus.subtextPrefix ? (
+                                                <>
+                                                    <span
+                                                        className={`inline-flex items-center gap-1 font-bold text-[11px] uppercase tracking-wider ${
+                                                            hasOverdue
+                                                                ? 'text-rose-700 dark:text-rose-300'
+                                                                : 'text-slate-600 dark:text-slate-400'
+                                                        }`}
+                                                    >
+                                                        <Calendar className="w-3.5 h-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
+                                                        {
+                                                            accountStatus.subtextPrefix
+                                                        }
+                                                        :
+                                                    </span>
+                                                    <span className="font-semibold text-xs text-rose-950 dark:text-rose-100">
+                                                        {
+                                                            accountStatus.highlightText
+                                                        }
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                                                    <Info className="w-3.5 h-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+                                                    <span>
+                                                        {accountStatus.subtext}
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* POS Amount Section & High-Contrast Presets */}
@@ -1591,16 +1706,27 @@ export default function ProcessPaymentModal({
                                                 <div className="flex gap-1.5 p-1.5 border-b border-emerald-100">
                                                     {(
                                                         [
-                                                            ['due', `OR #${formData.or_number || suggestedOr} · Dues (${formatCurrency(dueTotal)})`],
-                                                            ['advance', `OR #${formData.advance_or_number || '—'} · Advance (${formatCurrency(advanceTotal)})`],
+                                                            [
+                                                                'due',
+                                                                `OR #${formData.or_number || suggestedOr} · Dues (${formatCurrency(dueTotal)})`,
+                                                            ],
+                                                            [
+                                                                'advance',
+                                                                `OR #${formData.advance_or_number || '—'} · Advance (${formatCurrency(advanceTotal)})`,
+                                                            ],
                                                         ] as const
                                                     ).map(([key, label]) => (
                                                         <button
                                                             key={key}
                                                             type="button"
-                                                            onClick={() => setReviewReceipt(key)}
+                                                            onClick={() =>
+                                                                setReviewReceipt(
+                                                                    key,
+                                                                )
+                                                            }
                                                             className={`flex-1 text-[10px] font-bold px-2 py-1 rounded border cursor-pointer transition-colors ${
-                                                                reviewReceipt === key
+                                                                reviewReceipt ===
+                                                                key
                                                                     ? 'bg-emerald-600 text-white border-emerald-600'
                                                                     : 'bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50'
                                                             }`}
@@ -1631,8 +1757,11 @@ export default function ProcessPaymentModal({
                                                             : undefined
                                                     }
                                                     collections={
-                                                        receiptMonths.length > 1 ||
-                                                        (hasAdvanceSplit && receiptMonths.length > 0)
+                                                        receiptMonths.length >
+                                                            1 ||
+                                                        (hasAdvanceSplit &&
+                                                            receiptMonths.length >
+                                                                0)
                                                             ? receiptMonths.map(
                                                                   (m) => ({
                                                                       natureOfCollection: `Monthly Stall Rental (${m.monthName}${m.isAdvance ? ' - Advance' : ''})`,
@@ -1651,7 +1780,9 @@ export default function ProcessPaymentModal({
                                                               ]
                                                     }
                                                     totalAmount={receiptTotal}
-                                                    amountInWords={numberToWords(receiptTotal)}
+                                                    amountInWords={numberToWords(
+                                                        receiptTotal,
+                                                    )}
                                                     paymentMethod={
                                                         formData.paymentMethod
                                                     }

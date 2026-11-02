@@ -18,17 +18,15 @@ class RevenueClerkCollectorLogObserver
         float $amount,
         ?User $recordedBy = null
     ): ActivityLog {
+        $stallRental->loadMissing(['stall', 'vendor']);
+
         $stallNumber = $stallRental->stall?->stall_number ?? 'Unknown';
-        $rentalReference = 'RNT-'.str_pad((string) $stallRental->rental_id, 6, '0', STR_PAD_LEFT);
-        $formattedAmount = number_format($amount, 2);
-        $recorder = $recordedBy ?? auth()->user();
-        $recorderName = $recorder?->username ?? 'Unknown';
+        $vendorName = self::vendorName($stallRental->vendor);
+        $formattedAmount = (fmod($amount, 1) !== 0.0)
+            ? number_format($amount, 2)
+            : number_format($amount);
 
-        $description = "Recorded rental payment of ₱{$formattedAmount} for stall {$stallNumber} ({$rentalReference}) by {$recorderName}";
-
-        if ($payment->payment_tracking_number) {
-            $description .= " — ref: {$payment->payment_tracking_number}";
-        }
+        $description = "Recorded ₱{$formattedAmount} rental payment for {$vendorName} on Stall {$stallNumber}";
 
         return ActivityLogger::created(
             modelClass: RentalPayment::class,

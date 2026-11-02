@@ -21,10 +21,16 @@ export default function RccMobileNav() {
 
     const currentUrl = page.url || '';
     const navigationBadges = page.props?.navigationBadges || {};
-    const pendingDeposits =
-        typeof navigationBadges['pendingDeposits'] === 'number'
-            ? navigationBadges['pendingDeposits']
-            : Number(navigationBadges['pendingDeposits'] || 0);
+    const recordPaymentsBadge =
+        typeof navigationBadges['recordPayments'] === 'number'
+            ? navigationBadges['recordPayments']
+            : Number(navigationBadges['recordPayments'] || 0);
+
+    const recordPaymentsVariant =
+        (navigationBadges['recordPaymentsVariant'] as
+            | 'urgent'
+            | 'warning'
+            | 'default') || 'warning';
 
     const isScanActive = currentUrl.startsWith(
         '/rcc/payment-transaction/scan-qr',
@@ -65,8 +71,8 @@ export default function RccMobileNav() {
             href: '/rcc/record-payment',
             icon: PhilippinePeso,
             active: currentUrl.startsWith('/rcc/record-payment'),
-            badge: pendingDeposits,
-            badgeVariant: 'warning',
+            badge: recordPaymentsBadge,
+            badgeVariant: recordPaymentsVariant,
         },
         {
             type: 'scan',
@@ -194,4 +200,3 @@ export default function RccMobileNav() {
         </nav>
     );
 }
-

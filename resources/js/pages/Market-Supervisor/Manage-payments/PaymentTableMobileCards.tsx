@@ -65,8 +65,13 @@ export function PaymentTableMobileCards({
                         (sum, s) => sum + (s.current_balance ?? s.balance ?? 0),
                         0,
                     );
-                    const hasOverdue = stalls.some(
+                    const overdueStalls = stalls.filter(
                         (s) => s.payment_status === 'overdue' || s.status === 'overdue',
+                    );
+                    const hasOverdue = overdueStalls.length > 0;
+                    const maxOverdueMonths = Math.max(
+                        0,
+                        ...overdueStalls.map((s) => s.overdue_months || 1),
                     );
                     const stallPreview = stalls
                         .map((s) => s.stall.stall_number)
@@ -152,7 +157,9 @@ export function PaymentTableMobileCards({
                                     <span className="text-[9px] text-slate-400 dark:text-slate-500 block leading-tight">
                                         {totalBalanceDue > 0
                                             ? hasOverdue
-                                                ? 'Overdue from last month'
+                                                ? maxOverdueMonths > 1
+                                                    ? `Overdue by ${maxOverdueMonths} months`
+                                                    : 'Overdue by 1 month'
                                                 : 'Due this month'
                                             : 'Paid for this month'}
                                     </span>

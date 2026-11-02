@@ -30,7 +30,17 @@ class PaymentLedgerService
             ->first(fn ($bill) => $bill->billing_month && $bill->billing_month->isSameMonth(now()));
 
         // Find any overdue bills
-        $hasOverdue = $rental->rentalBills->contains('status', 'overdue');
+        $overdueBills = $rental->rentalBills->filter(function ($bill) {
+            return $bill->status === 'overdue' || (
+                $bill->due_date &&
+                $bill->due_date->endOfDay()->isPast() &&
+                in_array($bill->status, ['pending', 'partial'])
+            );
+        });
+        $hasOverdue = $rental->rentalBills->contains('status', 'overdue') || $overdueBills->isNotEmpty();
+
+        // Count unpaid overdue bills so it matches the payment modal.
+        $overdueMonths = $overdueBills->count();
 
         // Find any partial bills
         $partialBill = $rental->rentalBills->firstWhere('status', 'partial');
@@ -89,6 +99,11 @@ class PaymentLedgerService
             };
         }
 
+        if ($paymentStatus === 'overdue' && $overdueMonths === 0) {
+            $monthlyRate = (float) $rental->monthly_rent;
+            $overdueMonths = $monthlyRate > 0 ? max(1, (int) ceil($balance / $monthlyRate)) : 1;
+        }
+
         // Prefer a non-voided payment for last-payment-date display
         $latestPayment = $activePayments->sortByDesc('payment_date')->first()
             ?? $rental->rentalPayments->sortByDesc('payment_date')->first();
@@ -106,6 +121,7 @@ class PaymentLedgerService
             'balance' => (float) $balance,
             'payment_status' => $paymentStatus,
             'status' => $paymentStatus,
+            'overdue_months' => $paymentStatus === 'overdue' ? max(1, $overdueMonths) : 0,
             'days_until_due' => $daysUntilDue,
             'next_due_date' => $nextDueDate,
             'is_due_soon' => $isDueSoon,

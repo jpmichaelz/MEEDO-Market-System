@@ -151,15 +151,37 @@ class NavigationBadgeService
      */
     protected function getRccBadges(): array
     {
-        // Pending security deposits (rentals awaiting initial deposit payment to activate stall)
+        // 1. Pending security deposits
         $pendingDeposits = StallRental::query()
             ->where('rental_status', 'pending')
             ->whereHas('vendor')
             ->count();
 
+        // 2. Active rentals with overdue payment or overdue bills
+        $overduePayments = StallRental::query()
+            ->where('rental_status', 'active')
+            ->whereHas('vendor')
+            ->where(function ($query) {
+                $query->where('payment_status', 'overdue')
+                    ->orWhereHas('rentalBills', function ($b) {
+                        $b->where('status', 'overdue')
+                            ->orWhere(function ($due) {
+                                $due->whereIn('status', ['pending', 'partial'])
+                                    ->where('due_date', '<', now()->startOfDay());
+                            });
+                    });
+            })
+            ->count();
+
+        $totalActionable = $pendingDeposits + $overduePayments;
+        $variant = $overduePayments > 0 ? 'urgent' : ($pendingDeposits > 0 ? 'warning' : 'default');
+
         return [
             'pendingDeposits' => $pendingDeposits,
             'pendingDepositsVariant' => 'warning',
+            'overduePayments' => $overduePayments,
+            'recordPayments' => $totalActionable,
+            'recordPaymentsVariant' => $variant,
         ];
     }
 

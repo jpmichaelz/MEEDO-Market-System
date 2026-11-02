@@ -11,10 +11,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import {
-    normalizePaymentStatus,
-    ratingConfig,
-} from '@/consts/color';
+import { normalizePaymentStatus, ratingConfig } from '@/consts/color';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { ActiveStall, VendorPaymentRow } from './types';
 import VendorStallsTable from './VendorStallsTable';
@@ -37,24 +34,23 @@ function VendorStallsPage() {
         );
     }, [vendor]);
 
-    const { totalBalance, yearlyTotal } = useMemo(() => {
-        const yearly = active_stalls.reduce(
-            (sum, s) => sum + s.monthly_rent * 12,
+    const { totalBalanceDue, hasOverdue, maxOverdueMonths } = useMemo(() => {
+        const due = active_stalls.reduce(
+            (sum, s) => sum + (s.current_balance ?? s.balance ?? 0),
             0,
         );
-        const paid = active_stalls.reduce(
-            (sum, s) =>
-                sum +
-                (s.payments || []).reduce(
-                    (ps, p) =>
-                        ps + (p.payment_status !== 'voided' ? p.amount : 0),
-                    0,
-                ),
+        const overdueStalls = active_stalls.filter(
+            (s) => s.payment_status === 'overdue' || s.status === 'overdue',
+        );
+        const overdue = overdueStalls.length > 0;
+        const maxMonths = Math.max(
             0,
+            ...overdueStalls.map((s) => s.overdue_months || 1),
         );
         return {
-            totalBalance: yearly - paid,
-            yearlyTotal: yearly,
+            totalBalanceDue: due,
+            hasOverdue: overdue,
+            maxOverdueMonths: maxMonths,
         };
     }, [active_stalls]);
 
@@ -118,7 +114,8 @@ function VendorStallsPage() {
                 stall.is_advance || stall.isAdvance
                     ? 'advance'
                     : stall.payment_status;
-            const normalizedStallStatus = normalizePaymentStatus(effectiveStatus);
+            const normalizedStallStatus =
+                normalizePaymentStatus(effectiveStatus);
             const matchesStatus =
                 !statusFilter || normalizedStallStatus === statusFilter;
 
@@ -172,40 +169,54 @@ function VendorStallsPage() {
                                         {vendor.email && (
                                             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 font-medium shadow-2xs">
                                                 <Mail className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
-                                                <span className="truncate max-w-[190px] sm:max-w-none">{vendor.email}</span>
+                                                <span className="truncate max-w-[190px] sm:max-w-none">
+                                                    {vendor.email}
+                                                </span>
                                             </span>
                                         )}
                                         {vendor.contact_number && (
                                             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 font-medium shadow-2xs">
                                                 <Phone className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                                                <span>{vendor.contact_number}</span>
+                                                <span>
+                                                    {vendor.contact_number}
+                                                </span>
                                             </span>
                                         )}
                                     </div>
                                 </div>
 
-                                {/* Right: Total Balance Stat Chip */}
+                                {/* Right: Balance Due Stat Chip */}
                                 <div className="flex items-center sm:flex-col sm:items-end justify-between px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs shrink-0 gap-0.5">
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        Total Balance
+                                        Balance Due
                                     </span>
-                                    <div className="flex items-baseline gap-1">
+                                    <div className="flex flex-col sm:items-end">
                                         <span
                                             className={`text-base sm:text-lg font-black font-mono tracking-tight ${
-                                                totalBalance > 0
-                                                    ? 'text-red-600 dark:text-red-400'
+                                                totalBalanceDue > 0
+                                                    ? hasOverdue
+                                                        ? 'text-rose-600 dark:text-rose-400'
+                                                        : 'text-blue-600 dark:text-blue-400'
                                                     : 'text-emerald-600 dark:text-emerald-400'
                                             }`}
                                         >
-                                            ₱
-                                            {totalBalance.toLocaleString('en-PH', {
-                                                minimumFractionDigits: 2,
-                                            })}
+                                            {totalBalanceDue > 0
+                                                ? `₱${totalBalanceDue.toLocaleString(
+                                                      'en-PH',
+                                                      {
+                                                          minimumFractionDigits: 2,
+                                                      },
+                                                  )}`
+                                                : '₱0.00 Due'}
                                         </span>
-                                        <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500">
-                                            / ₱{yearlyTotal.toLocaleString('en-PH', {
-                                                minimumFractionDigits: 2,
-                                            })} yr
+                                        <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                                            {totalBalanceDue > 0
+                                                ? hasOverdue
+                                                    ? maxOverdueMonths > 1
+                                                        ? `Overdue by ${maxOverdueMonths} months`
+                                                        : 'Overdue by 1 month'
+                                                    : 'Due this month'
+                                                : 'Paid for this month'}
                                         </span>
                                     </div>
                                 </div>

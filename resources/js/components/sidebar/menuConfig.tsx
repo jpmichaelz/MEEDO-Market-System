@@ -222,7 +222,7 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
                     label: 'Record Payments',
                     href: '/rcc/record-payment',
                     icon: PhilippinePeso,
-                    badgeKey: 'pendingDeposits',
+                    badgeKey: 'recordPayments',
                     badgeVariant: 'warning',
                 },
                 {
