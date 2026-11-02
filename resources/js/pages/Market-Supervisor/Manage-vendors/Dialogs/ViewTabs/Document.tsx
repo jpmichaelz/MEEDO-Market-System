@@ -359,14 +359,19 @@ export const DocumentTab = React.memo(function DocumentTab({
                     </div>
 
                     {/* Download & Rejection Reason Bar */}
-                    {approvalStatus === 'rejected' &&
-                        vendor?.vendor?.rejection_reason && (
-                            <div className="rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/60 dark:bg-rose-950/30 p-3 text-xs">
-                                <span className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
-                                    Rejection Reason:
+                    {(approvalStatus === 'rejected' ||
+                        approvalStatus === 'loi_revision_required') &&
+                        (vendor?.vendor?.rejection_reason ||
+                            vendor?.rejection_reason) && (
+                            <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/30 p-3 text-xs">
+                                <span className="font-bold text-amber-700 dark:text-amber-400 block mb-1">
+                                    {approvalStatus === 'loi_revision_required'
+                                        ? 'LOI Revision Instructions:'
+                                        : 'Rejection Reason:'}
                                 </span>
-                                <p className="text-rose-800 dark:text-rose-300">
-                                    {vendor.vendor.rejection_reason}
+                                <p className="text-amber-800 dark:text-amber-300">
+                                    {vendor?.vendor?.rejection_reason ??
+                                        vendor?.rejection_reason}
                                 </p>
                             </div>
                         )}

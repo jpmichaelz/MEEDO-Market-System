@@ -193,14 +193,19 @@ export const ProfileTab = React.memo(function ProfileTab({
                     </div>
                 )}
 
-                {approvalStatus === 'rejected' &&
-                    vendor?.vendor?.rejection_reason && (
+                {(approvalStatus === 'rejected' ||
+                    approvalStatus === 'profile_changes_required') &&
+                    (vendor?.vendor?.rejection_reason ||
+                        vendor?.rejection_reason) && (
                         <div>
-                            <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mb-1">
-                                Reason for Rejection
+                            <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 mb-1">
+                                {approvalStatus === 'profile_changes_required'
+                                    ? 'Profile Changes Requested'
+                                    : 'Reason for Rejection'}
                             </p>
-                            <p className="text-xs text-red-700 dark:text-red-300 bg-white/70 dark:bg-red-950/30 rounded-lg p-2.5 border border-red-200/70">
-                                {vendor.vendor.rejection_reason}
+                            <p className="text-xs text-amber-700 dark:text-amber-300 bg-white/70 dark:bg-amber-950/30 rounded-lg p-2.5 border border-amber-200/70">
+                                {vendor?.vendor?.rejection_reason ??
+                                    vendor?.rejection_reason}
                             </p>
                         </div>
                     )}

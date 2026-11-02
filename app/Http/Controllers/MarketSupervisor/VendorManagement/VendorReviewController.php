@@ -27,8 +27,10 @@ class VendorReviewController extends Controller
     {
         return Vendor::with(['user', 'letterOfIntent'])
             ->where('vendor_id', $id)
-            ->orWhere('user_id', $id)
-            ->firstOrFail();
+            ->first()
+            ?? Vendor::with(['user', 'letterOfIntent'])
+                ->where('user_id', $id)
+                ->firstOrFail();
     }
 
     /**

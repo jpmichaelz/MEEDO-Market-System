@@ -31,8 +31,9 @@ class ResetVendorLoiAttemptsRequest extends FormRequest
 
         if (is_numeric($target) || is_string($target)) {
             return Vendor::where('vendor_id', $target)
-                ->orWhere('user_id', $target)
-                ->first();
+                ->first()
+                ?? Vendor::where('user_id', $target)
+                    ->first();
         }
 
         return null;

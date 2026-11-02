@@ -49,6 +49,7 @@ interface ConfirmApprovalDialogProps {
         onSuccess?: () => void,
         onError?: () => void,
     ) => void;
+    onSuccess?: () => void;
 }
 
 export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
@@ -57,6 +58,7 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
     vendor,
     isApproving,
     onConfirm,
+    onSuccess,
 }) => {
     const [currentStep, setCurrentStep] = useState<1 | 2>(1);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -111,7 +113,7 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
             vendor?.user_id;
 
         if (!targetId) {
-            setCurrentStep(2);
+            toast.error('Unable to resolve vendor ID for review.');
             return;
         }
 
@@ -146,6 +148,7 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                 toast.success(
                     'Step 1 (Profile) approved. Proceeding to LOI review.',
                 );
+                onSuccess?.();
                 setCurrentStep(2);
             } else if (
                 data?.message?.includes('already fully approved') ||
@@ -158,6 +161,7 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                     }
                     vendor.approval_status = 'approved';
                 }
+                onSuccess?.();
                 setCurrentStep(2);
             } else {
                 toast.error(
@@ -212,9 +216,18 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                 toast.success(
                     data.message || 'LOI revision requested successfully.',
                 );
+                if (vendor) {
+                    if (vendor.vendor) {
+                        vendor.vendor.approval_status = 'loi_revision_required';
+                        vendor.vendor.rejection_reason = revisionNotes.trim();
+                    }
+                    vendor.approval_status = 'loi_revision_required';
+                    vendor.rejection_reason = revisionNotes.trim();
+                }
+                onSuccess?.();
                 onOpenChange(false);
                 router.reload({
-                    only: ['vendors', 'counts', 'navigationBadges'],
+                    only: ['initialVendors', 'navigationBadges'],
                 });
             } else {
                 toast.error(
@@ -340,6 +353,7 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
             isApproving,
             () => {
                 setIsSubmitting(false);
+                onSuccess?.();
                 onOpenChange(false);
             },
             () => {
@@ -424,8 +438,12 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                                                         type="button"
                                                         onClick={() => {
                                                             if (s.n === 1) {
-                                                                setCurrentStep(1);
-                                                            } else if (s.n === 2) {
+                                                                setCurrentStep(
+                                                                    1,
+                                                                );
+                                                            } else if (
+                                                                s.n === 2
+                                                            ) {
                                                                 handleStep1Next();
                                                             }
                                                         }}

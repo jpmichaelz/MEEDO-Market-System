@@ -747,6 +747,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 onConfirm={(v, checked, onSuccess, onError) =>
                     handleToggleApproval(v, checked, onSuccess, onError)
                 }
+                onSuccess={onUpdateVendors}
             />
         </div>
     );

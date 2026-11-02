@@ -7,7 +7,11 @@ export const useLoiUploaded = () => {
      * @returns boolean - true if LOI is uploaded, false otherwise
      */
     const hasLetterOfIntent = (vendor: vendor): boolean => {
-        return !!vendor.vendor?.letter_of_intent?.file_path;
+        return !!(
+            vendor.letter_of_intent?.file_path ||
+            vendor.vendor?.letter_of_intent?.file_path ||
+            (vendor as any)?.letterOfIntent?.file_path
+        );
     };
 
     /**
