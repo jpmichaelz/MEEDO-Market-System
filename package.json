@@ -85,7 +85,7 @@
         "vite": "^7.0.4",
         "vite-plugin-pwa": "^1.2.0",
         "workbox-window": "^7.4.0",
-        "ziggy-js": "^2.6.2"
+        "ziggy-js": "^2.6.5"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.9.5",
